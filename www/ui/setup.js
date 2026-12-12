@@ -273,6 +273,10 @@ function startNewCustomLife() {
         state.housingType = "shelter";
     }
 
+    state.lifeId = newLifeId();
+    state.lifeStarted = true;
+    state.startedAt = Date.now();
+    state.archived = false;
     state.logs = [{ age: state.age, text: `Started life as ${fullName} (${state.race}) in ${setupConfig.city}, ${cData.label}.` }];
 
     document.getElementById('setup-page-2').classList.add('hidden');
@@ -281,13 +285,13 @@ function startNewCustomLife() {
     document.getElementById('ticker-text').textContent = state.logs[0].text;
     currentMapLocKey = 'home';
     resetMapCamera();
-    renderAll();
-
     if (setupConfig.startAge >= 18) {
         state.pendingPlansChoice = true;
         state.postHsOffered = true;
         state.graduatedHS = true;
-        openPlansChoice(state);
     }
+    renderAll();
+
+    if (state.pendingPlansChoice) openPlansChoice(state);
     else showToast(`Welcome to ${setupConfig.city}!`);
 }

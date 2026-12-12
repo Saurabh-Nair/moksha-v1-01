@@ -71,7 +71,9 @@ function renderAll() {
         if (activeModalTab === 'actions') renderActionsTab();
         else renderPeopleTab();
     }
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    if (state.lifeStarted && !state.isDead && !state.archived && typeof persistActiveLife === 'function') {
+        try { persistActiveLife(state); } catch (e) {}
+    }
 }
 
 let toastTimer = null;

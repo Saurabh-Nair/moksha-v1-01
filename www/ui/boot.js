@@ -1,7 +1,10 @@
 window.addEventListener('DOMContentLoaded', () => {
-    beginNewLifeSession(state);
     ButterflyContentLayer.loadContent();
     loadJobCatalog();
-    initSetupUI();
-    renderAll();
+    const resumed = typeof resumeActiveLife === 'function' && resumeActiveLife();
+    if (!resumed) {
+        beginNewLifeSession(state);
+        initSetupUI();
+        renderAll();
+    }
 });

@@ -14,7 +14,9 @@ Playable life simulation (BitLife-style), retrofitted from Neon Life Simulator v
 
 ## Core loop (frozen)
 
-One life: **setup → play → age/semesters → death → new life**. Orchestration lives in `www/engine/life-cycle.js` (`CORE_LOOP_VERSION`). See [docs/CORE-LOOP.md](docs/CORE-LOOP.md) before changing year/death logic.
+One life: **setup → play → age/semesters → death → new life**. Orchestration lives in `www/engine/life-cycle.js` (`CORE_LOOP_VERSION`). Read [docs/RULEBOOK.md](docs/RULEBOOK.md) first. The loop contract is [docs/CORE-LOOP.md](docs/CORE-LOOP.md).
+
+This folder is a git repo. The first commit on `main` is the rollback point from before life files. Living saves and the cemetery stay in the browser (`localStorage`), not in git.
 
 ## Run Locally
 Serve `www/` over HTTP (recommended) or open `www/index.html` directly:

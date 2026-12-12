@@ -9,8 +9,8 @@ This document defines the **one life** players must be able to complete before w
 1. **Setup** — `ui/setup.js` → `startNewCustomLife()` → `beginNewLifeSession()`
 2. **Play** — map, locations, school/work, relationships, hospital, butterfly events
 3. **Advance time** — `primaryAdvanceAction()` (semester) or `ageUpFullYear()` (full year)
-4. **End** — `triggerDeath()` → death modal → **Start a New Life** → `resetSimulation()`
-5. **Optional** — menu **Save Life** (`saveLifeManual()`), auto-save on `renderAll()`
+4. **End** — `triggerDeath()` writes a short cemetery archive, removes the playable file, then shows the death modal
+5. **Saves** — creating a character writes a full living file (`life-library.js`). Age-up and **Save Life** update it. **Switch Life** reopens one. A cemetery entry is a glimpse, not a save you can play
 
 ## Core engine (do not fork alternate tick paths)
 

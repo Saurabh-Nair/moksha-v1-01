@@ -1,0 +1,16 @@
+---
+description: MOKSHA core context. Read the rulebook before editing the life sim.
+alwaysApply: true
+---
+
+# MOKSHA
+
+Before editing, read `docs/RULEBOOK.md`. It is the context for this game. Loop details live in `docs/CORE-LOOP.md`. Later phases live in `docs/ROADMAP.md`.
+
+- One year door: `ageUpFullYear` → `runPostAnnualYearTick`. Do not wrap `ageUpFullYear` from UI files.
+- Birthday prompts use the choice card (`www/ui/choice-card.js`): NPC line, monologue, options, Randomise weighted by Smart, Happy, Looks, Health, Energy. Pack screens open only after a pick.
+- Living saves are full state in `localStorage` (`www/engine/life-library.js`). Death writes a short cemetery archive and removes the playable file. Do not put a full life in the cemetery.
+- Job `ladder` / `yearly`, era latent bases, and rivalry-as-a-bond are not applied yet. Do not add them inside a content edit.
+- Bump `CORE_LOOP_VERSION` when year, death, or prompt order changes.
+- The old build at `neon-life-simulator/v6.6.1` stays untouched.
+- This folder is a git repo. Commit a working game before a risky core change so it can be checked out again.

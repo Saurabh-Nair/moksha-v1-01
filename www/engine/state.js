@@ -29,6 +29,11 @@ const DEFAULT_STATE = {
     salary: 0,
     debt: 0,
     isDead: false,
+    lifeId: null,
+    lifeStarted: false,
+    startedAt: null,
+    updatedAt: null,
+    archived: false,
     movedOut: false,
     housingType: 'parents',
     parentPressure: 0,
@@ -169,8 +174,12 @@ function ensureHospitalState(s = state) {
 }
 
 function saveLifeManual() {
+    if (!state.lifeStarted || state.isDead || state.archived) {
+        showToast(state.isDead ? 'This life is in the cemetery' : 'Finish creating this life first');
+        return;
+    }
     try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        persistActiveLife(state);
         showToast('Life saved!');
     } catch (e) {
         showToast('Could not save');
@@ -178,10 +187,13 @@ function saveLifeManual() {
 }
 
 function resetSimulation() {
+    if (state.lifeStarted && !state.isDead && !state.archived) {
+        try { persistActiveLife(state); } catch (e) {}
+    }
     localStorage.removeItem(STORAGE_KEY);
     state = JSON.parse(JSON.stringify(DEFAULT_STATE));
     if (typeof beginNewLifeSession === 'function') beginNewLifeSession(state);
-    ['location-modal', 'log-modal', 'school-modal', 'housing-modal', 'person-modal', 'relationships-drawer', 'death-modal', 'era-dilemma-modal', 'loan-reminder-modal', 'butterfly-event-modal']
+    ['location-modal', 'log-modal', 'school-modal', 'housing-modal', 'person-modal', 'relationships-drawer', 'death-modal', 'era-dilemma-modal', 'loan-reminder-modal', 'butterfly-event-modal', 'choice-card-modal', 'life-files-modal']
         .forEach(id => {
             const el = document.getElementById(id);
             if (el) el.classList.add('hidden');

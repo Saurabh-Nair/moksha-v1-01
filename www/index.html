@@ -135,6 +135,10 @@
             </div>
 
             <div class="p-4 bg-cardbg border-t border-slate-800">
+                <button type="button" onclick="openLifeFiles('living')" class="w-full mb-2 py-2.5 rounded-2xl bg-appbg border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-folder-open text-neonamber"></i>
+                    <span>Saved lives</span>
+                </button>
                 <button type="button" onclick="goToSetupPage2()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-neoncyan to-blue-500 text-slate-950 font-extrabold text-sm shadow-lg glow-cyan active:scale-[0.99] transition flex items-center justify-center gap-2">
                     <span>Next: Character Development</span>
                     <i class="fa-solid fa-arrow-right"></i>
@@ -378,6 +382,10 @@
                 <button type="button" onclick="saveLifeManual(); closeHamburgerMenu();" class="w-full px-3 py-2 rounded-xl hover:bg-surface text-left text-xs font-bold text-neoncyan flex items-center gap-2.5 transition">
                     <i class="fa-solid fa-floppy-disk w-4 text-center"></i>
                     <span>Save Life</span>
+                </button>
+                <button type="button" onclick="closeHamburgerMenu(); openLifeFiles('living');" class="w-full px-3 py-2 rounded-xl hover:bg-surface text-left text-xs font-bold text-slate-200 flex items-center gap-2.5 transition">
+                    <i class="fa-solid fa-folder-open w-4 text-center text-neonamber"></i>
+                    <span>Switch Life</span>
                 </button>
                 <button type="button" onclick="closeHamburgerMenu(); resetSimulation();" class="w-full px-3 py-2 rounded-xl hover:bg-surface text-left text-xs font-bold text-neonemerald flex items-center gap-2.5 transition">
                     <i class="fa-solid fa-rotate-right w-4 text-center"></i>
@@ -699,7 +707,12 @@
                         <span class="text-slate-400">Path / Role</span>
                         <span id="death-role" class="font-bold text-neoncyan truncate max-w-[180px]">—</span>
                     </div>
-                    <button type="button" onclick="document.getElementById('death-modal').classList.add('hidden'); resetSimulation();" class="w-full mt-2 py-3.5 rounded-2xl bg-gradient-to-r from-neonemerald to-emerald-500 text-slate-950 font-black text-sm shadow-lg glow-emerald transition flex items-center justify-center gap-2">
+                    <p class="text-[10px] text-slate-400 leading-snug">Filed in the cemetery. You can read how this life went. It cannot be played again.</p>
+                    <button type="button" onclick="document.getElementById('death-modal').classList.add('hidden'); openLifeFiles('cemetery');" class="w-full mt-2 py-2.5 rounded-2xl bg-appbg border border-rose-500/40 text-xs font-bold text-rose-200 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-skull"></i>
+                        <span>Open cemetery</span>
+                    </button>
+                    <button type="button" onclick="document.getElementById('death-modal').classList.add('hidden'); resetSimulation();" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-neonemerald to-emerald-500 text-slate-950 font-black text-sm shadow-lg glow-emerald transition flex items-center justify-center gap-2">
                         <i class="fa-solid fa-rotate-right"></i>
                         <span>Start a New Life</span>
                     </button>
@@ -707,7 +720,26 @@
             </div>
         </div>
 
-        <!-- 11. CORE CHOICE CARD — NPC line, inner monologue, options. Packs open only after a pick. -->
+        <!-- 11. LIFE FILES — living saves and the cemetery archive -->
+        <div id="life-files-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[85] hidden flex items-center justify-center p-4">
+            <div class="bg-cardbg border-2 border-slate-600 w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+                <div class="px-4 py-3.5 bg-gradient-to-r from-slate-900 via-surface to-slate-900 border-b border-slate-800">
+                    <span class="px-2 py-0.5 rounded-full bg-neonamber/15 border border-neonamber/40 text-[9px] font-extrabold uppercase tracking-wider text-neonamber">On this device</span>
+                    <h2 class="text-base font-extrabold text-white mt-1">Life files</h2>
+                    <p class="text-[11px] text-slate-400 mt-0.5">Living lives open again. The cemetery is only a glimpse.</p>
+                </div>
+                <div class="px-4 pt-3 flex gap-2">
+                    <button type="button" id="life-folder-living" onclick="setLifeFilesFolder('living')" class="flex-1 py-2 rounded-xl text-[11px] font-extrabold border bg-neoncyan/15 border-neoncyan text-neoncyan">Living</button>
+                    <button type="button" id="life-folder-cemetery" onclick="setLifeFilesFolder('cemetery')" class="flex-1 py-2 rounded-xl text-[11px] font-bold border bg-appbg border-slate-800 text-slate-400">Cemetery</button>
+                </div>
+                <div id="life-files-list" class="p-4 space-y-2 overflow-y-auto"></div>
+                <div class="p-3 bg-appbg border-t border-slate-800">
+                    <button type="button" onclick="closeLifeFiles()" class="w-full py-2.5 rounded-2xl bg-surface border border-slate-700 text-xs font-bold text-slate-200">Close</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 12. CORE CHOICE CARD — NPC line, inner monologue, options. Packs open only after a pick. -->
         <div id="choice-card-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[76] hidden flex items-center justify-center p-4">
             <div class="bg-cardbg border-2 border-neoncyan/50 w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
                 <div class="px-4 py-3.5 bg-gradient-to-r from-cyan-950/80 via-surface to-slate-900 border-b border-slate-800">
@@ -775,6 +807,7 @@
     <script src="engine/utils.js"></script>
     <script src="engine/life-meta.js"></script>
     <script src="engine/state.js"></script>
+    <script src="engine/life-library.js"></script>
     <script src="engine/stats-buckets.js"></script>
     <script src="engine/family-and-npcs.js"></script>
     <script src="engine/social.js"></script>
@@ -791,6 +824,7 @@
     <script src="ui/modals.js"></script>
     <script src="ui/choice-card.js"></script>
     <script src="ui/render.js"></script>
+    <script src="ui/life-files.js"></script>
     <script src="ui/hooks.js"></script>
     <script src="ui/hospital.js"></script>
     <script src="ui/butterfly-ui.js"></script>

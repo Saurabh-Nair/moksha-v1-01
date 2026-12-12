@@ -53,7 +53,11 @@ function openChoiceCard(card) {
         btn.innerHTML = `<div class="font-bold text-xs ${tone === 'random' ? 'text-neonpurple' : 'text-white'}">${label}</div>${detail ? `<div class="text-[10px] text-slate-400 mt-0.5">${detail}</div>` : ''}`;
         btn.onclick = () => {
             closeChoiceCard();
+            if (typeof card.settle === 'function') card.settle();
             if (typeof onPick === 'function') onPick();
+            if (state.lifeStarted && typeof persistActiveLife === 'function') {
+                try { persistActiveLife(state); } catch (e) {}
+            }
         };
         box.appendChild(btn);
     };

@@ -215,6 +215,7 @@ function openPlansChoice(s = state) {
         title: speaker,
         npcLine,
         monologue,
+        settle: () => { s.pendingPlansChoice = false; s.postHsOffered = true; },
         choices: [
             {
                 id: 'studies',
@@ -251,6 +252,7 @@ function openSymptomChoice(s = state, disease) {
     openChoiceCard({
         pill: mild ? 'You feel off' : 'Health',
         title: disease.name,
+        settle: () => { s.pendingSymptomId = null; },
         npcLine: mild
             ? 'You sneezed and saw green phlegm on your hand. What now?'
             : `This does not feel like a cold. ${disease.name} is still there.`,
@@ -289,6 +291,7 @@ function openMoveOutChoice(s = state, deadline) {
         title: parent,
         npcLine: `${parent} says it is time. You need your own place by ${deadline}.`,
         monologue: 'They are not asking anymore.',
+        settle: () => { s.wantHousingPrompt = null; s.housingPromptShown = true; },
         choices: [
             {
                 id: 'look',

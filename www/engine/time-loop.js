@@ -1,8 +1,10 @@
 function triggerDeath(reason) {
+    if (state.isDead || state.archived) return;
     if (typeof applyDeathRites === 'function') applyDeathRites(state);
     state.isDead = true;
     state.stats.health = 0;
     addLog(`Passed away at Age ${state.age} (${reason}).`);
+    if (typeof archiveLifeToCemetery === 'function') archiveLifeToCemetery(state, reason);
     renderAll();
 
     document.getElementById('death-portrait').innerHTML = buildCharacterSVG(state.appearance, state.age, state.stats.looks, 0);
