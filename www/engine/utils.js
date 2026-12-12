@@ -1,0 +1,61 @@
+function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function clamp(val, min = 0, max = 100) {
+    return Math.max(min, Math.min(max, Math.round(val)));
+}
+
+function clampFloat(val, min = 0, max = 100) {
+    return Math.max(min, Math.min(max, Number(val)));
+}
+
+function pickDistinctLastName(cData, excludeLastName) {
+    const pool = cData.lastNames.filter(ln => ln !== excludeLastName);
+    return pool.length ? pool[randInt(0, pool.length - 1)] : `${excludeLastName}-Roy`;
+}
+
+function rollInitialRelationship(bucketType) {
+    switch (bucketType) {
+        case 'stranger': return randInt(35, 45);
+        case 'relative': return randInt(60, 80);
+        case 'family': return randInt(70, 90);
+        case 'coworker':
+        case 'rival': return randInt(20, 70);
+        default: return randInt(40, 65);
+    }
+}
+
+function blendHex(hex1, hex2, weight) {
+    const w = Math.max(0, Math.min(1, weight));
+    const c1 = parseInt(hex1.replace('#', ''), 16);
+    const c2 = parseInt(hex2.replace('#', ''), 16);
+    const r1 = (c1 >> 16) & 255, g1 = (c1 >> 8) & 255, b1 = c1 & 255;
+    const r2 = (c2 >> 16) & 255, g2 = (c2 >> 8) & 255, b2 = c2 & 255;
+    return `#${((1 << 24) + (Math.round(r1 * (1 - w) + r2 * w) << 16) + (Math.round(g1 * (1 - w) + g2 * w) << 8) + Math.round(b1 * (1 - w) + b2 * w)).toString(16).slice(1)}`;
+}
+
+function localCost(baseUSD) {
+    return Math.round(baseUSD * (state.costMult || 1));
+}
+
+function fmtMoney(amount) {
+    return `${state.currency || '$'}${Math.round(amount).toLocaleString()}`;
+}
+
+function fmtShortMoney(amount) {
+    const abs = Math.abs(amount);
+    const sym = state.currency || '$';
+    if (abs >= 1000000) return `${sym}${(amount / 1000000).toFixed(1)}M`;
+    if (abs >= 1000) return `${sym}${Math.round(amount / 1000)}K`;
+    return `${sym}${Math.round(amount)}`;
+}
+
+function hashSeedString(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0) / 4294967296;
+}

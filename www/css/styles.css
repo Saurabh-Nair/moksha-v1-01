@@ -1,0 +1,99 @@
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #06080f;
+    color: #f8fafc;
+    overflow: hidden;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+.font-mono-num {
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.glow-cyan {
+    box-shadow: 0 0 14px rgba(0, 240, 255, 0.25);
+}
+
+.glow-emerald {
+    box-shadow: 0 0 16px rgba(0, 255, 136, 0.35);
+}
+
+@keyframes pulse-ring {
+    0% { box-shadow: 0 0 0 0 rgba(0, 240, 255, 0.6); }
+    70% { box-shadow: 0 0 0 11px rgba(0, 240, 255, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(0, 240, 255, 0); }
+}
+
+.age-pulse {
+    animation: pulse-ring 2.2s infinite;
+}
+
+#player-pin {
+    transition: left 0.4s cubic-bezier(0.25, 1, 0.5, 1), top 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+select.cohesive-select {
+    background-image: linear-gradient(45deg, transparent 50%, #00f0ff 50%), linear-gradient(135deg, #00f0ff 50%, transparent 50%);
+    background-position: calc(100% - 14px) calc(50% - 2px), calc(100% - 9px) calc(50% - 2px);
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 28px;
+}
+
+::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+}
+
+::-webkit-scrollbar-track {
+    background: #131929;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #2e3b59;
+    border-radius: 9999px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+input[type="range"].neon-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    background: #1e293b;
+    height: 5px;
+    border-radius: 999px;
+    outline: none;
+}
+
+input[type="range"].neon-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #00f0ff;
+    cursor: pointer;
+    border: 2px solid #0b0f19;
+    box-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
+}
+
+.town-terrain {
+    background-color: #090d16;
+    background-image:
+        radial-gradient(circle at 50% 48%, rgba(0, 240, 255, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 20% 25%, rgba(168, 85, 247, 0.07) 0%, transparent 35%),
+        radial-gradient(circle at 80% 75%, rgba(16, 185, 129, 0.07) 0%, transparent 35%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 22px 22px, 22px 22px;
+}

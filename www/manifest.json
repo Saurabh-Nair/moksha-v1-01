@@ -1,0 +1,10 @@
+{
+  "name": "MOKSHA",
+  "short_name": "MOKSHA",
+  "version": "1.0.1",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#06080f",
+  "theme_color": "#0b0f19",
+  "orientation": "portrait"
+}

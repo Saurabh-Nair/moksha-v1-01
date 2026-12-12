@@ -1,0 +1,9 @@
+{
+  "appId": "com.moksha.lifesim",
+  "appName": "MOKSHA",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  }
+}

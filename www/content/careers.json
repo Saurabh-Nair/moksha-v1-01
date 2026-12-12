@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "4.0.0",
+  "tracks": [
+    {
+      "id": "track_product_strategy",
+      "title": "Product & Risk Strategy",
+      "sector": "Analytics & Strategy",
+      "baseSalaryUSD": 76000,
+      "minSmart": 55,
+      "requiredHabits": { "study": 1 },
+      "rivalProne": true,
+      "stages": ["Associate Analyst", "Product Analyst", "Senior Strategy Lead", "VP of Product Strategy"]
+    },
+    {
+      "id": "track_clinical_ops",
+      "title": "Health & Vitality Systems",
+      "sector": "Healthcare & Wellness",
+      "baseSalaryUSD": 82000,
+      "minSmart": 50,
+      "requiredHabits": { "gym": 2 },
+      "rivalProne": false,
+      "stages": ["Health Coordinator", "Wellness Specialist", "Clinical Operations Lead", "Chief Wellness Director"]
+    }
+  ]
+}

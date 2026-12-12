@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0.0",
+  "note": "Starter jobs for high-school graduates. Ladders and yearly effects are read by a later career pack, not by the core year tick.",
+  "jobs": [
+    { "id": "job_waiter", "title": "Waiter", "collar": "blue", "sector": "Hospitality", "salaryUSD": 28000, "minAge": 16, "minSmart": 0, "requiresHighSchool": false, "ladder": ["Waiter", "Head Server", "Shift Lead"], "yearly": { "stress": 2, "happy": 1 } },
+    { "id": "job_janitor", "title": "Janitor", "collar": "blue", "sector": "Facilities", "salaryUSD": 26000, "minAge": 16, "minSmart": 0, "requiresHighSchool": false, "ladder": ["Janitor", "Lead Custodian", "Facilities Supervisor"], "yearly": { "stress": 1, "health": -1 } },
+    { "id": "job_cashier", "title": "Cashier", "collar": "blue", "sector": "Retail", "salaryUSD": 27000, "minAge": 16, "minSmart": 0, "requiresHighSchool": false, "ladder": ["Cashier", "Shift Supervisor"], "yearly": { "stress": 2 } },
+    { "id": "job_line_cook", "title": "Line Cook", "collar": "blue", "sector": "Hospitality", "salaryUSD": 31000, "minAge": 16, "minSmart": 0, "requiresHighSchool": false, "ladder": ["Line Cook", "Sous Chef"], "yearly": { "stress": 3, "health": -1 } },
+    { "id": "job_warehouse", "title": "Warehouse Associate", "collar": "blue", "sector": "Logistics", "salaryUSD": 33000, "minAge": 18, "minSmart": 0, "requiresHighSchool": false, "ladder": ["Warehouse Associate", "Floor Lead"], "yearly": { "stress": 2, "athletic": 1 } },
+    { "id": "job_delivery", "title": "Delivery Driver", "collar": "blue", "sector": "Logistics", "salaryUSD": 34000, "minAge": 18, "minSmart": 0, "requiresHighSchool": false, "ladder": ["Delivery Driver", "Route Lead"], "yearly": { "stress": 2 } },
+    { "id": "job_construction", "title": "Construction Laborer", "collar": "blue", "sector": "Trades", "salaryUSD": 38000, "minAge": 18, "minSmart": 0, "requiresHighSchool": false, "ladder": ["Laborer", "Apprentice", "Journeyman"], "yearly": { "stress": 3, "athletic": 1, "health": -1 } },
+    { "id": "job_security", "title": "Security Guard", "collar": "blue", "sector": "Facilities", "salaryUSD": 33000, "minAge": 18, "minSmart": 0, "requiresHighSchool": false, "ladder": ["Security Guard", "Site Supervisor"], "yearly": { "stress": 2 } },
+    { "id": "job_clerk", "title": "Office Clerk", "collar": "white", "sector": "Office", "salaryUSD": 36000, "minAge": 18, "minSmart": 25, "requiresHighSchool": true, "ladder": ["Office Clerk", "Administrative Assistant"], "yearly": { "stress": 1, "smart": 1 } },
+    { "id": "job_receptionist", "title": "Receptionist", "collar": "white", "sector": "Office", "salaryUSD": 34000, "minAge": 18, "minSmart": 20, "requiresHighSchool": true, "ladder": ["Receptionist", "Office Coordinator"], "yearly": { "stress": 1, "happy": 1 } },
+    { "id": "job_support", "title": "Customer Support Rep", "collar": "white", "sector": "Office", "salaryUSD": 37000, "minAge": 18, "minSmart": 30, "requiresHighSchool": true, "ladder": ["Support Rep", "Support Lead"], "yearly": { "stress": 3, "happy": -1 } },
+    { "id": "job_bookkeeper", "title": "Bookkeeper", "collar": "white", "sector": "Finance", "salaryUSD": 42000, "minAge": 18, "minSmart": 40, "requiresHighSchool": true, "ladder": ["Bookkeeper", "Staff Accountant"], "yearly": { "stress": 2, "smart": 1 } },
+    { "id": "job_accountant", "title": "Junior Accountant", "collar": "white", "sector": "Finance", "salaryUSD": 48000, "minAge": 18, "minSmart": 45, "requiresHighSchool": true, "ladder": ["Junior Accountant", "Accountant", "Senior Accountant"], "yearly": { "stress": 2, "smart": 1 } },
+    { "id": "job_retail_supervisor", "title": "Retail Supervisor", "collar": "white", "sector": "Retail", "salaryUSD": 40000, "minAge": 18, "minSmart": 30, "requiresHighSchool": true, "ladder": ["Retail Supervisor", "Store Manager"], "yearly": { "stress": 2 } }
+  ]
+}
