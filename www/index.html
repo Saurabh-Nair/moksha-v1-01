@@ -31,7 +31,7 @@
 </head>
 <body class="h-screen w-screen flex items-center justify-center bg-[#05070c]">
 
-    <div class="w-full max-w-md h-full sm:h-[96vh] sm:rounded-[2rem] sm:border sm:border-slate-800/90 bg-appbg flex flex-col justify-between relative overflow-hidden shadow-2xl">
+    <div class="w-full max-w-md h-full sm:h-[96vh] sm:rounded-[2rem] sm:border sm:border-slate-800/90 bg-appbg flex flex-col relative overflow-hidden shadow-2xl">
 
         <!-- ============================================================== -->
         <!-- PAGE 1: IDENTITY, LOCATION & FAMILY SETUP                      -->
@@ -42,7 +42,7 @@
                     <div>
                         <span class="px-2 py-0.5 rounded-full bg-neoncyan/15 border border-neoncyan/40 text-[10px] font-bold uppercase tracking-wider text-neoncyan">Step 1 of 2 • v1.01</span>
                         <h1 class="text-xl font-extrabold text-white mt-1 tracking-tight">New Life Setup</h1>
-                        <p class="text-xs text-slate-400">Name, birthplace, maternal & paternal family</p>
+                        <p class="text-xs text-slate-400">Name, birthplace, heritage, sexuality</p>
                     </div>
                     <div id="setup-p1-avatar" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-neoncyan/20 to-neonpurple/30 border border-neoncyan/40 flex items-center justify-center overflow-hidden glow-cyan shrink-0"></div>
                 </div>
@@ -67,9 +67,7 @@
                 <div class="bg-cardbg/70 p-2.5 rounded-2xl border border-slate-800/90 space-y-2">
                     <div class="flex items-center justify-between">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Full Name</span>
-                        <button type="button" onclick="randomizeIdentityName()" class="px-2.5 py-1 rounded-lg bg-neonpurple/15 hover:bg-neonpurple/25 border border-neonpurple/40 text-[11px] font-bold text-neonpurple transition flex items-center gap-1">
-                            <i class="fa-solid fa-dice"></i> Randomize
-                        </button>
+                        <button type="button" id="btn-setup-testing" onclick="setSetupTesting(!setupConfig.testing)" class="px-2.5 py-1 rounded-lg bg-appbg hover:bg-surface border border-slate-700 text-[11px] font-bold text-slate-400 transition">Testing setup</button>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         <div>
@@ -108,6 +106,33 @@
 
                 <div class="bg-cardbg/70 p-2.5 rounded-2xl border border-slate-800/90 space-y-1.5">
                     <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Race / Heritage</span>
+                        <span class="text-[10px] text-slate-500">Sets the look range</span>
+                    </div>
+                    <select id="setup-race" onchange="onRaceChange()" class="cohesive-select w-full px-2.5 py-2 rounded-xl bg-appbg border border-slate-700/90 focus:border-neoncyan focus:outline-none text-xs font-bold text-white appearance-none">
+                        <option value="South Asian">South Asian</option>
+                        <option value="East Asian">East Asian</option>
+                        <option value="White / European">White / European</option>
+                        <option value="Black / African">Black / African</option>
+                        <option value="Hispanic / Latino">Hispanic / Latino</option>
+                        <option value="Middle Eastern">Middle Eastern</option>
+                        <option value="Indigenous / Native">Indigenous / Native</option>
+                        <option value="Pacific Islander">Pacific Islander</option>
+                        <option value="Mixed / Multiracial">Mixed / Multiracial</option>
+                    </select>
+                </div>
+
+                <div class="bg-cardbg/70 p-2.5 rounded-2xl border border-slate-800/90 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sexuality</span>
+                        <span id="setup-sexuality-label" class="text-[10px] font-bold text-neonpink">Straight</span>
+                    </div>
+                    <input id="setup-sexuality" type="range" min="0" max="100" value="20" oninput="onSetupSexuality()" class="w-full neon-slider">
+                </div>
+
+                <div id="setup-testing-block" class="hidden space-y-3">
+                <div class="bg-cardbg/70 p-2.5 rounded-2xl border border-slate-800/90 space-y-1.5">
+                    <div class="flex items-center justify-between">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Family Background & Tree</span>
                         <span id="setup-family-badge" class="text-[10px] font-bold text-neonamber">Randomized</span>
                     </div>
@@ -132,9 +157,14 @@
                         <button type="button" onclick="setStartAge(18)" id="btn-age-18" class="py-1.5 px-3 rounded-xl text-xs font-bold border transition bg-appbg border-slate-800 text-slate-400">Young Adult (Age 18)</button>
                     </div>
                 </div>
+                </div>
             </div>
 
             <div class="p-4 bg-cardbg border-t border-slate-800">
+                <button type="button" onclick="randomizeSetup()" class="w-full mb-2 py-2.5 rounded-2xl bg-neonpurple/15 hover:bg-neonpurple/25 border border-neonpurple/40 text-xs font-bold text-neonpurple transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-dice"></i>
+                    <span>Randomize</span>
+                </button>
                 <button type="button" onclick="openLifeFiles('living')" class="w-full mb-2 py-2.5 rounded-2xl bg-appbg border border-slate-700 text-xs font-bold text-slate-200 flex items-center justify-center gap-2">
                     <i class="fa-solid fa-folder-open text-neonamber"></i>
                     <span>Saved lives</span>
@@ -147,18 +177,15 @@
         </div>
 
         <!-- ============================================================== -->
-        <!-- PAGE 2: CHARACTER DEVELOPMENT (RACE + APPEARANCE + MORPH)      -->
+        <!-- PAGE 2: ADULT LOOK                                          -->
         <!-- ============================================================== -->
         <div id="setup-page-2" class="absolute inset-0 z-40 bg-appbg hidden flex-col justify-between overflow-hidden">
             <div class="px-4 pt-3 pb-2.5 bg-cardbg/95 border-b border-slate-800/90 shrink-0">
                 <div class="flex items-center justify-between mb-2">
                     <div>
                         <span class="px-2 py-0.5 rounded-full bg-neonpurple/15 border border-neonpurple/40 text-[10px] font-bold uppercase tracking-wider text-neonpurple">Step 2 of 2 • Character Development</span>
-                        <h2 class="text-base font-extrabold text-white mt-0.5">Race, Looks & Aging Preview</h2>
+                        <h2 class="text-base font-extrabold text-white mt-0.5">Adult look</h2>
                     </div>
-                    <button type="button" onclick="randomizeAppearance()" class="px-3 py-1.5 rounded-xl bg-surface hover:bg-slate-700 border border-slate-700 text-xs font-bold text-neoncyan transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i> Randomize
-                    </button>
                 </div>
 
                 <div class="bg-appbg/90 border border-slate-800 rounded-2xl p-2.5 flex items-center gap-3">
@@ -171,63 +198,17 @@
                         <p id="preview-char-origin" class="text-[11px] text-neoncyan truncate mt-0.5">New York, United States</p>
                         <div class="flex flex-wrap items-center gap-1.5 mt-1">
                             <span id="preview-char-gender" class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-semibold text-slate-300">Male</span>
+                            <span id="preview-char-race" class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-semibold text-slate-300">South Asian</span>
+                            <span id="preview-char-sexuality" class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-semibold text-slate-300">Straight</span>
                             <span id="preview-vitality-tag" class="px-2 py-0.5 rounded bg-neonemerald/15 border border-neonemerald/30 text-[10px] font-bold text-neonemerald">Radiant & Fit</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="mt-2 bg-appbg/80 border border-slate-800/90 rounded-2xl p-2 space-y-1">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-neoncyan flex items-center gap-1">
-                            <i class="fa-solid fa-sliders"></i> Live Morph Preview
-                        </span>
-                        <button type="button" onclick="resetPreviewSim()" class="text-[10px] font-semibold text-slate-400 hover:text-white underline">Reset</button>
-                    </div>
-                    <div class="grid grid-cols-3 gap-2">
-                        <div>
-                            <div class="flex justify-between text-[10px] font-mono-num mb-0.5">
-                                <span class="text-slate-400">Age</span>
-                                <span id="sim-age-val" class="text-white font-bold">0</span>
-                            </div>
-                            <input id="sim-age-slider" type="range" min="0" max="125" value="0" oninput="onPreviewSimChange()" class="w-full neon-slider">
-                        </div>
-                        <div>
-                            <div class="flex justify-between text-[10px] font-mono-num mb-0.5">
-                                <span class="text-slate-400">Looks</span>
-                                <span id="sim-looks-val" class="text-neonpink font-bold">75%</span>
-                            </div>
-                            <input id="sim-looks-slider" type="range" min="0" max="100" value="75" oninput="onPreviewSimChange()" class="w-full neon-slider">
-                        </div>
-                        <div>
-                            <div class="flex justify-between text-[10px] font-mono-num mb-0.5">
-                                <span class="text-slate-400">Health</span>
-                                <span id="sim-health-val" class="text-neonemerald font-bold">95%</span>
-                            </div>
-                            <input id="sim-health-slider" type="range" min="0" max="100" value="95" oninput="onPreviewSimChange()" class="w-full neon-slider">
-                        </div>
-                    </div>
-                </div>
+                <p class="mt-2 text-[10px] text-slate-500">The portrait is you at 25. The life still starts at the beginning.</p>
             </div>
 
             <div class="p-4 space-y-3 overflow-y-auto flex-1">
-                <div class="bg-cardbg/80 p-3 rounded-2xl border border-neonpurple/35 space-y-1.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-neonpurple">Race / Heritage</span>
-                        <span class="text-[10px] text-slate-400">Couples skin, hair & eyes</span>
-                    </div>
-                    <select id="setup-race" onchange="onRaceChange()" class="cohesive-select w-full px-3 py-2 rounded-xl bg-appbg border border-slate-700/90 focus:border-neonpurple focus:outline-none text-xs font-bold text-white appearance-none">
-                        <option value="South Asian">South Asian</option>
-                        <option value="East Asian">East Asian</option>
-                        <option value="White / European">White / European</option>
-                        <option value="Black / African">Black / African</option>
-                        <option value="Hispanic / Latino">Hispanic / Latino</option>
-                        <option value="Middle Eastern">Middle Eastern</option>
-                        <option value="Indigenous / Native">Indigenous / Native</option>
-                        <option value="Pacific Islander">Pacific Islander</option>
-                        <option value="Mixed / Multiracial">Mixed / Multiracial</option>
-                    </select>
-                </div>
-
                 <div class="bg-cardbg/70 p-3 rounded-2xl border border-slate-800/80">
                     <div class="flex justify-between items-center mb-2">
                         <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Skin Tone</span>
@@ -321,7 +302,11 @@
                 </div>
             </div>
 
-            <div class="p-4 bg-cardbg border-t border-slate-800 flex items-center gap-2.5 shrink-0">
+            <div class="p-4 bg-cardbg border-t border-slate-800 shrink-0 space-y-2">
+                <button type="button" onclick="randomizeAppearance()" class="w-full py-2.5 rounded-2xl bg-surface hover:bg-slate-700 border border-slate-700 text-xs font-bold text-neoncyan transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Randomize look
+                </button>
+                <div class="flex items-center gap-2.5">
                 <button type="button" onclick="goToSetupPage1()" class="px-4 py-3.5 rounded-2xl bg-surface hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs transition flex items-center gap-1.5">
                     <i class="fa-solid fa-arrow-left"></i> Back
                 </button>
@@ -329,6 +314,7 @@
                     <i class="fa-solid fa-play"></i>
                     <span>Start Life</span>
                 </button>
+                </div>
             </div>
         </div>
 
@@ -340,12 +326,12 @@
                         <i class="fa-solid fa-bars text-sm"></i>
                     </button>
 
-                    <div id="hud-avatar-wrap" class="relative shrink-0">
+                    <button type="button" id="hud-avatar-wrap" onclick="openCharacterSheet()" title="Character" class="relative shrink-0 cursor-pointer p-0 border-0 bg-transparent">
                         <div id="hud-avatar" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-neoncyan/20 to-neonpurple/30 border-2 border-neoncyan/60 flex items-center justify-center overflow-hidden glow-cyan transition-all duration-300"></div>
                         <span id="hud-stage-pill" class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-1.5 py-[1px] rounded bg-slate-900 border border-slate-700 text-[8px] font-extrabold uppercase tracking-wider text-neoncyan whitespace-nowrap shadow">
                             INFANT
                         </span>
-                    </div>
+                    </button>
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5">
                             <h1 id="hud-name" class="font-bold text-sm text-white truncate">Aarav Nair</h1>
@@ -398,28 +384,21 @@
             </div>
         </header>
 
-        <!-- 2. MOVABLE MAP WITH CONNECTED ROAD / DISTRICT PATHS -->
-        <main id="map-viewport" onpointerdown="onMapPointerDown(event)" onpointermove="onMapPointerMove(event)" onpointerup="onMapPointerUp(event)" onpointercancel="onMapPointerUp(event)" class="flex-1 min-h-[250px] relative town-terrain overflow-hidden cursor-grab active:cursor-grabbing">
-            <div id="map-pan-controls" class="absolute top-2 right-2 z-30 flex items-center gap-1 bg-appbg/90 border border-slate-800 rounded-xl p-1 backdrop-blur-sm">
-                <button type="button" onclick="nudgeMapCamera(0, 45)" title="Pan Up" class="w-6 h-6 rounded-lg bg-surface hover:bg-slate-700 text-[10px] text-slate-200 flex items-center justify-center"><i class="fa-solid fa-chevron-up"></i></button>
-                <button type="button" onclick="nudgeMapCamera(0, -45)" title="Pan Down" class="w-6 h-6 rounded-lg bg-surface hover:bg-slate-700 text-[10px] text-slate-200 flex items-center justify-center"><i class="fa-solid fa-chevron-down"></i></button>
-                <button type="button" onclick="nudgeMapCamera(45, 0)" title="Pan Left" class="w-6 h-6 rounded-lg bg-surface hover:bg-slate-700 text-[10px] text-slate-200 flex items-center justify-center"><i class="fa-solid fa-chevron-left"></i></button>
-                <button type="button" onclick="nudgeMapCamera(-45, 0)" title="Pan Right" class="w-6 h-6 rounded-lg bg-surface hover:bg-slate-700 text-[10px] text-slate-200 flex items-center justify-center"><i class="fa-solid fa-chevron-right"></i></button>
-                <button type="button" onclick="resetMapCamera()" title="Center Map" class="px-1.5 h-6 rounded-lg bg-neoncyan/15 hover:bg-neoncyan/25 border border-neoncyan/40 text-[9px] font-bold text-neoncyan">Reset</button>
-            </div>
-
+        <!-- 2. MAP — drag or touch to pan. Streets are drawn over the same night grid. -->
+        <main id="map-viewport" onpointerdown="onMapPointerDown(event)" onpointermove="onMapPointerMove(event)" onpointerup="onMapPointerUp(event)" onpointercancel="onMapPointerUp(event)" class="flex-1 basis-0 min-h-[120px] relative town-terrain overflow-hidden cursor-grab active:cursor-grabbing">
             <div id="map-world-layer" style="width: 440px; height: 320px; transform: translate(0px, 0px);" class="relative origin-top-left will-change-transform">
                 <svg id="town-svg" viewBox="0 0 440 320" class="absolute inset-0 w-full h-full pointer-events-none z-0">
                     <defs>
                         <linearGradient id="neon-route-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.75" />
-                            <stop offset="50%" stop-color="#a855f7" stop-opacity="0.7" />
-                            <stop offset="100%" stop-color="#00f0ff" stop-opacity="0.75" />
+                            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55" />
+                            <stop offset="50%" stop-color="#a855f7" stop-opacity="0.4" />
+                            <stop offset="100%" stop-color="#00f0ff" stop-opacity="0.55" />
                         </linearGradient>
                     </defs>
-                    <g id="activity-paths-glow" stroke="url(#neon-route-grad)" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.28"></g>
-                    <g id="activity-paths-bg" stroke="#1e293b" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
-                    <g id="activity-paths-fg" stroke="url(#neon-route-grad)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"></g>
+                    <g id="activity-paths-glow" fill="#31435e" stroke="none"></g>
+                    <g id="activity-paths-bg" fill="#121a2a" stroke="none"></g>
+                    <g id="activity-paths-asphalt" fill="#1a2636" stroke="none"></g>
+                    <g id="activity-paths-fg" fill="none" stroke="none"></g>
                 </svg>
 
                 <div id="player-pin" style="left: 220px; top: 155px;" class="hidden z-30 -translate-x-1/2 -translate-y-1/2 pointer-events-none flex flex-col items-center">
@@ -429,59 +408,54 @@
             </div>
         </main>
 
-        <!-- 3. STATS PANEL -->
-        <section class="px-3 py-2 bg-cardbg/95 border-t border-slate-800/80 z-20">
-            <div class="flex items-center justify-between px-1 mb-1">
-                <span class="text-[9px] font-bold uppercase tracking-wider text-slate-400">Vitality & Attributes</span>
-                <span id="hud-appearance-tag" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-neonemerald/15 border border-neonemerald/30 text-neonemerald">Radiant & Sculpted</span>
+        <!-- 3. LIFE FEED — five entries visible, older lines scroll -->
+        <section id="life-feed" class="shrink-0 border-t border-slate-800/80 bg-[#0c1220] flex flex-col z-20">
+            <div class="flex items-center justify-between px-3 pt-1.5 pb-1 shrink-0">
+                <span class="text-[9px] font-bold uppercase tracking-wider text-neoncyan">Life feed</span>
+                <button type="button" onclick="openLifeLogModal()" class="text-[9px] font-bold text-slate-400 hover:text-neoncyan">Full log</button>
             </div>
-            <div class="flex flex-col gap-1.5">
-                <div class="flex items-center justify-between bg-appbg/80 px-2.5 py-1 rounded-xl border border-slate-800/70">
-                    <div class="flex items-center gap-2 w-24 shrink-0"><span class="text-xs">🧠</span><span class="text-[11px] font-semibold text-slate-300">Smart</span></div>
-                    <div class="flex-1 bg-slate-800 h-1.5 rounded-full overflow-hidden mx-2"><div id="bar-smart" class="bg-neoncyan h-full transition-all duration-300" style="width: 45%;"></div></div>
-                    <span id="val-smart" class="text-[11px] font-bold font-mono-num text-neoncyan w-9 text-right">45%</span>
+            <div id="life-feed-list" class="h-[10.4rem] overflow-y-auto px-2 pb-1.5 space-y-1"></div>
+        </section>
+
+        <!-- 4. COMPACT KPIs -->
+        <section class="shrink-0 px-2.5 py-1.5 bg-cardbg/95 border-t border-slate-800/80 z-20">
+            <div class="flex items-center justify-between px-0.5 mb-1">
+                <span class="text-[8px] font-bold uppercase tracking-wider text-slate-500">Vitality</span>
+                <span id="hud-appearance-tag" class="text-[8px] font-bold px-1.5 py-0.5 rounded-full bg-neonemerald/15 border border-neonemerald/30 text-neonemerald">Radiant & Sculpted</span>
+            </div>
+            <div class="flex flex-col gap-0.5">
+                <div class="flex items-center bg-appbg/80 px-2 py-0.5 rounded-lg border border-slate-800/70">
+                    <div class="flex items-center gap-1 w-[4.5rem] shrink-0"><span class="text-[10px]">🧠</span><span class="text-[10px] font-semibold text-slate-300">Smart</span></div>
+                    <div class="flex-1 bg-slate-800 h-1 rounded-full overflow-hidden mx-1.5"><div id="bar-smart" class="bg-neoncyan h-full transition-all duration-300" style="width: 45%;"></div></div>
+                    <span id="val-smart" class="text-[10px] font-bold font-mono-num text-neoncyan w-8 text-right">45%</span>
                 </div>
-                <div class="flex items-center justify-between bg-appbg/80 px-2.5 py-1 rounded-xl border border-slate-800/70">
-                    <div class="flex items-center gap-2 w-24 shrink-0"><span class="text-xs">😊</span><span class="text-[11px] font-semibold text-slate-300">Happy</span></div>
-                    <div class="flex-1 bg-slate-800 h-1.5 rounded-full overflow-hidden mx-2"><div id="bar-happy" class="bg-neonpurple h-full transition-all duration-300" style="width: 85%;"></div></div>
-                    <span id="val-happy" class="text-[11px] font-bold font-mono-num text-neonpurple w-9 text-right">85%</span>
+                <div class="flex items-center bg-appbg/80 px-2 py-0.5 rounded-lg border border-slate-800/70">
+                    <div class="flex items-center gap-1 w-[4.5rem] shrink-0"><span class="text-[10px]">😊</span><span class="text-[10px] font-semibold text-slate-300">Happy</span></div>
+                    <div class="flex-1 bg-slate-800 h-1 rounded-full overflow-hidden mx-1.5"><div id="bar-happy" class="bg-neonpurple h-full transition-all duration-300" style="width: 85%;"></div></div>
+                    <span id="val-happy" class="text-[10px] font-bold font-mono-num text-neonpurple w-8 text-right">85%</span>
                 </div>
-                <div class="flex items-center justify-between bg-appbg/80 px-2.5 py-1 rounded-xl border border-slate-800/70">
-                    <div class="flex items-center gap-2 w-24 shrink-0"><span class="text-xs">✨</span><span class="text-[11px] font-semibold text-slate-300">Looks</span></div>
-                    <div class="flex-1 bg-slate-800 h-1.5 rounded-full overflow-hidden mx-2"><div id="bar-looks" class="bg-neonpink h-full transition-all duration-300" style="width: 75%;"></div></div>
-                    <span id="val-looks" class="text-[11px] font-bold font-mono-num text-neonpink w-9 text-right">75%</span>
+                <div class="flex items-center bg-appbg/80 px-2 py-0.5 rounded-lg border border-slate-800/70">
+                    <div class="flex items-center gap-1 w-[4.5rem] shrink-0"><span class="text-[10px]">✨</span><span class="text-[10px] font-semibold text-slate-300">Looks</span></div>
+                    <div class="flex-1 bg-slate-800 h-1 rounded-full overflow-hidden mx-1.5"><div id="bar-looks" class="bg-neonpink h-full transition-all duration-300" style="width: 75%;"></div></div>
+                    <span id="val-looks" class="text-[10px] font-bold font-mono-num text-neonpink w-8 text-right">75%</span>
                 </div>
-                <div class="flex items-center justify-between bg-appbg/80 px-2.5 py-1 rounded-xl border border-slate-800/70">
-                    <div class="flex items-center gap-2 w-24 shrink-0"><span class="text-xs">❤️</span><span class="text-[11px] font-semibold text-slate-300">Health</span></div>
-                    <div class="flex-1 bg-slate-800 h-1.5 rounded-full overflow-hidden mx-2"><div id="bar-health" class="bg-neonemerald h-full transition-all duration-300" style="width: 95%;"></div></div>
-                    <span id="val-health" class="text-[11px] font-bold font-mono-num text-neonemerald w-9 text-right">95%</span>
+                <div class="flex items-center bg-appbg/80 px-2 py-0.5 rounded-lg border border-slate-800/70">
+                    <div class="flex items-center gap-1 w-[4.5rem] shrink-0"><span class="text-[10px]">❤️</span><span class="text-[10px] font-semibold text-slate-300">Health</span></div>
+                    <div class="flex-1 bg-slate-800 h-1 rounded-full overflow-hidden mx-1.5"><div id="bar-health" class="bg-neonemerald h-full transition-all duration-300" style="width: 95%;"></div></div>
+                    <span id="val-health" class="text-[10px] font-bold font-mono-num text-neonemerald w-8 text-right">95%</span>
                 </div>
-                <div class="flex items-center justify-between bg-appbg/80 px-2.5 py-1 rounded-xl border border-slate-800/70">
-                    <div class="flex items-center gap-2 w-24 shrink-0"><span class="text-xs">⚡</span><span class="text-[11px] font-semibold text-slate-300">Energy</span></div>
-                    <div class="flex-1 bg-slate-800 h-1.5 rounded-full overflow-hidden mx-2"><div id="bar-energy" class="bg-neonamber h-full transition-all duration-300" style="width: 100%;"></div></div>
-                    <span id="val-energy" class="text-[11px] font-bold font-mono-num text-neonamber w-9 text-right">100%</span>
+                <div class="flex items-center bg-appbg/80 px-2 py-0.5 rounded-lg border border-slate-800/70">
+                    <div class="flex items-center gap-1 w-[4.5rem] shrink-0"><span class="text-[10px]">⚡</span><span class="text-[10px] font-semibold text-slate-300">Energy</span></div>
+                    <div class="flex-1 bg-slate-800 h-1 rounded-full overflow-hidden mx-1.5"><div id="bar-energy" class="bg-neonamber h-full transition-all duration-300" style="width: 100%;"></div></div>
+                    <span id="val-energy" class="text-[10px] font-bold font-mono-num text-neonamber w-8 text-right">100%</span>
                 </div>
             </div>
         </section>
 
-        <!-- 4. BOTTOM QUICK-ACTION BANNER + PEOPLE BUTTON + AGE CONTROLS -->
-        <footer class="w-full bg-cardbg border-t border-slate-800 px-2.5 py-2 z-30 flex items-center justify-between gap-1.5">
-            <!-- Life Feed Quick Banner -->
-            <button type="button" onclick="openLifeLogModal()" class="flex-1 min-w-0 bg-appbg/90 hover:bg-surface border border-slate-800/90 rounded-2xl px-2.5 py-1.5 text-left transition flex items-center gap-2 group">
-                <div class="w-7 h-7 rounded-xl bg-neoncyan/10 border border-neoncyan/30 flex items-center justify-center text-neoncyan shrink-0 group-hover:scale-105 transition">
-                    <i class="fa-solid fa-scroll text-xs"></i>
-                </div>
-                <div class="min-w-0 flex-1">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[9px] font-bold uppercase tracking-wider text-neoncyan">Life Feed</span>
-                        <span class="text-[8px] text-slate-500">Log</span>
-                    </div>
-                    <p id="ticker-text" class="text-[11px] text-slate-200 truncate font-medium mt-0.5">Born in New York. Drag map or tap a place!</p>
-                </div>
-            </button>
-
+        <!-- 5. PEOPLE + AGE. The feed above is where the log is read. -->
+        <footer class="relative shrink-0 w-full bg-cardbg border-t border-slate-800 px-2.5 py-2 z-30 flex items-center justify-center">
             <!-- Compact People Button with Live Relationship Counter -->
-            <button type="button" onclick="openRelationshipsDrawer('all')" title="Relationships & Social Circle" class="shrink-0 bg-appbg/95 hover:bg-surface border border-neonpurple/45 hover:border-neonpurple rounded-2xl px-2.5 py-1.5 flex flex-col items-center justify-center transition relative group">
+            <button type="button" onclick="openRelationshipsDrawer('all')" title="Relationships & Social Circle" class="absolute left-2.5 bg-appbg/95 hover:bg-surface border border-neonpurple/45 hover:border-neonpurple rounded-2xl px-2.5 py-1.5 flex flex-col items-center justify-center transition group">
                 <div class="flex items-center gap-1">
                     <i class="fa-solid fa-users text-neonpurple text-xs group-hover:scale-110 transition"></i>
                     <span id="footer-rel-count" class="px-1.5 py-[1px] rounded-full bg-neonpurple/20 border border-neonpurple/40 text-[9px] font-mono-num font-extrabold text-neonpurple">0</span>
@@ -491,20 +465,72 @@
 
             <!-- Age Advance Controls -->
             <div class="flex items-center gap-1 shrink-0">
-                <button type="button" onclick="ageDown()" title="Rewind 1 Year" class="w-7 h-7 rounded-full bg-gradient-to-br from-rose-500 to-red-700 text-white font-extrabold flex items-center justify-center shadow-md border-2 border-cardbg hover:scale-110 active:scale-95 transition text-[9px] font-mono-num">
+                <button type="button" onclick="ageDown()" title="Back to before the last age" class="w-7 h-7 rounded-full bg-gradient-to-br from-rose-500 to-red-700 text-white font-extrabold flex items-center justify-center shadow-md border-2 border-cardbg hover:scale-110 active:scale-95 transition text-[9px] font-mono-num">
                     -1
                 </button>
 
-                <button type="button" id="btn-main-advance" onclick="primaryAdvanceAction()" class="w-[60px] h-[60px] rounded-full bg-gradient-to-br from-neonemerald to-emerald-600 text-slate-950 font-black flex flex-col items-center justify-center shadow-lg age-pulse active:scale-95 transition border-[3px] border-cardbg px-1">
+                <button type="button" id="btn-main-advance" onclick="advanceLife()" class="w-[60px] h-[60px] rounded-full bg-gradient-to-br from-neonemerald to-emerald-600 text-slate-950 font-black flex flex-col items-center justify-center shadow-lg age-pulse active:scale-95 transition border-[3px] border-cardbg px-1">
                     <span id="btn-main-top" class="text-[9px] uppercase tracking-wider font-extrabold opacity-85 leading-none">Age</span>
                     <span id="btn-main-val" class="text-base font-black leading-tight">+1</span>
                 </button>
 
-                <button type="button" id="btn-age-plus-one" onclick="ageUpFullYear()" title="Advance 1 Full Year" class="hidden w-7 h-7 rounded-full bg-gradient-to-br from-neonemerald to-emerald-600 text-slate-950 font-extrabold items-center justify-center shadow-md border-2 border-cardbg hover:scale-110 active:scale-95 transition text-[9px] font-mono-num">
+                <button type="button" id="btn-age-plus-one" onclick="advanceFullYear()" title="Advance 1 Full Year" class="hidden w-7 h-7 rounded-full bg-gradient-to-br from-neonemerald to-emerald-600 text-slate-950 font-extrabold items-center justify-center shadow-md border-2 border-cardbg hover:scale-110 active:scale-95 transition text-[9px] font-mono-num">
                     +1
                 </button>
             </div>
+
+            <button type="button" onclick="openPhone()" title="Phone" class="absolute right-2.5 bg-appbg/95 hover:bg-surface border border-neonpink/45 hover:border-neonpink rounded-2xl px-2.5 py-1.5 flex flex-col items-center justify-center transition group">
+                <i class="fa-solid fa-mobile-screen text-neonpink text-sm group-hover:scale-110 transition"></i>
+                <span class="text-[9px] font-bold text-slate-300 mt-0.5 tracking-tight">Phone</span>
+            </button>
         </footer>
+
+        <div id="phone-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[73] hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="bg-cardbg border-t sm:border-2 border-neonpink/50 w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+                <div class="px-4 py-3.5 bg-gradient-to-r from-pink-950 via-surface to-slate-950 border-b border-slate-800 flex items-center justify-between">
+                    <div>
+                        <span class="px-2 py-0.5 rounded-full bg-neonpink/20 border border-neonpink/40 text-[9px] font-extrabold uppercase tracking-wider text-neonpink">Phone</span>
+                        <h2 id="phone-title" class="text-base font-extrabold text-white mt-0.5">Phone</h2>
+                    </div>
+                    <button type="button" onclick="closePhone()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                </div>
+                <div id="phone-home" class="p-4 grid grid-cols-2 gap-3">
+                    <button type="button" onclick="openRinder()" class="p-4 rounded-3xl bg-appbg border border-neonpink/40 text-left">
+                        <div class="w-10 h-10 rounded-2xl bg-neonpink/20 text-neonpink flex items-center justify-center mb-2"><i class="fa-solid fa-fire"></i></div>
+                        <div class="font-bold text-sm text-white">Rinder</div>
+                        <p class="text-[10px] text-slate-400 mt-1">Select or reject. A match can be a date or a hookup.</p>
+                    </button>
+                    <button type="button" onclick="openPhoneMessages()" class="p-4 rounded-3xl bg-appbg border border-slate-700 text-left">
+                        <div class="w-10 h-10 rounded-2xl bg-slate-800 text-neoncyan flex items-center justify-center mb-2"><i class="fa-solid fa-comment"></i></div>
+                        <div class="font-bold text-sm text-white">Messages</div>
+                        <p class="text-[10px] text-slate-400 mt-1">Dating, exes, hookups, and anyone you're courting.</p>
+                    </button>
+                    <button type="button" onclick="openJobsApp()" class="p-4 rounded-3xl bg-appbg border border-neonamber/40 text-left">
+                        <div class="w-10 h-10 rounded-2xl bg-neonamber/15 text-neonamber flex items-center justify-center mb-2"><i class="fa-solid fa-briefcase"></i></div>
+                        <div class="font-bold text-sm text-white">Jobs</div>
+                        <p class="text-[10px] text-slate-400 mt-1">Openings this year, interviews, and a paid recruiter.</p>
+                    </button>
+                </div>
+                <div id="phone-rinder" class="hidden">
+                    <div id="rinder-card" class="p-4 flex items-center gap-3 border-b border-slate-800"></div>
+                    <div id="rinder-actions" class="p-4 space-y-2 overflow-y-auto"></div>
+                    <div class="p-3 border-t border-slate-800">
+                        <button type="button" onclick="phoneShow('home')" class="w-full py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">Back</button>
+                    </div>
+                </div>
+                <div id="phone-messages" class="hidden">
+                    <div id="phone-threads" class="p-4 space-y-2 overflow-y-auto flex-1"></div>
+                    <div class="p-3 border-t border-slate-800">
+                        <button type="button" onclick="phoneShow('home')" class="w-full py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">Back</button>
+                    </div>
+                </div>
+                <div id="phone-jobs" class="hidden">
+                    <div id="phone-jobs-body" class="p-4 space-y-2 overflow-y-auto max-h-[68vh]"></div>
+                </div>
+            </div>
+        </div>
 
         <!-- 5. DUAL-TABBED LOCATION POPUP MODAL (WITH ENHANCED SCHOOL HEADER + GPA METER) -->
         <div id="location-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -538,6 +564,15 @@
                         </div>
                         <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
                             <div id="sh-grade-bar" class="h-full bg-gradient-to-r from-neoncyan to-neonemerald transition-all duration-300" style="width: 87.5%;"></div>
+                        </div>
+                    </div>
+                    <div id="sh-activity-wrap" class="hidden">
+                        <div class="flex items-center justify-between text-[11px] mb-1">
+                            <span class="text-slate-400 font-semibold" id="sh-activity-label">Activity</span>
+                            <span class="font-mono-num font-extrabold text-white" id="sh-activity-next">Next</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="sh-activity-bar" class="h-full bg-gradient-to-r from-neonpurple to-neonpink transition-all duration-300" style="width: 0%;"></div>
                         </div>
                     </div>
                 </div>
@@ -616,7 +651,7 @@
             <div class="bg-cardbg border-t sm:border-2 border-neoncyan/60 w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
                 <div class="px-4 py-3.5 bg-gradient-to-r from-sky-950 via-surface to-purple-950/60 border-b border-slate-800 flex items-center justify-between">
                     <div>
-                        <span class="px-2 py-0.5 rounded-full bg-neonamber/20 border border-neonamber/40 text-[9px] font-extrabold uppercase tracking-wider text-neonamber">Housing Required</span>
+                        <span id="hm-pill" class="px-2 py-0.5 rounded-full bg-neonamber/20 border border-neonamber/40 text-[9px] font-extrabold uppercase tracking-wider text-neonamber">Housing</span>
                         <h2 id="hm-title" class="text-base font-extrabold text-white mt-0.5">Choose Your Living Arrangement</h2>
                     </div>
                     <button type="button" onclick="closeHousingModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center">
@@ -625,6 +660,26 @@
                 </div>
                 <div id="hm-reason" class="px-4 py-2.5 bg-appbg border-b border-slate-800 text-[11px] text-slate-300"></div>
                 <div id="hm-cards" class="p-4 overflow-y-auto space-y-3 flex-1"></div>
+            </div>
+        </div>
+
+        <!-- 7B. LOVE (DATING / ENGAGEMENT / MARRIAGE) -->
+        <div id="love-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[72] hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="bg-cardbg border-t sm:border-2 border-neonpink/50 w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+                <div class="px-4 py-3.5 bg-gradient-to-r from-pink-950 via-surface to-purple-950/60 border-b border-slate-800 flex items-center justify-between">
+                    <div>
+                        <span class="px-2 py-0.5 rounded-full bg-neonpink/20 border border-neonpink/40 text-[9px] font-extrabold uppercase tracking-wider text-neonpink">Love</span>
+                        <h2 id="love-title" class="text-base font-extrabold text-white mt-0.5">Dating app</h2>
+                    </div>
+                    <button type="button" onclick="closeLoveModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                </div>
+                <div id="love-blurb" class="px-4 py-2.5 bg-appbg border-b border-slate-800 text-[11px] text-slate-300">Three profiles. Ask one out. They can say no.</div>
+                <div id="love-cards" class="p-4 overflow-y-auto space-y-3 flex-1"></div>
+                <div class="p-3 border-t border-slate-800">
+                    <button type="button" id="love-more" onclick="loveFreshSearch()" class="w-full py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200">Show three more</button>
+                </div>
             </div>
         </div>
 
@@ -652,8 +707,8 @@
         </div>
 
         <!-- 9. PERSON INTERACTION MODAL (DYNAMIC BY CATEGORY: FACULTY, FRIENDS, FAMILY, RIVALS) -->
-        <div id="person-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[65] hidden flex items-center justify-center p-4">
-            <div class="bg-cardbg border border-slate-700 w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden">
+        <div id="person-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[72] hidden flex items-center justify-center p-4">
+            <div class="bg-cardbg border border-slate-700 w-full max-w-sm max-h-[88vh] overflow-y-auto rounded-3xl shadow-2xl">
                 <div class="p-4 bg-surface/70 border-b border-slate-800 flex items-center justify-between">
                     <div class="flex items-center gap-2.5 min-w-0">
                         <div id="pm-portrait" class="w-12 h-12 rounded-2xl bg-appbg border border-neoncyan/40 overflow-hidden shrink-0"></div>
@@ -789,6 +844,38 @@
             </div>
         </div>
 
+        <div id="character-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[74] hidden flex items-end sm:items-center justify-center p-4" onclick="if (event.target === this) closeCharacterSheet()">
+            <div class="w-full max-w-sm rounded-3xl bg-cardbg border border-slate-700 shadow-2xl overflow-hidden">
+                <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+                    <div>
+                        <p class="text-[10px] font-extrabold uppercase tracking-wider text-neoncyan">Character</p>
+                        <p class="text-[11px] text-slate-400">The ten metrics behind the five bars.</p>
+                    </div>
+                    <button type="button" onclick="closeCharacterSheet()" class="w-8 h-8 rounded-xl bg-appbg border border-slate-700 text-slate-300">×</button>
+                </div>
+                <div id="character-rows" class="px-4 py-3 space-y-2.5 max-h-[70vh] overflow-y-auto"></div>
+            </div>
+        </div>
+
+        <div id="career-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[71] hidden flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="if (event.target === this) closeCareerPage()">
+            <div class="bg-cardbg border-t sm:border-2 border-slate-700 w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+                <div class="px-4 py-3.5 border-b border-slate-800 flex items-center justify-between">
+                    <div>
+                        <span class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[9px] font-extrabold uppercase tracking-wider text-slate-300">Career</span>
+                        <h2 id="career-title" class="text-base font-extrabold text-white mt-0.5">Careers</h2>
+                    </div>
+                    <button type="button" onclick="closeCareerPage()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                </div>
+                <div id="career-tabs" class="px-4 pt-3 flex gap-2">
+                    <button type="button" id="career-tab-actions" onclick="careerSetTab('actions')" class="flex-1 py-2 rounded-xl text-[11px] font-extrabold border border-slate-700 bg-slate-800 text-white">Actions</button>
+                    <button type="button" id="career-tab-people" onclick="careerSetTab('people')" class="flex-1 py-2 rounded-xl text-[11px] font-extrabold border border-slate-800 bg-appbg text-slate-400">People</button>
+                </div>
+                <div id="career-body" class="p-4 overflow-y-auto space-y-3 flex-1"></div>
+            </div>
+        </div>
+
         <!-- Toast Feedback -->
         <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[90] hidden pointer-events-none">
             <div class="bg-surface/95 border border-neoncyan/50 px-3.5 py-2 rounded-2xl shadow-2xl flex items-center gap-2 backdrop-blur-md">
@@ -800,34 +887,49 @@
 
     <script src="data/config.js"></script>
     <script src="data/appearance.js"></script>
-    <script src="data/countries.js"></script>
-    <script src="data/jobs.js"></script>
+    <script src="data/countries.js?v=place2"></script>
+    <script src="data/jobs.js?v=interact1"></script>
+    <script src="data/career.js?v=job1"></script>
+    <script src="data/gossip.js?v=enmity1"></script>
+    <script src="data/economics.js?v=wage1"></script>
+    <script src="data/assets.js?v=assets1"></script>
+    <script src="data/law.js?v=law1"></script>
+    <script src="data/love.js?v=sex1"></script>
+    <script src="data/school.js?v=admit2"></script>
+    <script src="data/school-admit.js?v=admit2"></script>
     <script src="data/dilemmas-and-diseases.js"></script>
     <script src="data/content-fallback.js"></script>
-    <script src="engine/utils.js"></script>
+    <script src="engine/utils.js?v=wage1"></script>
     <script src="engine/life-meta.js"></script>
-    <script src="engine/state.js"></script>
-    <script src="engine/life-library.js"></script>
-    <script src="engine/stats-buckets.js"></script>
-    <script src="engine/family-and-npcs.js"></script>
-    <script src="engine/social.js"></script>
-    <script src="engine/parent-money.js"></script>
-    <script src="engine/school-career.js"></script>
-    <script src="engine/time-loop.js"></script>
-    <script src="engine/butterfly.js"></script>
+    <script src="engine/state.js?v=sex1"></script>
+    <script src="engine/life-library.js?v=wage1"></script>
+    <script src="engine/stats-buckets.js?v=char3"></script>
+    <script src="engine/family-and-npcs.js?v=sex1"></script>
+    <script src="engine/social.js?v=char3"></script>
+    <script src="engine/parent-money.js?v=char3"></script>
+    <script src="engine/school-career.js?v=admit2"></script>
+    <script src="engine/time-loop.js?v=feed1"></script>
+    <script src="engine/rewind.js?v=rewind4"></script>
+    <script src="engine/butterfly.js?v=wage1"></script>
+    <script src="engine/character.js?v=char4"></script>
     <script src="engine/life-cycle.js"></script>
     <script src="ui/avatar.js"></script>
-    <script src="ui/map.js"></script>
-    <script src="ui/setup.js"></script>
-    <script src="ui/relationships.js"></script>
-    <script src="ui/locations.js"></script>
-    <script src="ui/modals.js"></script>
+    <script src="ui/map.js?v=bar1"></script>
+    <script src="ui/setup.js?v=sex4"></script>
+    <script src="ui/relationships.js?v=love5"></script>
+    <script src="ui/locations.js?v=school1"></script>
+    <script src="ui/modals.js?v=feed1"></script>
     <script src="ui/choice-card.js"></script>
-    <script src="ui/render.js"></script>
+    <script src="ui/render.js?v=school1"></script>
+    <script src="ui/character-ui.js?v=sex1"></script>
     <script src="ui/life-files.js"></script>
-    <script src="ui/hooks.js"></script>
+    <script src="ui/hooks.js?v=person1"></script>
+    <script src="ui/love-ui.js?v=career3"></script>
     <script src="ui/hospital.js"></script>
-    <script src="ui/butterfly-ui.js"></script>
-    <script src="ui/boot.js"></script>
+    <script src="ui/butterfly-ui.js?v=career3"></script>
+    <script src="ui/career-ui.js?v=job1"></script>
+    <script src="ui/interact-ui.js?v=sex1"></script>
+    <script src="ui/school-ui.js?v=rank3"></script>
+    <script src="ui/boot.js?v=career1"></script>
 </body>
 </html>

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0.0",
+  "note": "A skin is a ladder, gates, and words. The career page is the same for every skin. The year does not apply this file.",
+  "skins": [
+    {
+      "id": "hospitality",
+      "name": "Hospitality",
+      "sector": "Restaurants",
+      "mark": "fa-utensils",
+      "accent": "amber",
+      "minAge": 16,
+      "minKnowledge": 0,
+      "needsDiploma": false,
+      "stressStart": 22,
+      "voice": "The floor is loud, and the tickets do not stop.",
+      "stages": [
+        { "title": "Server", "salaryUSD": 28000, "years": 0, "knowledge": 0 },
+        { "title": "Head Server", "salaryUSD": 36000, "years": 2, "knowledge": 35 },
+        { "title": "Shift Lead", "salaryUSD": 46000, "years": 3, "knowledge": 48 }
+      ]
+    },
+    {
+      "id": "office",
+      "name": "Office",
+      "sector": "Desks and ledgers",
+      "mark": "fa-briefcase",
+      "accent": "cyan",
+      "minAge": 18,
+      "minKnowledge": 40,
+      "needsDiploma": true,
+      "stressStart": 12,
+      "voice": "The work is quiet, and the numbers have to match.",
+      "stages": [
+        { "title": "Clerk", "salaryUSD": 36000, "years": 0, "knowledge": 40 },
+        { "title": "Accountant", "salaryUSD": 52000, "years": 2, "knowledge": 55 },
+        { "title": "Senior Accountant", "salaryUSD": 74000, "years": 3, "knowledge": 70 }
+      ]
+    }
+  ]
+}

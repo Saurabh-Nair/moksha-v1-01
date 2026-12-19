@@ -91,8 +91,9 @@ function renderRelationshipsDrawer() {
     const body = document.getElementById('rd-list-body');
     body.innerHTML = '';
 
+    const showEmptyPartner = typeof loveIsOpen === 'function' && loveIsOpen();
     const visibleGroups = activeRelFilter === 'all'
-        ? groups.filter(g => g.items.length > 0)
+        ? groups.filter(g => g.items.length > 0 || (g.key === 'partner' && showEmptyPartner))
         : groups.filter(g => g.key === activeRelFilter);
 
     if (visibleGroups.length === 0) {
@@ -115,17 +116,35 @@ function renderRelationshipsDrawer() {
         if (grp.items.length === 0) {
             const emptyNote = document.createElement('div');
             emptyNote.className = "p-3 rounded-2xl bg-appbg/60 border border-slate-800/80 text-[11px] text-slate-400 text-center";
-            emptyNote.textContent = `No ${grp.title.toLowerCase()} yet.`;
+            if (grp.key === 'partner' && typeof loveIsOpen === 'function' && loveIsOpen()) {
+                emptyNote.innerHTML = '<div>No partner yet.</div>';
+                const find = document.createElement('button');
+                find.type = 'button';
+                find.className = 'mt-2 w-full py-2 rounded-xl bg-neonpink/20 border border-neonpink/40 text-xs font-bold text-neonpink';
+                find.textContent = 'Rinder';
+                find.onclick = () => { if (typeof openPhoneApp === 'function') openPhoneApp('rinder'); };
+                emptyNote.appendChild(find);
+            } else if (grp.key === 'partner') {
+                emptyNote.textContent = 'Love starts at 16.';
+            } else if (grp.key === 'kids') {
+                emptyNote.textContent = 'No children yet.';
+            } else {
+                emptyNote.textContent = `No ${grp.title.toLowerCase()} yet.`;
+            }
             sec.appendChild(emptyNote);
         } else {
             grp.items.forEach(person => {
                 const isBest = person.tier === 'Best Friend';
                 const isRival = person.tier === 'Rival' || grp.key === 'rivals';
-                const badgeHTML = isBest
+                const loveLabel = person.loveStatus === 'married' ? 'Married' : (person.loveStatus === 'engaged' ? 'Engaged' : (person.loveStatus === 'mistress' ? 'Mistress' : (person.loveStatus === 'sneak' ? 'Sneaking' : (person.loveStatus === 'scorned' ? 'Cut off' : (person.loveStatus === 'committed' ? 'Committed' : (person.familyMatch ? 'Family match' : 'Dating'))))));
+                const loveHTML = person.loveStatus
+                    ? `<span class="px-1.5 py-[1px] rounded bg-neonpink/15 border border-neonpink/30 text-[8px] font-extrabold uppercase text-neonpink">${loveLabel}</span>`
+                    : '';
+                const badgeHTML = loveHTML || (isBest
                     ? `<span class="px-1.5 py-[1px] rounded bg-neonamber/20 border border-neonamber/50 text-[8px] font-extrabold uppercase text-neonamber">Best Friend</span>`
                     : (person.drifted
                         ? `<span class="px-1.5 py-[1px] rounded bg-slate-800 border border-slate-600 text-[8px] font-bold uppercase text-slate-400">Drifting</span>`
-                        : (isRival ? `<span class="px-1.5 py-[1px] rounded bg-rose-500/20 border border-rose-500/40 text-[8px] font-extrabold uppercase text-rose-400">Rival</span>` : ''));
+                        : (isRival ? `<span class="px-1.5 py-[1px] rounded bg-rose-500/20 border border-rose-500/40 text-[8px] font-extrabold uppercase text-rose-400">Rival</span>` : '')));
 
                 const relColor = isRival ? 'text-rose-400' : (person.rel >= 80 ? 'text-neonemerald' : (person.rel >= 45 ? 'text-neoncyan' : 'text-neonamber'));
 
@@ -150,6 +169,14 @@ function renderRelationshipsDrawer() {
                 card.onclick = () => openPersonModal(person);
                 sec.appendChild(card);
             });
+            if (grp.key === 'partner' && typeof loveIsOpen === 'function' && loveIsOpen()) {
+                const app = document.createElement('button');
+                app.type = 'button';
+                app.className = 'w-full py-2 rounded-xl bg-neonpink/15 border border-neonpink/30 text-[11px] font-bold text-neonpink';
+                app.textContent = 'Rinder';
+                app.onclick = () => { if (typeof openPhoneApp === 'function') openPhoneApp('rinder'); };
+                sec.appendChild(app);
+            }
         }
 
         body.appendChild(sec);

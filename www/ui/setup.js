@@ -1,19 +1,65 @@
 function initSetupUI() {
     onCountryChange();
+    setSetupTesting(false);
     setStartAge(0);
     setFamilyTier('random');
+    onSetupSexuality();
     renderAppearanceSwatches();
     updateAppearancePreview();
 }
 
-function setSetupGender(g) {
+function setSetupTesting(on) {
+    setupConfig.testing = !!on;
+    const block = document.getElementById('setup-testing-block');
+    if (block) block.classList.toggle('hidden', !setupConfig.testing);
+    const btn = document.getElementById('btn-setup-testing');
+    if (btn) btn.textContent = setupConfig.testing ? 'Play setup' : 'Testing setup';
+    if (!setupConfig.testing) {
+        setStartAge(0);
+        setFamilyTier('random');
+    }
+}
+
+function sexualityBand(value) {
+    const n = clamp(Math.round(Number(value) || 0), 0, 100);
+    if (n <= 40) return 'straight';
+    if (n <= 70) return 'bi';
+    return 'gay';
+}
+
+function sexualityLabel(value) {
+    const band = sexualityBand(value);
+    if (band === 'straight') return 'Straight';
+    if (band === 'bi') return 'Bisexual';
+    return 'Gay';
+}
+
+function onSetupSexuality() {
+    const input = document.getElementById('setup-sexuality');
+    const n = clamp(Math.round(Number(input && input.value) || 0), 0, 100);
+    setupConfig.sexuality = n;
+    const band = sexualityLabel(n);
+    const label = document.getElementById('setup-sexuality-label');
+    if (label) label.textContent = band;
+    const chip = document.getElementById('preview-char-sexuality');
+    if (chip) chip.textContent = band;
+}
+
+function paintSetupGender(g) {
     setupConfig.gender = g;
     ['Male', 'Female', 'Non-Binary'].forEach(opt => {
         const btn = document.getElementById(`btn-gender-${opt}`);
+        if (!btn) return;
         btn.className = opt === g
             ? "py-1.5 rounded-xl text-xs font-bold border transition bg-neoncyan/15 border-neoncyan text-neoncyan"
             : "py-1.5 rounded-xl text-xs font-bold border transition bg-cardbg border-slate-800 text-slate-400 hover:text-slate-200";
     });
+    const genderLabel = document.getElementById('preview-char-gender');
+    if (genderLabel) genderLabel.textContent = g;
+}
+
+function setSetupGender(g) {
+    paintSetupGender(g);
     randomizeIdentityName();
     updateAppearancePreview();
 }
@@ -66,30 +112,100 @@ function setStartAge(age) {
     document.getElementById('btn-age-18').className = age === 18 ? "py-1.5 px-3 rounded-xl text-xs font-bold border transition bg-neonemerald/15 border-neonemerald text-neonemerald" : "py-1.5 px-3 rounded-xl text-xs font-bold border transition bg-appbg border-slate-800 text-slate-400";
 }
 
-function onCountryChange() {
-    const countryKey = document.getElementById('setup-country').value;
-    setupConfig.country = countryKey;
+function fillCitySelect(countryKey, city) {
     const data = COUNTRY_DATA[countryKey];
     const citySelect = document.getElementById('setup-city');
     citySelect.innerHTML = '';
     data.cities.forEach(c => {
         const opt = document.createElement('option');
-        opt.value = c; opt.textContent = c;
+        opt.value = c;
+        opt.textContent = c;
+        if (c === city) opt.selected = true;
         citySelect.appendChild(opt);
     });
-    setupConfig.city = data.cities[0];
+    document.getElementById('setup-country').value = countryKey;
+    setupConfig.country = countryKey;
+    setupConfig.city = city || data.cities[0];
+    citySelect.value = setupConfig.city;
+}
+
+function onCountryChange() {
+    const countryKey = document.getElementById('setup-country').value;
+    const data = COUNTRY_DATA[countryKey];
+    fillCitySelect(countryKey, data.cities[0]);
     randomizeIdentityName();
 }
 
+function namePoolForGender(data, gender) {
+    if (gender === 'Female') return data.femaleNames;
+    if (gender === 'Non-Binary') return Math.random() < 0.5 ? data.femaleNames : data.maleNames;
+    return data.maleNames;
+}
+
 function randomizeIdentityName() {
-    const data = COUNTRY_DATA[document.getElementById('setup-country').value];
-    const pool = setupConfig.gender === 'Female' ? data.femaleNames : data.maleNames;
+    const data = COUNTRY_DATA[setupConfig.country || document.getElementById('setup-country').value];
+    const pool = namePoolForGender(data, setupConfig.gender);
     const fn = pool[randInt(0, pool.length - 1)];
     const ln = data.lastNames[randInt(0, data.lastNames.length - 1)];
     document.getElementById('setup-first-name').value = fn;
     document.getElementById('setup-last-name').value = ln;
     setupConfig.firstName = fn;
     setupConfig.lastName = ln;
+    const title = document.getElementById('preview-char-name');
+    if (title) title.textContent = `${fn} ${ln}`;
+    const origin = document.getElementById('preview-char-origin');
+    if (origin) origin.textContent = `${setupConfig.city}, ${data.label}`;
+}
+
+function raceForCountry(countryKey, avoid) {
+    const table = {
+        India: ['South Asian'],
+        Japan: ['East Asian'],
+        Dubai: ['Middle Eastern'],
+        Germany: ['White / European'],
+        UK: ['White / European', 'Black / African', 'South Asian'],
+        USA: ['White / European', 'Black / African', 'Hispanic / Latino', 'East Asian'],
+        Canada: ['White / European', 'East Asian', 'South Asian'],
+        Australia: ['White / European', 'East Asian']
+    };
+    let list = table[countryKey] || ['Mixed / Multiracial'];
+    const other = list.filter(race => race !== avoid);
+    if (other.length) list = other;
+    return list[randInt(0, list.length - 1)];
+}
+
+function randomizeSexuality() {
+    const bands = [
+        [0, 40],
+        [41, 70],
+        [71, 100]
+    ];
+    const current = sexualityBand(setupConfig.sexuality);
+    const open = bands.filter((_, index) => ['straight', 'bi', 'gay'][index] !== current);
+    const span = open[randInt(0, open.length - 1)];
+    const input = document.getElementById('setup-sexuality');
+    if (input) input.value = String(randInt(span[0], span[1]));
+    onSetupSexuality();
+}
+
+function randomizeSetup() {
+    const genders = ['Male', 'Female', 'Non-Binary'].filter(g => g !== setupConfig.gender);
+    paintSetupGender(genders[randInt(0, genders.length - 1)]);
+    const keys = Object.keys(COUNTRY_DATA).filter(key => key !== setupConfig.country);
+    const countryKey = keys[randInt(0, keys.length - 1)];
+    const data = COUNTRY_DATA[countryKey];
+    const city = data.cities[randInt(0, data.cities.length - 1)];
+    fillCitySelect(countryKey, city);
+    randomizeIdentityName();
+    const race = raceForCountry(countryKey, setupConfig.race);
+    setupConfig.race = race;
+    const raceSelect = document.getElementById('setup-race');
+    if (raceSelect) raceSelect.value = race;
+    randomizeSexuality();
+    const tiers = ['random', 'working', 'upper', 'elite'].filter(tier => tier !== setupConfig.familyTier);
+    setFamilyTier(tiers[randInt(0, tiers.length - 1)]);
+    setStartAge(setupConfig.startAge === 0 ? 18 : 0);
+    randomizeAppearance();
 }
 
 function goToSetupPage2() {
@@ -97,14 +213,15 @@ function goToSetupPage2() {
     setupConfig.lastName = document.getElementById('setup-last-name').value.trim() || "Nair";
     setupConfig.country = document.getElementById('setup-country').value;
     setupConfig.city = document.getElementById('setup-city').value;
-    setupConfig.previewAge = setupConfig.startAge;
+    if (!setupConfig.testing) {
+        setupConfig.startAge = 0;
+        setupConfig.familyTier = 'random';
+    }
+    onSetupSexuality();
 
     document.getElementById('preview-char-name').textContent = `${setupConfig.firstName} ${setupConfig.lastName}`;
     document.getElementById('preview-char-origin').textContent = `${setupConfig.city}, ${COUNTRY_DATA[setupConfig.country].label}`;
     document.getElementById('preview-char-gender').textContent = setupConfig.gender;
-    document.getElementById('sim-age-slider').value = setupConfig.previewAge;
-    document.getElementById('sim-looks-slider').value = setupConfig.previewLooks;
-    document.getElementById('sim-health-slider').value = setupConfig.previewHealth;
 
     updateAppearancePreview();
     document.getElementById('setup-page-1').classList.add('hidden');
@@ -120,19 +237,10 @@ function goToSetupPage1() {
 }
 
 function onPreviewSimChange() {
-    setupConfig.previewAge = parseInt(document.getElementById('sim-age-slider').value, 10);
-    setupConfig.previewLooks = parseInt(document.getElementById('sim-looks-slider').value, 10);
-    setupConfig.previewHealth = parseInt(document.getElementById('sim-health-slider').value, 10);
     updateAppearancePreview();
 }
 
 function resetPreviewSim() {
-    setupConfig.previewAge = setupConfig.startAge;
-    setupConfig.previewLooks = 75;
-    setupConfig.previewHealth = 95;
-    document.getElementById('sim-age-slider').value = setupConfig.previewAge;
-    document.getElementById('sim-looks-slider').value = setupConfig.previewLooks;
-    document.getElementById('sim-health-slider').value = setupConfig.previewHealth;
     updateAppearancePreview();
 }
 
@@ -179,7 +287,7 @@ function cycleAppearance(field, dir) {
 }
 
 function randomizeAppearance() {
-    const race = document.getElementById('setup-race').value;
+    const race = setupConfig.race || document.getElementById('setup-race').value;
     setupConfig.race = race;
     const rule = RACE_RULES[race] || RACE_RULES["South Asian"];
     const a = setupConfig.appearance;
@@ -211,14 +319,18 @@ function updateAppearancePreview() {
     document.getElementById('box-glasses').textContent = APPEARANCE_OPTIONS.glasses[a.glassesIdx];
     document.getElementById('box-hat').textContent = APPEARANCE_OPTIONS.hat[a.hatIdx];
 
-    const pAge = setupConfig.previewAge, pLooks = setupConfig.previewLooks, pHealth = setupConfig.previewHealth;
-    document.getElementById('sim-age-val').textContent = pAge;
-    document.getElementById('sim-looks-val').textContent = `${pLooks}%`;
-    document.getElementById('sim-health-val').textContent = `${pHealth}%`;
+    const pAge = 25;
+    const pLooks = 75;
+    const pHealth = 95;
+    setupConfig.previewAge = pAge;
+    setupConfig.previewLooks = pLooks;
+    setupConfig.previewHealth = pHealth;
 
     const stage = getLifeStageInfo(pAge);
     const prof = getLooksHealthProfile(pLooks, pHealth);
     document.getElementById('preview-stage-badge').textContent = `${stage.label} • AGE ${pAge}`;
+    const raceChip = document.getElementById('preview-char-race');
+    if (raceChip) raceChip.textContent = setupConfig.race || 'South Asian';
     const tagEl = document.getElementById('preview-vitality-tag');
     tagEl.textContent = prof.label;
     tagEl.className = `px-2 py-0.5 rounded border text-[10px] font-bold ${prof.badgeClass}`;
@@ -227,7 +339,7 @@ function updateAppearancePreview() {
     const pBox = document.getElementById('preview-portrait-box');
     pBox.className = `w-16 h-16 rounded-2xl bg-gradient-to-b from-slate-800 to-slate-900 border-2 flex items-center justify-center overflow-hidden shrink-0 transition-all duration-200 ${prof.ringBorder}`;
     pBox.innerHTML = svg;
-    document.getElementById('setup-p1-avatar').innerHTML = buildCharacterSVG(a, setupConfig.startAge, 75, 95);
+    document.getElementById('setup-p1-avatar').innerHTML = buildCharacterSVG(a, 25, 75, 95);
 }
 
 function startNewCustomLife() {
@@ -237,20 +349,25 @@ function startNewCustomLife() {
     const cData = COUNTRY_DATA[setupConfig.country];
 
     state.name = fullName;
+    if (!setupConfig.testing) {
+        setupConfig.startAge = 0;
+        setupConfig.familyTier = 'random';
+    }
+    onSetupSexuality();
     state.gender = setupConfig.gender;
+    state.sexuality = setupConfig.sexuality;
     state.race = setupConfig.race;
     state.country = setupConfig.country;
     state.city = setupConfig.city;
     state.currency = cData.currency;
     state.costMult = cData.costMult || 1;
+    state.wageScaled = true;
     state.age = setupConfig.startAge;
     state.isDead = false;
     state.termIndex = 0;
     state.disciplinaryStanding = "Good Standing";
     state.appearance = JSON.parse(JSON.stringify(setupConfig.appearance));
     state.cash = setupConfig.startAge >= 18 ? localCost(1500) : localCost(50);
-    state.stats.looks = setupConfig.previewLooks;
-    state.stats.health = setupConfig.previewHealth;
     ensureMetricTracking(state);
     state.movedOut = setupConfig.startAge >= 18;
     state.housingType = setupConfig.startAge >= 18 ? "rent" : "parents";
@@ -277,12 +394,14 @@ function startNewCustomLife() {
     state.lifeStarted = true;
     state.startedAt = Date.now();
     state.archived = false;
-    state.logs = [{ age: state.age, text: `Started life as ${fullName} (${state.race}) in ${setupConfig.city}, ${cData.label}.` }];
+    state.logs = [{ age: state.age, text: `Started life as ${fullName} (${state.race}, ${sexualityLabel(state.sexuality)}) in ${setupConfig.city}, ${cData.label}.` }];
+    if (typeof ensureCharacter === 'function') ensureCharacter(state);
+    if (typeof applyCharacterBars === 'function') applyCharacterBars(state);
 
     document.getElementById('setup-page-2').classList.add('hidden');
     document.getElementById('setup-page-2').classList.remove('flex');
     document.getElementById('setup-page-1').classList.add('hidden');
-    document.getElementById('ticker-text').textContent = state.logs[0].text;
+    if (typeof renderLifeFeed === 'function') renderLifeFeed();
     currentMapLocKey = 'home';
     resetMapCamera();
     if (setupConfig.startAge >= 18) {

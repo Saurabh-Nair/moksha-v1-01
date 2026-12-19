@@ -25,7 +25,11 @@ function generateRandomNpcIdentity(s = state, opts = {}) {
     const cData = COUNTRY_DATA[s.country] || COUNTRY_DATA.USA;
     const mainLast = (s.name || 'Nair').split(' ').slice(-1)[0] || 'Nair';
     const gender = opts.gender || (Math.random() < 0.5 ? 'Female' : 'Male');
-    const firstPool = gender === 'Female' ? cData.femaleNames : cData.maleNames;
+    const firstPool = gender === 'Female'
+        ? cData.femaleNames
+        : gender === 'Non-Binary'
+            ? (Math.random() < 0.5 ? cData.femaleNames : cData.maleNames)
+            : cData.maleNames;
     const fn = firstPool[randInt(0, firstPool.length - 1)];
     const ln = pickDistinctLastName(cData, mainLast);
     const vibe = PERSONALITY_VIBE_POOL[randInt(0, PERSONALITY_VIBE_POOL.length - 1)];
@@ -299,6 +303,7 @@ function generateSingleClassmate(s = state, idx = 0, statusLabel = 'Classmate') 
     const stu = {
         id: `classmate_${s.age}_${idx}_${randInt(1000, 9999)}`,
         name: idn.fullName,
+        gender: idn.gender,
         role: 'Classmate',
         tier: 'Classmate',
         statusLabel,
@@ -451,6 +456,7 @@ function generateSingleCoworker(s = state, idx = 0, statusLabel = 'Coworker') {
     const cw = {
         id: `coworker_${s.age}_${idx}_${randInt(1000, 9999)}`,
         name: idn.fullName,
+        gender: idn.gender,
         role: 'Coworker',
         isCoworker: true,
         tier: 'Coworker',

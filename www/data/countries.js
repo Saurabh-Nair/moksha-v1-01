@@ -1,7 +1,7 @@
 const COUNTRY_DATA = {
     USA: {
         label: 'United States', currency: '$', costMult: 1, rentAnnual: 16800, homePrice: 285000,
-        cities: ['New York', 'Los Angeles', 'Chicago', 'Houston', 'Phoenix', 'Philadelphia', 'San Antonio', 'San Diego', 'Dallas', 'Austin', 'San Jose', 'Seattle', 'Denver', 'Boston', 'Miami', 'Atlanta', 'Bethesda', 'San Francisco'],
+        cities: ['New York', 'Los Angeles', 'Chicago', 'Houston', 'Phoenix', 'Philadelphia', 'San Antonio', 'San Diego', 'Dallas', 'Austin', 'San Jose', 'Seattle', 'Denver', 'Boston', 'Miami', 'Atlanta', 'Bethesda', 'San Francisco', 'St. Louis'],
         maleNames: ['Liam', 'Noah', 'Ethan', 'Mason', 'Lucas', 'Logan', 'Caleb', 'Ryan'],
         femaleNames: ['Olivia', 'Emma', 'Sophia', 'Mia', 'Ava', 'Chloe', 'Harper', 'Zoe'],
         lastNames: ['Vance', 'Miller', 'Carter', 'Brooks', 'Hayes', 'Walker', 'Bennett', 'Reed'],
@@ -9,7 +9,7 @@ const COUNTRY_DATA = {
     },
     India: {
         label: 'India', currency: '₹', costMult: 40, rentAnnual: 240000, homePrice: 5500000,
-        cities: ['Mumbai', 'Delhi', 'Bengaluru', 'Hyderabad', 'Ahmedabad', 'Chennai', 'Kolkata', 'Pune', 'Jaipur', 'Kochi', 'Navi Mumbai'],
+        cities: ['Mumbai', 'Delhi', 'Bengaluru', 'Hyderabad', 'Ahmedabad', 'Chennai', 'Kolkata', 'Pune', 'Jaipur', 'Kochi', 'Navi Mumbai', 'Patna'],
         maleNames: ['Aarav', 'Vihaan', 'Rohan', 'Arjun', 'Kabir', 'Aditya', 'Siddharth', 'Vikram'],
         femaleNames: ['Ananya', 'Diya', 'Aadhya', 'Kavya', 'Isha', 'Meera', 'Riya', 'Nandini'],
         lastNames: ['Sharma', 'Patel', 'Verma', 'Deshmukh', 'Nair', 'Kapoor', 'Mehta', 'Reddy'],

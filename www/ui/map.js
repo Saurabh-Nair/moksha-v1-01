@@ -10,7 +10,7 @@ function nudgeMapCamera(dx, dy) {
     applyMapTransform();
 }
 function resetMapCamera() {
-    mapCam = { x: 0, y: 0 };
+    mapCam = { x: 0, y: -24 };
     applyMapTransform();
 }
 function onMapPointerDown(e) {
@@ -37,14 +37,15 @@ function getDynamicMapNodes() {
 
     if (state.movedOut) nodes.push({ key: 'parentsHouse', x: 155, y: 98, icon: '🏡', label: 'Parents' });
     if (state.age >= 2) nodes.push({ key: 'park', x: 120, y: 108, icon: '🌳', label: 'Park' });
+    if (state.age >= 8) nodes.push({ key: 'library', x: 300, y: 150, icon: '📚', label: 'Library' });
 
     const showSchool = ['elementary', 'middle', 'high_school', 'higher_ed'].includes(state.schoolStage) || state.age >= 18;
     if (showSchool) {
         nodes.push({ key: 'school', x: 315, y: 278, icon: '🎓', label: state.schoolStage === 'higher_ed' ? 'College' : 'School' });
     }
 
-    if (state.isEmployed || state.age >= 16) {
-        nodes.push({ key: 'work', x: 135, y: 278, icon: '💼', label: state.isEmployed ? 'Work' : 'Jobs' });
+    if (state.isEmployed) {
+        nodes.push({ key: 'work', x: 135, y: 278, icon: '💼', label: 'Work' });
     }
 
     if (state.age >= 16) {
@@ -87,58 +88,123 @@ function getDynamicMapNodes() {
     return nodes;
 }
 
+// Street centers. Lots sit in the blocks between them.
+const CITY_STREETS = [68, 155, 220, 325, 385];
+const CITY_AVENUES = [68, 152, 215, 278];
+const CITY_ROAD = 20;
+
+function nearestAxis(value, axes) {
+    return axes.reduce((best, n) => Math.abs(n - value) < Math.abs(best - value) ? n : best);
+}
+
+function cityRect(x, y, w, h, attrs) {
+    if (w < 3 || h < 3) return '';
+    return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" ${attrs || ''}/>`;
+}
+
+function nearAnyNode(x, y, nodes, pad) {
+    return (nodes || []).some(n => Math.hypot(n.x - x, n.y - y) < pad);
+}
+
+function cityLayers(nodes) {
+    const half = CITY_ROAD / 2;
+    const left = 18;
+    const right = 422;
+    const top = 8;
+    const bottom = 312;
+    const sidewalks = [];
+    const lots = [];
+    const roads = [];
+    const detail = [];
+    const xEdges = [left, ...CITY_STREETS, right];
+    const yEdges = [top, ...CITY_AVENUES, bottom];
+
+    const roadPaint = 'fill="#1a2636" stroke="#22d3ee" stroke-width="0.6" stroke-opacity="0.28"';
+    CITY_STREETS.forEach(x => {
+        roads.push(cityRect(x - half, top, CITY_ROAD, bottom - top, roadPaint));
+        for (let y = top + 12; y < bottom - 10; y += 18) {
+            if (CITY_AVENUES.some(ay => Math.abs(y - ay) < half + 6)) continue;
+            detail.push(`<line x1="${x}" y1="${y}" x2="${x}" y2="${y + 7}" stroke="#a5f3fc" stroke-width="1" opacity="0.7"/>`);
+        }
+    });
+    CITY_AVENUES.forEach(y => {
+        roads.push(cityRect(left, y - half, right - left, CITY_ROAD, roadPaint));
+        for (let x = left + 12; x < right - 10; x += 18) {
+            if (CITY_STREETS.some(sx => Math.abs(x - sx) < half + 6)) continue;
+            detail.push(`<line x1="${x}" y1="${y}" x2="${x + 7}" y2="${y}" stroke="#a5f3fc" stroke-width="1" opacity="0.7"/>`);
+        }
+    });
+
+    (nodes || []).forEach(n => {
+        const sx = nearestAxis(n.x, CITY_STREETS);
+        const sy = nearestAxis(n.y, CITY_AVENUES);
+        const dx = Math.abs(n.x - sx);
+        const dy = Math.abs(n.y - sy);
+        if (dx < 18 && dy < 18) return;
+        if (dx <= dy) roads.push(cityRect(Math.min(n.x, sx), n.y - 4, Math.abs(n.x - sx), 8));
+        else roads.push(cityRect(n.x - 4, Math.min(n.y, sy), 8, Math.abs(n.y - sy)));
+    });
+
+    for (let i = 0; i < xEdges.length - 1; i++) {
+        for (let j = 0; j < yEdges.length - 1; j++) {
+            const x1 = xEdges[i] + (i === 0 ? 2 : half);
+            const x2 = xEdges[i + 1] - (i === xEdges.length - 2 ? 2 : half);
+            const y1 = yEdges[j] + (j === 0 ? 2 : half);
+            const y2 = yEdges[j + 1] - (j === yEdges.length - 2 ? 2 : half);
+            const w = x2 - x1;
+            const h = y2 - y1;
+            if (w < 8 || h < 8) continue;
+            const cx = (x1 + x2) / 2;
+            const cy = (y1 + y2) / 2;
+            const yard = (i + j) % 3 === 0 && !nearAnyNode(cx, cy, nodes, 26);
+            sidewalks.push(cityRect(x1, y1, w, h, 'rx="1"'));
+            lots.push(cityRect(x1 + 2.5, y1 + 2.5, w - 5, h - 5, yard ? 'fill="#10241f" rx="1"' : 'rx="1"'));
+            if (w < 26 || h < 20 || nearAnyNode(cx, cy, nodes, 24)) {
+                if (yard) {
+                    detail.push(`<circle cx="${(x1 + 7).toFixed(1)}" cy="${(y1 + 7).toFixed(1)}" r="2.2" fill="#14584c"/>`);
+                }
+                continue;
+            }
+            const bw = Math.min(16, w * 0.42);
+            const bh = Math.min(12, h * 0.38);
+            const bx = x1 + 5;
+            const by = y1 + 4;
+            if (nearAnyNode(bx + bw / 2, by + bh / 2, nodes, 22)) continue;
+            const edge = (i + j) % 2 === 0 ? '#22d3ee' : '#e879f9';
+            detail.push(cityRect(bx, by, bw, bh, `fill="#243656" stroke="${edge}" stroke-width="0.8" stroke-opacity="0.8" rx="0.5"`));
+            if (w > 42 && h > 28) {
+                const bx2 = x2 - bw - 4;
+                const by2 = y2 - bh - 4;
+                if (!nearAnyNode(bx2 + bw / 2, by2 + bh / 2, nodes, 22)) {
+                    detail.push(cityRect(bx2, by2, bw * 0.8, bh * 0.75, 'fill="#1c2c48" stroke="#22d3ee" stroke-width="0.7" stroke-opacity="0.55"'));
+                }
+            }
+            if (yard) {
+                detail.push(`<circle cx="${(x2 - 8).toFixed(1)}" cy="${(y1 + 8).toFixed(1)}" r="3.1" fill="#166554"/>`);
+                detail.push(`<circle cx="${(x2 - 14).toFixed(1)}" cy="${(y1 + 12).toFixed(1)}" r="2" fill="#0e7490" opacity="0.85"/>`);
+            }
+        }
+    }
+
+    return {
+        sidewalks: sidewalks.join(''),
+        lots: lots.join(''),
+        roads: roads.join(''),
+        detail: detail.join('')
+    };
+}
+
 function renderActivityPaths(nodes) {
     const glow = document.getElementById('activity-paths-glow');
     const bg = document.getElementById('activity-paths-bg');
+    const asphalt = document.getElementById('activity-paths-asphalt');
     const fg = document.getElementById('activity-paths-fg');
     if (!bg || !fg || !glow) return;
-
-    const byKey = Object.fromEntries(nodes.map(n => [n.key, n]));
-    const home = byKey.home;
-    if (!home) { glow.innerHTML = ''; bg.innerHTML = ''; fg.innerHTML = ''; return; }
-
-    const edges = [];
-    const seen = new Set();
-    const addEdge = (aKey, bKey) => {
-        const a = byKey[aKey], b = byKey[bKey];
-        if (!a || !b) return;
-        const pair = aKey < bKey ? `${aKey}|${bKey}` : `${bKey}|${aKey}`;
-        if (seen.has(pair)) return;
-        seen.add(pair);
-        edges.push([a, b]);
-    };
-
-    nodes.forEach(n => {
-        if (n.key !== 'home') addEdge('home', n.key);
-    });
-
-    const loopPairs = [
-        ['maternalGPHouse', 'paternalGPHouse'],
-        ['maternalGPHouse', 'park'],
-        ['paternalGPHouse', 'alley'],
-        ['park', 'gym'],
-        ['gym', 'hospital'],
-        ['hospital', 'work'],
-        ['work', 'bank'],
-        ['bank', 'school'],
-        ['school', 'club'],
-        ['club', 'alley'],
-        ['hospital', 'club'],
-        ['park', 'parentsHouse']
-    ];
-    loopPairs.forEach(([k1, k2]) => addEdge(k1, k2));
-
-    const auNodes = nodes.filter(n => n.key.startsWith('au_house_'));
-    auNodes.forEach(n => {
-        addEdge(n.key, n.key.includes('maternal') ? 'maternalGPHouse' : 'paternalGPHouse');
-    });
-
-    const lines = edges
-        .map(([a, b]) => `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" />`)
-        .join('');
-    glow.innerHTML = lines;
-    bg.innerHTML = lines;
-    fg.innerHTML = lines;
+    const layers = cityLayers(nodes || []);
+    glow.innerHTML = layers.sidewalks;
+    bg.innerHTML = layers.lots;
+    if (asphalt) asphalt.innerHTML = layers.roads;
+    fg.innerHTML = layers.detail;
 }
 
 function renderMapButtons() {
@@ -186,9 +252,11 @@ function getPeopleForLocation(locKey) {
     }
     const basePeople = state.people[locKey] || [];
     const friendList = state.friends || [];
+    const meets = (state.loveMeets && state.loveMeets[locKey]) || [];
     if (locKey === 'school') return [...basePeople, ...friendList.filter(f => f.role.includes('Classmate') || f.role === 'Friend')];
     if (locKey === 'work') return [...friendList.filter(f => f.role.includes('Coworker') || f.role === 'Friend'), ...basePeople];
-    if (locKey === 'club' || locKey === 'park') return [...friendList, ...basePeople];
+    if (locKey === 'club' || locKey === 'park') return [...friendList, ...basePeople, ...meets];
+    if (locKey === 'gym' || locKey === 'library') return [...basePeople, ...meets];
     return basePeople;
 }
 
@@ -205,7 +273,8 @@ function getLocationMeta(locKey) {
         return { title: h ? `${h.head.name}'s House` : "Relative's House", subtitle: h ? h.subtitle : "Extended family", icon: h?.side === 'Maternal' ? "💜" : "🩵" };
     }
     const staticMeta = {
-        park: { title: "Neighborhood Park", subtitle: "Fresh air & light exercise", icon: "🌳" },
+        park: { title: "Neighborhood Park", subtitle: "Fresh air, a walk, and people passing through", icon: "🌳" },
+        library: { title: "Library", subtitle: "Read, or notice who else is here", icon: "📚" },
         school: { title: state.courseName || state.schoolName || "Campus & Academics", subtitle: isInActiveSchool() ? `${getCurrentTermName()} • Active Enrollment` : "Courses, degrees & post-HS tracks", icon: "🎓" },
         work: { title: state.isEmployed ? (state.jobTitle || "Workplace") : "Job Board", subtitle: state.isEmployed ? `${fmtMoney(state.salary)}/yr • Quit or switch anytime` : "Pick a job to start working", icon: "💼" },
         gym: { title: "Gym & Spa", subtitle: "Health, athletics & looks (16+)", icon: "🏋️" },
@@ -249,4 +318,15 @@ function updateSchoolSubHeader() {
     document.getElementById('sh-grade-scale-label').textContent = gradeInfo.scaleLabel;
     document.getElementById('sh-grade-display').textContent = gradeInfo.text;
     document.getElementById('sh-grade-bar').style.width = `${gradeInfo.pct}%`;
+    const actWrap = document.getElementById('sh-activity-wrap');
+    const progress = typeof schoolActivityProgress === 'function' ? schoolActivityProgress(state) : null;
+    if (!actWrap) return;
+    if (!progress) {
+        actWrap.classList.add('hidden');
+        return;
+    }
+    actWrap.classList.remove('hidden');
+    document.getElementById('sh-activity-label').textContent = `${progress.name} · ${progress.title}`;
+    document.getElementById('sh-activity-next').textContent = progress.next;
+    document.getElementById('sh-activity-bar').style.width = `${progress.pct}%`;
 }

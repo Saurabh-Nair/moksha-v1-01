@@ -100,7 +100,40 @@ const BITLIFE_CORE_LOOP = {
         if (s.isEmployed && s.salary > 0) {
             s.cash += s.salary;
             addLog(`Earned annual salary of ${fmtMoney(s.salary)} as ${s.jobTitle || "Employee"}.`);
+            const tax = typeof incomeTaxBill === 'function'
+                ? incomeTaxBill(s.country, s.city, s.salary)
+                : { total: 0, country: 0, state: 0, city: 0, stateName: '' };
+            if (tax.total > 0) {
+                s.cash -= tax.total;
+                const parts = [];
+                if (tax.country > 0) parts.push(`country ${fmtMoney(tax.country)}`);
+                if (tax.state > 0) parts.push(`${tax.stateName || 'state'} ${fmtMoney(tax.state)}`);
+                if (tax.city > 0) parts.push(`${s.city} ${fmtMoney(tax.city)}`);
+                const detail = (tax.state > 0 || tax.city > 0) ? ` (${parts.join(', ')})` : '';
+                addLog(`Paid ${fmtMoney(tax.total)} in tax${detail}.`);
+            }
         }
+
+        const rules = typeof getEconomics === 'function' ? getEconomics() : null;
+        const adultAge = rules && rules.adultAge != null ? rules.adultAge : 18;
+        if ((s.age || 0) < adultAge) return;
+
+        const life = !s.movedOut ? 'modest' : (s.housingType === 'shelter' ? 'basic' : (s.housingLifestyle || 'comfortable'));
+        const bill = typeof housingBill === 'function' ? housingBill(s, life) : null;
+        const living = bill ? bill.living : 0;
+        if (living <= 0) return;
+
+        if (s.cash >= living) {
+            s.cash -= living;
+            addLog(`Living costs came to ${fmtMoney(living)}.`);
+            return;
+        }
+
+        s.cash = 0;
+        if (!s.movedOut) addLog(`Couldn't cover ${fmtMoney(living)} in living costs. Your parents covered the rest.`);
+        else addLog(`Couldn't cover ${fmtMoney(living)} in living costs.`);
+        const dip = rules && typeof rules.shortfallHappy === 'number' ? rules.shortfallHappy : -4;
+        if (dip !== 0 && typeof modStat === 'function') modStat('happy', dip, { silentToast: true, bypassCap: true });
     },
     stepAnnualHealthAndMortality(s = state) {
         if (s.stats.health <= 15 && s.age >= 50 && Math.random() < 0.25) {
@@ -119,11 +152,20 @@ function handleAge18Transition() {
 
 function processYearlyHousing() {
     if (!state.movedOut) return;
-    const cData = COUNTRY_DATA[state.country] || COUNTRY_DATA.USA;
     if (state.housingType === 'rent') {
-        const rentCost = localCost(Math.round((cData.rentAnnual || 16800) * 0.25));
-        if (state.cash >= rentCost) { state.cash -= rentCost; addLog(`Paid annual rent of ${fmtMoney(rentCost)}.`); }
-        else { state.housingType = 'shelter'; modStat('happy', -8); addLog("Couldn't afford rent — moved into a free shelter."); }
+        const bill = typeof housingBill === 'function'
+            ? housingBill(state, state.housingLifestyle || 'comfortable')
+            : { annualRent: 0, monthly: 0 };
+        const rentCost = bill.annualRent;
+        if (state.cash >= rentCost) {
+            state.cash -= rentCost;
+            addLog(`Paid ${fmtMoney(rentCost)} rent in ${state.city} (${fmtMoney(bill.monthly)}/mo × 12).`);
+        } else {
+            state.housingType = 'shelter';
+            state.housingLifestyle = null;
+            modStat('happy', -8);
+            addLog("Couldn't afford rent — moved into a free shelter.");
+        }
     } else if (state.housingType === 'shelter') {
         modStat('happy', -6); modStat('health', -4); addLog("Spent the year at a community shelter.");
     }
@@ -155,6 +197,7 @@ function ageUpFullYear() {
     applyAnnualRelationshipDrift(prevStage !== state.schoolStage);
     BITLIFE_CORE_LOOP.stepAnnualFinances(state);
     processYearlyHousing();
+    if (typeof chargeOwnedAssets === 'function') chargeOwnedAssets(state);
 
     if (isInActiveSchool()) {
         updateGPAForTerm();
@@ -206,8 +249,10 @@ function getEducationLabel() {
     return "Pre-School";
 }
 
-function addLog(text) {
-    state.logs.unshift({ age: state.age, text });
+function addLog(text, thought) {
+    const entry = { age: state.age, text };
+    if (thought) entry.thought = thought;
+    state.logs.unshift(entry);
     if (state.logs.length > 80) state.logs.pop();
-    document.getElementById('ticker-text').textContent = text;
+    if (typeof renderLifeFeed === 'function') renderLifeFeed();
 }

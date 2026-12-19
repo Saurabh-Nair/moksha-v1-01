@@ -7,7 +7,9 @@ let setupConfig = {
     city: 'New York',
     familyTier: 'random',
     startAge: 0,
-    previewAge: 0,
+    testing: false,
+    sexuality: 20,
+    previewAge: 25,
     previewLooks: 75,
     previewHealth: 95,
     appearance: {
@@ -19,6 +21,7 @@ let setupConfig = {
 const DEFAULT_STATE = {
     name: 'Aarav Nair',
     gender: 'Male',
+    sexuality: 20,
     race: 'South Asian',
     country: 'USA',
     city: 'New York',
@@ -56,6 +59,7 @@ const DEFAULT_STATE = {
     courseYearsLeft: 0,
     graduatedHS: false,
     isEmployed: false,
+    career: null,
     jobTitle: null,
     hasLicense: false,
     stats: { smart: 45, happy: 85, looks: 75, health: 95, energy: 100, athletic: 55 },
@@ -72,6 +76,9 @@ const DEFAULT_STATE = {
     assets: [],
     logs: [{ age: 0, text: 'Born in New York, United States. Drag map or tap any place to explore!' }],
     partner: null,
+    mistress: null,
+    loveProspects: [],
+    loveThreads: [],
     children: [],
     friends: [],
     rivals: [],
@@ -111,7 +118,7 @@ let activeLocationKey = 'home';
 let currentMapLocKey = 'home';
 let activeModalTab = 'actions';
 let activeRelFilter = 'all';
-let mapCam = { x: 0, y: 0 };
+let mapCam = { x: 0, y: -24 };
 let mapDrag = { active: false, startX: 0, startY: 0, origX: 0, origY: 0, moved: false };
 
 function ensureParentAllowanceState(s = state) {
@@ -193,7 +200,7 @@ function resetSimulation() {
     localStorage.removeItem(STORAGE_KEY);
     state = JSON.parse(JSON.stringify(DEFAULT_STATE));
     if (typeof beginNewLifeSession === 'function') beginNewLifeSession(state);
-    ['location-modal', 'log-modal', 'school-modal', 'housing-modal', 'person-modal', 'relationships-drawer', 'death-modal', 'era-dilemma-modal', 'loan-reminder-modal', 'butterfly-event-modal', 'choice-card-modal', 'life-files-modal']
+    ['location-modal', 'log-modal', 'school-modal', 'housing-modal', 'love-modal', 'phone-modal', 'person-modal', 'relationships-drawer', 'death-modal', 'era-dilemma-modal', 'loan-reminder-modal', 'butterfly-event-modal', 'choice-card-modal', 'life-files-modal', 'character-modal', 'career-modal']
         .forEach(id => {
             const el = document.getElementById(id);
             if (el) el.classList.add('hidden');

@@ -655,13 +655,14 @@ function getButterflyCareerTrackActions(s = state) {
     return tracks.map((tr) => {
         const stageIdx = s.careerTrackProgress[tr.id] ?? 0;
         const stageTitle = tr.stages?.[Math.min(stageIdx, (tr.stages?.length || 1) - 1)] || tr.title;
-        const meetsSmart = (s.stats?.smart || 0) >= (tr.minSmart || 0);
+        const knowledge = typeof sheetValue === 'function' ? sheetValue(s, 'knowledge') : (s.stats?.smart || 0);
+        const meetsSmart = knowledge >= (tr.minSmart || 0);
         const reqHabits = tr.requiredHabits || {};
         const meetsHabits = Object.entries(reqHabits).every(([hk, minY]) => (s.habits[hk]?.totalYears || 0) >= minY);
-        const sal = localCost(Math.round((tr.baseSalaryUSD || 60000) * (1 + stageIdx * 0.25)));
+        const sal = localWage(Math.round((tr.baseSalaryUSD || 60000) * (1 + stageIdx * 0.25)));
         const onThisTrack = s.jobTitle === stageTitle;
         const nextStage = tr.stages?.[stageIdx + 1];
-        const reqStr = [`Smart ${tr.minSmart}+`, ...Object.entries(reqHabits).map(([hk, y]) => `${hk} ${y}yr`)].join(' • ');
+        const reqStr = [`Knowledge ${tr.minSmart}+`, ...Object.entries(reqHabits).map(([hk, y]) => `${hk} ${y}yr`)].join(' • ');
 
         return {
             activityId: `career_track_${tr.id}`,
@@ -680,7 +681,7 @@ function getButterflyCareerTrackActions(s = state) {
                     const nextIdx = stageIdx + 1;
                     s.careerTrackProgress[tr.id] = nextIdx;
                     s.jobTitle = nextStage;
-                    s.salary = localCost(Math.round((tr.baseSalaryUSD || 60000) * (1 + nextIdx * 0.25)));
+                    s.salary = localWage(Math.round((tr.baseSalaryUSD || 60000) * (1 + nextIdx * 0.25)));
                     addLog(`Promoted to ${nextStage} in ${tr.title}!`);
                     showToast(`Promoted: ${nextStage}!`);
                 } else {

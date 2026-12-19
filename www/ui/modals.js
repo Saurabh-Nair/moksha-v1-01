@@ -33,8 +33,23 @@ function openLifeLogModal() {
     body.innerHTML = '';
     state.logs.forEach(entry => {
         const div = document.createElement('div');
-        div.className = "p-2.5 rounded-xl bg-appbg border border-slate-800/90 text-xs flex items-start gap-2.5";
-        div.innerHTML = `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-neoncyan font-mono-num text-[10px] font-bold shrink-0">Age ${entry.age}</span><span class="text-slate-200 leading-snug">${entry.text}</span>`;
+        div.className = 'p-2.5 rounded-xl bg-appbg border border-slate-800/90 text-xs flex items-start gap-2.5';
+        const age = document.createElement('span');
+        age.className = 'px-1.5 py-0.5 rounded bg-slate-800 text-neoncyan font-mono-num text-[10px] font-bold shrink-0';
+        age.textContent = `Age ${entry.age}`;
+        const copy = document.createElement('div');
+        copy.className = 'min-w-0';
+        const line = document.createElement('p');
+        line.className = 'text-slate-200 leading-snug';
+        line.textContent = entry.text || '';
+        copy.appendChild(line);
+        if (entry.thought) {
+            const thought = document.createElement('p');
+            thought.className = 'text-[11px] leading-snug italic text-slate-400 mt-1';
+            thought.textContent = entry.thought;
+            copy.appendChild(thought);
+        }
+        div.append(age, copy);
         body.appendChild(div);
     });
     document.getElementById('log-modal').classList.remove('hidden');

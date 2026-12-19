@@ -145,7 +145,7 @@ const actBox = document.getElementById('pm-actions');
 if (!actBox) return;
 
 const isParent = person.role === 'Mother' || person.role === 'Father';
-const isClassmateOrPeer = person.role === 'Classmate' || person.role === 'Friend' || person.role === 'Coworker';
+const isClassmateOrPeer = person.role === 'Classmate' || person.role === 'Friend' || person.role === 'Coworker' || person.isCoworker || person.isManager || person.careerSeat;
 
 if (isParent) {
     if (state.age < 19) {
@@ -174,6 +174,7 @@ if (isParent) {
         const c = localCost(20);
         if (state.cash < c) { showToast(`Need ${fmtMoney(c)}`); return; }
         state.cash -= c; modRelationship(person, 7, state, { activityKey: 'rel_movie' }); modStat('happy', 7, { activityKey: `rel_movie_${person.id}` });
+        if (typeof nudgeCharacter === 'function') nudgeCharacter('generosity', 4);
         addLog(`Went to a movie theater with ${person.name}.`);
         renderAll(); openPersonModal(person);
     };
@@ -181,11 +182,13 @@ if (isParent) {
         const activities = ["cook dinner together", "take a long weekend walk", "play board games", "swap childhood stories"];
         const pickAct = activities[randInt(0, activities.length - 1)];
         modRelationship(person, 6, state, { activityKey: 'rel_spend_time' }); modStat('happy', 6, { activityKey: `rel_spend_time_${person.id}` });
+        if (typeof nudgeCharacter === 'function') nudgeCharacter('generosity', 4);
         addLog(`Spent time with ${person.name} to ${pickAct}.`);
         renderAll(); openPersonModal(person);
     };
     extraRow.querySelector('#pm-par-insult').onclick = () => {
         modRelationship(person, -12); modStat('happy', -5);
+        if (typeof nudgeCharacter === 'function') nudgeCharacter('generosity', -4);
         addLog(`Insulted ${person.name} (-12% bond).`);
         renderAll(); openPersonModal(person);
     };
@@ -219,6 +222,7 @@ if (isClassmateOrPeer) {
     peerGrid.querySelector('#pm-peer-flirt').onclick = () => {
         if (state.age < 13) { showToast("Too young to flirt."); return; }
         const res = modRelationship(person, 5, state, { activityKey: 'rel_flirt' }); modStat('happy', 4, { activityKey: `rel_flirt_${person.id}` });
+        if (typeof nudgeCharacter === 'function') nudgeCharacter('lust', 2);
         addLog(`Flirted with ${person.name} (+${res.applied}% bond).`);
         renderAll(); openPersonModal(person);
     };
@@ -234,10 +238,66 @@ if (isClassmateOrPeer) {
     };
     peerGrid.querySelector('#pm-peer-insult').onclick = () => {
         modRelationship(person, -14); modStat('happy', -5);
+        if (typeof nudgeCharacter === 'function') nudgeCharacter('generosity', -4);
         addLog(`Insulted ${person.name} (-14% bond).`);
         renderAll(); openPersonModal(person);
     };
     actBox.appendChild(peerGrid);
+}
+
+if (person.careerSeat && state.career && state.career.roster && person.careerSeat !== 'team') {
+    const roster = state.career.roster;
+    const work = document.createElement('div');
+    work.className = 'col-span-2 grid grid-cols-1 gap-1.5 pt-2 border-t border-slate-800';
+    const head = document.createElement('p');
+    head.className = 'text-[10px] font-extrabold uppercase tracking-wider text-slate-500';
+    head.textContent = 'Work';
+    work.appendChild(head);
+    const addWork = (label, detail, run) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full p-2.5 rounded-xl bg-appbg hover:bg-surface border border-slate-700 text-left';
+        const title = document.createElement('div');
+        title.className = 'text-xs font-bold text-white';
+        title.textContent = label;
+        const sub = document.createElement('div');
+        sub.className = 'text-[10px] text-slate-400 mt-0.5';
+        sub.textContent = detail;
+        btn.append(title, sub);
+        btn.onclick = () => {
+            const result = run();
+            if (result && result.ok === false && result.reason && !result.fired && typeof showToast === 'function') showToast(result.reason);
+            if (typeof renderAll === 'function') renderAll();
+            if (!state.isEmployed || (result && result.fired)) {
+                if (typeof closePersonModal === 'function') closePersonModal();
+                if (typeof closeCareerPage === 'function') closeCareerPage();
+                return;
+            }
+            person.workPick = result && Object.prototype.hasOwnProperty.call(result, 'pick') ? result.pick : null;
+            openPersonModal(person);
+        };
+        work.appendChild(btn);
+    };
+    if (person.workPick === 'peer' && person.careerSeat === 'boss') {
+        (roster.colleagues || []).forEach(colleague => {
+            addWork(`Tell ${colleague.name}`, colleague.rivalTarget === 'you' ? 'Already at odds with you.' : 'They can sit on it, or walk it back to the boss.', () => careerSnitchBossToPeer(colleague.careerKey || colleague.id, state));
+        });
+        addWork('Back', 'The boss, without picking a colleague.', () => ({ ok: true, pick: null }));
+    } else if (person.careerSeat === 'colleague') {
+        if (roster.boss) addWork(`Snitch to ${roster.boss.name}`, 'Your boss. A miss makes both of you colder.', () => careerSnitchColleague(person.careerKey || person.id, 'boss', state));
+        if (roster.skip) addWork(`Snitch to ${roster.skip.name}`, 'The skip-level. It travels further than the boss.', () => careerSnitchColleague(person.careerKey || person.id, 'skip', state));
+    } else if (person.careerSeat === 'boss') {
+        if (roster.skip) addWork(`Snitch to ${roster.skip.name}`, 'If you stay under this boss, the review drops and the job gets less safe.', () => careerSnitchBoss(state));
+        if ((roster.colleagues || []).length) addWork('Snitch to a colleague', 'Same level. They can keep it, or take it upstairs.', () => ({ ok: true, pick: 'peer' }));
+    } else if (person.careerSeat === 'skip' && roster.boss) {
+        addWork(`Tell ${roster.boss.name}`, 'Your boss can use it, or hand it straight back.', () => careerSnitchSkip(state));
+    }
+    actBox.appendChild(work);
+}
+
+if (person.careerSeat && typeof renderCareerPage === 'function') {
+    const careerModal = document.getElementById('career-modal');
+    if (careerModal && !careerModal.classList.contains('hidden')) renderCareerPage();
 }
 
 if (state.age > 20) {

@@ -1,19 +1,59 @@
-# After core loop — piece-by-piece
+# After the freeze — what to work next
 
-Complete **one full life** using [CORE-LOOP.md](CORE-LOOP.md) before starting a phase. Do not change `life-cycle.js` / `time-loop.js` inside a content-only phase unless the loop breaks.
+The core is frozen at `1.1.0`. See [CORE-LOOP.md](CORE-LOOP.md). Do not open `life-cycle.js` or the year door in `time-loop.js` for any item below.
 
-| Phase | Focus | Main files | Done when |
-|-------|--------|------------|-----------|
-| **0** | Core loop frozen | `engine/life-cycle.js`, `engine/time-loop.js` | Setup → death → new life works |
-| **1** | Balance & bugs | `stats-buckets.js`, `school-career.js`, `locations.js` | School→job→housing path feels fair |
-| **2** | Data hygiene | `content/*.json`, `data/content-fallback.js` | Events/careers load; no duplicate embedded drift |
-| **3** | Hospital & health | `ui/hospital.js`, `data/dilemmas-and-diseases.js` | Diseases detect/treat/cure loop clear |
-| **4** | Relationships UI | `ui/relationships.js`, `ui/locations.js` person modal | Loans, best friend, rivals usable end-to-end |
-| **5** | Foundation / eras (design) | new `engine/foundation.js` later | Era close writes latent bases (separate version bump) |
-| **6** | Mobile ship | Capacitor, `manifest.json`, safe areas | TestFlight / internal APK |
+The character sheet is locked in [CHARACTER.md](CHARACTER.md). Do not build it inside the birthday. The fade, and deriving the five bars from that sheet, wait for an unfreeze. Sexuality is separate from those ten metrics: a 0–100 spectrum set at birth. 0–40 is straight, 41–70 is bisexual, 71–100 is gay. From 18 it can move between those three bands. The band decides who a flirt and the love pack will approach. Play setup starts at birth with a random family. Starting age and family background stay on the testing setup.
 
-## Rules for updates after Phase 0
+Love is the pack in progress. Family is a separate pack and stays later. The other items wait their turn.
 
-- **Content** (events, careers, countries): edit `content/` and `data/` only.
-- **New place or activity**: `ui/locations.js` + optional JSON later.
-- **Year/death/school gates**: bump `CORE_LOOP_VERSION` and update CORE-LOOP.md.
+## 1. Pull the buttons that fight the year
+
+These menus still skip the frozen clock or print cash. Take them off the screen. Leave the year door as it is.
+
+- Promote on the work menu (`ui/butterfly-ui.js`). No years in the role, no once-a-year limit.
+- The mentoring raise on the work menu (`ui/locations.js`). It can add pay with no yearly cap.
+- Bank “Deposit Savings Bonus” (`ui/locations.js`). It adds 5% of cash on every visit.
+- Hospital cash menus (`ui/hospital.js`): plasma, kidney, sperm, and the witchcraft screen.
+
+Age −1 steps back one year. The copy for each age is the life at the moment that age's age-up was pressed, and the steps continue to age 0. A school term is not its own step. The year door is unchanged.
+
+## 2. Career pack
+
+The career page is the job you already hold. The phone Jobs app is the board: a domain, that year's openings at each company, then an interview. A paid recruiter buys a higher chance at a weaker seat and takes a commission if you are hired. Years in a rung are a range inside the review score. Leadership rungs weigh the building more than the early rungs do. Ledger, Counsel, and Ward without a degree start in the long bottom layer. The year tick still does not climb the ladder. Actions and People are separate tabs. Stress sits beside the review. A review under 40 starts a performance plan: up 10 in the first year, or up 20 by the end of year two, or the job ends. Snitching on the People tab is two doors: the boss (skip-level or your boss) and a colleague list. Telling a colleague about the boss, or telling your boss about the skip-level, can come back on you. Office gossip is a birthday card when no other card took the year: spread it, tell the person, or stay quiet. The pick moves the ten metrics. The person screen is one base for everyone: chat, compliment, spend time, and befriend. Flirt, conflict, money, and help show when that life allows them. Each of those writes the life feed, with a thought under the line that follows the stats. Professionalism starts with a job, stays after you quit, and fades toward 0 in years without work. Nobody starts as a rival. A raise, a step, extra work, gossip, or a snitch adds heat. Enough heat becomes a rivalry. About one floor in three has someone odd, and they tip faster. A quiet birthday can be the slight that does it.
+
+## 3. More things to buy
+
+Grow `content/assets.json` and the offline copy in `data/assets.js`. Each row is a price now and a yearly bill after. The bank shop and the birthday subtraction already exist. A trip belongs here if it has a price. Do not add a second money system.
+
+## 4. Love pack
+
+Dating through layers, not one ask-out. Phone, beside the age button, holds Rinder and Messages. Rinder select or reject uses looks and money. A match can become a date or a casual hookup. Casual does not take the only slot. Dinner and a movie leave the place you met. A later scene can be a kiss, a softer goodbye, or distance. Each no makes the next lean harder. Dating can become committed. Parents introduce a first meeting, not a relationship.
+
+A kiss while you already have someone asks first. If you lean in, your stats rise, then your partner may or may not catch you. Not caught: you can end the current relationship and date them, or ask them to be a mistress. A mistress does not replace your partner. Every two birthdays that secret gets harder to keep, and the catch chance climbs. A refusal burns that bond from their smarts, craziness, bond, and how hurt they are, and they may tell your partner. Caught: they cry, hit, dress you down and leave, or stay and know. A breakup is free. A marriage ends in the courthouse.
+
+No wedding ceremony and no children here.
+
+## 5. Family pack
+
+Engagement, marriage, kids, pregnancy, and the household. Separate from love. A family match only means the parents introduced you. The wedding itself waits for this pack. The Kids row stays empty until then. Do not build it inside the love files, and do not fill `state.children` from a love action.
+
+## 6. Later, one pass each
+
+- One disease list. The hospital screen and `DISEASE_CATALOG` currently disagree.
+- A grave that keeps more than the last six log lines.
+- Early dilemmas at ages 4–7 on the choice card. This one changes prompt order, so it waits for an unfreeze.
+- Era latent bases. A gym in one era changing health or looks at 70.
+- Rivalry as a mode of one relationship.
+- One action door, split `renderAll`, debounced save.
+- TypeScript, and save migration across app versions.
+- Mobile ship: Capacitor, `manifest.json`, safe areas, then an internal build.
+
+## How to add something
+
+- **Prices, tax, rent, lifestyles:** `content/economics.json` and `data/economics.js`.
+- **Something you can own:** `content/assets.json` and `data/assets.js`.
+- **Events, jobs, countries:** `content/` and the matching `data/` file.
+- **A new place or a button:** `ui/locations.js`.
+- **Love:** `content/love.json`, `data/love.js`, `ui/love-ui.js`. Dating, sneaking, and a mistress. No proposal, wedding, or kids in those files.
+- **Law:** `content/law.json` and `data/law.js`. Divorce is the only condition. One payment, then debt if short. Do not add it to the year door.
+- **Year, death, or which card shows:** ask to unfreeze first. Then bump `CORE_LOOP_VERSION` and update CORE-LOOP.md.

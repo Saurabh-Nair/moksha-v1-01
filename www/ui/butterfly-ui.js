@@ -85,56 +85,6 @@ function runButterflyCoreLoop(s = state, options = {}) {
     const origGetActions = getActionsForLocation;
     getActionsForLocation = function (locKey) {
       let acts = origGetActions(locKey);
-      // Wire Career Tracks from JSON into Work menu
-      if (locKey === 'work') {
-ensureButterflyState(state);
-const tracks = ButterflyContentLayer.getCareers() || [];
-tracks.forEach((tr) => {
-  const stageIdx = state.careerTrackProgress[tr.id] ?? 0;
-  const stageTitle = tr.stages?.[Math.min(stageIdx, (tr.stages?.length || 1) - 1)] || tr.title;
-  const meetsSmart = (state.stats?.smart || 0) >= (tr.minSmart || 0);
-  const reqHabits = tr.requiredHabits || {};
-  const meetsHabits = Object.entries(reqHabits).every(([hk, minY]) => (state.habits[hk]?.totalYears || 0) >= minY);
-  const sal = localCost(Math.round((tr.baseSalaryUSD || 60000) * (1 + stageIdx * 0.25)));
-  const onThisTrack = state.jobTitle === stageTitle;
-  const nextStage = tr.stages?.[stageIdx + 1];
-  const reqStr = [`Smart ${tr.minSmart}+`, ...Object.entries(reqHabits).map(([hk, y]) => `${hk} ${y}yr`)].join(' • ');
-
-  acts.push({
-    title: onThisTrack && nextStage ? `Promote: ${nextStage} (${tr.title})` : `Track: ${stageTitle} (${tr.title})`,
-    desc: `${tr.sector} • ${fmtMoney(sal)}/yr • Req: ${reqStr}`,
-    cost: 0,
-    energy: 12,
-    minAge: 18,
-    badge: onThisTrack && nextStage ? 'Promote' : `${fmtShortMoney(sal)}/yr`,
-    run: () => {
-      if (!meetsSmart || !meetsHabits) {
-        showToast(`Requires ${reqStr}`);
-        return;
-      }
-      if (onThisTrack && nextStage) {
-        const nextIdx = stageIdx + 1;
-        state.careerTrackProgress[tr.id] = nextIdx;
-        state.jobTitle = nextStage;
-        state.salary = localCost(Math.round((tr.baseSalaryUSD || 60000) * (1 + nextIdx * 0.25)));
-        addLog(`Promoted to ${nextStage} in ${tr.title}!`);
-        showToast(`Promoted: ${nextStage}!`);
-      } else {
-        state.isEmployed = true;
-        state.jobTitle = stageTitle;
-        state.salary = sal;
-        if (!['higher_ed', 'elementary', 'middle', 'high_school'].includes(state.schoolStage)) state.schoolStage = 'working';
-        addLog(`Joined career track ${tr.title} as ${stageTitle} (${fmtMoney(sal)}/yr).`);
-        showToast(`Hired: ${stageTitle}`);
-      }
-      if (tr.rivalProne && !getPrimaryRival(state) && Math.random() < 0.35) {
-        const ev = ButterflyContentLayer.getEvents().find(e => e.id === 'evt_career_backstab_deal');
-        if (ev) openButterflyEventModal(ev);
-      }
-    }
-  });
-});
-      }
 
       acts = acts.map((act) => {
 const titleLower = String(act.title || '').toLowerCase();

@@ -39,6 +39,31 @@ function localCost(baseUSD) {
     return Math.round(baseUSD * (state.costMult || 1));
 }
 
+// Pay is scaled from the US ladder onto the working wage of the country you are born in.
+// Rent and shop prices stay on costMult. A paycheck does not.
+function wageScale(s = state) {
+    const book = (typeof COUNTRY_DATA !== 'undefined' && COUNTRY_DATA[s.country || 'USA']) || null;
+    const local = book && book.parentJobs && book.parentJobs.working && book.parentJobs.working[0] && book.parentJobs.working[0].income;
+    const usa = (typeof COUNTRY_DATA !== 'undefined' && COUNTRY_DATA.USA && COUNTRY_DATA.USA.parentJobs.working[0].income) || 42000;
+    if (!local || !usa) return 1;
+    return local / usa;
+}
+
+function localWage(usd, s = state) {
+    return Math.round((usd || 0) * wageScale(s));
+}
+
+function adoptWageScale(s = state) {
+    if (!s || s.wageScaled) return false;
+    const from = s.costMult || 1;
+    const to = wageScale(s);
+    if (s.salary && from > 0 && Math.abs(from - to) > 0.001) {
+        s.salary = Math.round(s.salary / from * to);
+    }
+    s.wageScaled = true;
+    return true;
+}
+
 function fmtMoney(amount) {
     return `${state.currency || '$'}${Math.round(amount).toLocaleString()}`;
 }

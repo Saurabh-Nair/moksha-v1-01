@@ -1,0 +1,105 @@
+{
+  "dateMinAge": 16,
+  "nightMinAge": 18,
+  "nightMinRel": 35,
+  "walkAwayRel": 18,
+  "startRel": 48,
+  "matchStartRel": 58,
+  "prospectCount": 3,
+  "catchChance": 0.6,
+  "meetChance": 0.55,
+  "leanBase": 12,
+  "leanRel": 0.42,
+  "leanAttr": 0.32,
+  "leanFloor": 6,
+  "leanCeil": 84,
+  "rejectStep": 10,
+  "rejectGrowth": 4,
+  "romanticRel": 40,
+  "romanticAttr": 35,
+  "commitDates": 3,
+  "commitRel": 72,
+  "casualOutings": 3,
+  "casualRel": 62,
+  "dinnerUSD": 70,
+  "movieUSD": 30,
+  "spendEnergy": 8,
+  "dateEnergy": 12,
+  "movieEnergy": 6,
+  "nightEnergy": 10,
+  "catchBase": 8,
+  "catchSmart": 0.28,
+  "catchBond": 0.08,
+  "catchCharm": 0.14,
+  "catchStreet": 0.1,
+  "catchWill": 0.04,
+  "leanCharm": 0.06,
+  "leanLust": 0.04,
+  "catchFloor": 2,
+  "catchCeil": 85,
+  "catchKnows": 2,
+  "slipCrazy": 0.25,
+  "slipSmart": 0.15,
+  "affairPressureStep": 5,
+  "mistressKeepHit": 8,
+  "mistressLeaveRel": 12,
+  "scornCeil": 14,
+  "guiltHappy": -3,
+  "stayBondHit": 30,
+  "parentPush": {
+    "default": {
+      "title": "They set you up",
+      "line": "Your parents want you settled with someone, and they have a person in mind.",
+      "minAge": 26,
+      "relHit": 4
+    },
+    "USA": {
+      "title": "They set you up",
+      "line": "Your parents want you to meet someone. They have a person in mind.",
+      "minAge": 26,
+      "relHit": 3
+    },
+    "Canada": {
+      "title": "They set you up",
+      "line": "Your parents want you to meet someone. They have a person in mind.",
+      "minAge": 26,
+      "relHit": 3
+    },
+    "UK": {
+      "title": "They set you up",
+      "line": "Your parents keep asking you to bring someone home. They have a person in mind.",
+      "minAge": 26,
+      "relHit": 3
+    },
+    "Australia": {
+      "title": "They set you up",
+      "line": "Your parents want you to meet someone. They have a person in mind.",
+      "minAge": 26,
+      "relHit": 3
+    },
+    "Germany": {
+      "title": "They set you up",
+      "line": "Your parents think it is time you found someone. They have a person in mind.",
+      "minAge": 26,
+      "relHit": 3
+    },
+    "India": {
+      "title": "Arranged introduction",
+      "line": "Your parents have a match. The other family has already said yes. You can agree to start seeing them, or refuse.",
+      "minAge": 21,
+      "relHit": 8
+    },
+    "Dubai": {
+      "title": "Family introduction",
+      "line": "Your parents have someone from a family they trust. You can agree to start seeing them, or refuse.",
+      "minAge": 22,
+      "relHit": 6
+    },
+    "Japan": {
+      "title": "Omiai",
+      "line": "Your parents arranged a formal introduction. You can agree to start seeing them, or refuse.",
+      "minAge": 25,
+      "relHit": 5
+    }
+  }
+}

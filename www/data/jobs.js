@@ -31,13 +31,14 @@ function playerMeetsJob(job, s = state) {
 }
 
 function hireForJob(job, s = state) {
-    const sal = localCost(job.salaryUSD || 0);
+    const sal = typeof localWage === 'function' ? localWage(job.salaryUSD || 0) : localCost(job.salaryUSD || 0);
     s.isEmployed = true;
     s.jobId = job.id || null;
     s.jobTitle = job.title;
     s.jobCollar = job.collar || null;
     s.jobLadderIndex = 0;
     s.salary = sal;
+    if (typeof markCareerPath === 'function') markCareerPath(s);
     if (!['higher_ed', 'elementary', 'middle', 'high_school'].includes(s.schoolStage)) s.schoolStage = 'working';
     addLog(`Now working as ${job.title} (${fmtMoney(sal)}/yr).`);
     showToast(`Hired: ${job.title}`);

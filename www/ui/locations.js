@@ -40,8 +40,10 @@ function getActionsForLocation(locKey) {
                     state.familyTree.siblings.forEach(s => modRelationship(s, 7));
                 }
                 modStat('happy', 12);
+                if (typeof nudgeCharacter === 'function') nudgeCharacter('generosity', 4);
                 addLog("Visited your parents and siblings.");
                 showToast("Visited parents & siblings!");
+                if (typeof renderAll === 'function') renderAll();
             }
         }];
         if (state.age < 19 && state.familyTree) {
@@ -64,14 +66,20 @@ function getActionsForLocation(locKey) {
         const sideLabel = locKey === 'maternalGPHouse' ? 'Maternal' : 'Paternal';
         return [{ title: `Visit ${sideLabel} Grandparents`, desc: `Spend quality time with your ${sideLabel.toLowerCase()} grandparents`, cost: 0, energy: 10, badge: "+Smart +Happy", run: () => {
             getPeopleForLocation(locKey).forEach(g => modRelationship(g, 9));
-            modStat('smart', 6); modStat('happy', 12); addLog(`Visited your ${sideLabel.toLowerCase()} grandparents.`); showToast(`Great visit with ${sideLabel} GP!`);
+            modStat('smart', 6); modStat('happy', 12);
+            if (typeof nudgeCharacter === 'function') nudgeCharacter('generosity', 4);
+            addLog(`Visited your ${sideLabel.toLowerCase()} grandparents.`); showToast(`Great visit with ${sideLabel} GP!`);
+            if (typeof renderAll === 'function') renderAll();
         } }];
     }
     if (locKey.startsWith('au_house_')) {
         const h = (state.familyTree?.auntUncleHouseholds || []).find(item => item.id === locKey);
         return [{ title: `Visit ${h ? h.head.name : 'Family'}`, desc: "Spend time with your aunt/uncle, spouse & cousins", cost: 0, energy: 12, badge: "+Happy +Rel", run: () => {
             getPeopleForLocation(locKey).forEach(p => modRelationship(p, 8));
-            modStat('happy', 13); addLog(`Visited ${h ? h.head.name : 'extended family'}.`); showToast("Fun family visit!");
+            modStat('happy', 13);
+            if (typeof nudgeCharacter === 'function') nudgeCharacter('generosity', 4);
+            addLog(`Visited ${h ? h.head.name : 'extended family'}.`); showToast("Fun family visit!");
+            if (typeof renderAll === 'function') renderAll();
         } }];
     }
     if (locKey === 'park') {
@@ -80,6 +88,7 @@ function getActionsForLocation(locKey) {
                 modStat('happy', 8); modStat('health', 4); modStat('athletic', 5);
                 addLog("Spent time outdoors at the park."); showToast("Refreshed at the park!");
             } },
+            { title: "See who's at the park", desc: "You might meet someone. They can still say no.", cost: 0, energy: 6, minAge: 16, badge: "Meet", run: () => { if (typeof loveMeetSomeone === 'function') loveMeetSomeone('park', 'park'); } },
             { title: "Hang Out & Make a Friend", desc: `Meet a new friend (Cap: ${(state.friends || []).length}/${getDynamicFriendCap(state)})`, cost: 0, energy: 10, minAge: 5, badge: "+Friend", run: () => {
                 if (!tryMeetNewFriend("Friend") && (state.friends || []).length > 0) {
                     const f = state.friends[0];
@@ -149,13 +158,22 @@ function getActionsForLocation(locKey) {
                     updateSchoolSubHeader();
                 }
             });
+            const schoolAct = state.schoolLife && state.schoolLife.activityId && typeof schoolActivity === 'function' ? schoolActivity(state.schoolLife.activityId) : null;
+            schoolActs.push({
+                title: schoolAct ? `Practice ${schoolAct.name}` : 'Practice',
+                desc: 'Shows up for the activity. Rank needs this, more than once, across years.',
+                cost: 0,
+                energy: 12,
+                badge: 'Practice',
+                run: () => { if (typeof schoolPractice === 'function') schoolPractice(state); }
+            });
             schoolActs.push({
                 title: "Advance Term",
                 desc: "Complete current semester or summer break",
                 cost: 0,
                 energy: 15,
                 badge: "Term ↑",
-                run: () => { closeLocationModal(); primaryAdvanceAction(); }
+                run: () => { closeLocationModal(); advanceLife(); }
             });
         }
         if (state.age >= 18) {
@@ -163,44 +181,27 @@ function getActionsForLocation(locKey) {
         }
         return schoolActs;
     }
-    if (locKey === 'work') {
-        const workActs = [];
-        if (state.isEmployed) {
-            workActs.push({ title: "Take a Shift", desc: "Earn extra cash from work", cost: 0, energy: 25, minAge: 16, badge: "+Cash", run: () => { const pay = localCost(180); state.cash += pay; addLog(`Worked a shift and earned ${fmtMoney(pay)}.`); showToast(`+${fmtMoney(pay)}`); } });
-            workActs.push({ title: "Quit Current Job", desc: "Step down; you can take another job anytime", cost: 0, energy: 5, badge: "Quit", run: () => {
-                const oldJob = state.jobTitle || "Job";
-                state.isEmployed = false; state.jobId = null; state.jobTitle = null; state.jobCollar = null; state.jobLadderIndex = 0; state.salary = 0;
-                addLog(`Quit ${oldJob}.`); showToast("Quit job");
-            } });
-        }
-        getJobCatalog().forEach(j => {
-            const sal = localCost(j.salaryUSD);
-            const eligible = playerMeetsJob(j, state);
-            const collar = j.collar === 'white' ? 'White collar' : 'Blue collar';
-            workActs.push({
-                title: state.isEmployed ? `Switch to ${j.title}` : `Take ${j.title} Job`,
-                desc: eligible ? `${collar} • ${j.sector} • ${fmtMoney(sal)}/yr` : `${collar} • Needs ${j.requiresHighSchool ? 'a high school diploma and ' : ''}Smart ${j.minSmart || 0}+`,
-                cost: 0, energy: 10, minAge: j.minAge || 16, badge: eligible ? `${fmtShortMoney(sal)}/yr` : 'Locked',
-                run: () => {
-                    if (!playerMeetsJob(j, state)) { showToast(j.requiresHighSchool ? 'Finish high school first' : 'Not qualified yet'); return; }
-                    hireForJob(j, state);
-                }
-            });
-        });
-        return workActs;
-    }
-    if (locKey === 'gym') return [{ title: "Workout Session", desc: "Boost Health, Athletics & Looks (16+)", cost: localCost(25), energy: 20, minAge: 16, badge: "+Fit +Looks", run: () => { modStat('health', 10); modStat('athletic', 8); modStat('looks', 7); addLog("Completed a workout session."); showToast("+Fit +Looks!"); } }];
-    if (locKey === 'club') return [{ title: "Night Out", desc: "Boost Happy (18+)", cost: localCost(90), energy: 20, minAge: 18, badge: "+Happy", run: () => { modStat('happy', 18); addLog("Had a night out at the club."); showToast("+Happy!"); } }];
+    if (locKey === 'work') return [];
+    if (locKey === 'gym') return [
+        { title: "Workout Session", desc: "Boost Health, Athletics & Looks (16+)", cost: localCost(25), energy: 20, minAge: 16, badge: "+Fit +Looks", run: () => { modStat('health', 10); modStat('athletic', 8); modStat('looks', 7); addLog("Completed a workout session."); showToast("+Fit +Looks!"); } },
+        { title: "See who's at the gym", desc: "You might meet someone. They can still say no.", cost: 0, energy: 6, minAge: 16, badge: "Meet", run: () => { if (typeof loveMeetSomeone === 'function') loveMeetSomeone('gym', 'gym'); } }
+    ];
+    if (locKey === 'library') return [
+        { title: "Read", desc: "Quiet time with a book", cost: 0, energy: 8, badge: "+Smart", run: () => { modStat('smart', 5); addLog("Read at the library."); showToast("+Smart"); } },
+        { title: "See who's at the library", desc: "You might meet someone. They can still say no.", cost: 0, energy: 6, minAge: 16, badge: "Meet", run: () => { if (typeof loveMeetSomeone === 'function') loveMeetSomeone('library', 'library'); } }
+    ];
+    if (locKey === 'club') return [{ title: "Night Out", desc: "Boost Happy (18+)", cost: localCost(90), energy: 20, minAge: 18, badge: "+Happy", run: () => { modStat('happy', 18); if (typeof nudgeCharacter === 'function') nudgeCharacter('lust', 2); addLog("Had a night out at the club."); showToast("+Happy!"); if (typeof renderAll === 'function') renderAll(); } }];
     if (locKey === 'hospital') return [{ title: "Medical Checkup", desc: "Restore Health", cost: localCost(120), energy: 10, badge: "+Health", run: () => { modStat('health', 25); addLog("Completed a medical checkup."); showToast("+Health!"); } }];
     if (locKey === 'bank') {
         const acts = [{ title: "Deposit Savings Bonus", desc: "Earn interest on current cash", cost: 0, energy: 5, minAge: 14, badge: "+5% Cash", run: () => { const bonus = Math.max(localCost(10), Math.round(state.cash * 0.05)); state.cash += bonus; addLog(`Earned ${fmtMoney(bonus)} in bank yield.`); showToast(`+${fmtMoney(bonus)}`); } }];
+        acts.push({ title: "Buy or Sell Assets", desc: "A phone, a bike, or a car. Each one adds a yearly bill.", cost: 0, energy: 0, minAge: 8, badge: "Assets", run: () => { closeLocationModal(); if (typeof openAssetShop === 'function') openAssetShop(); } });
         if ((state.debt || 0) > 0) {
             const payAmt = Math.min(state.cash, state.debt);
             acts.push({ title: `Pay Down Debt (${fmtMoney(payAmt)})`, desc: `Remaining debt: ${fmtMoney(state.debt)}`, cost: payAmt, energy: 5, badge: "Pay Debt", run: () => { state.debt = Math.max(0, state.debt - payAmt); addLog(`Paid ${fmtMoney(payAmt)} toward debt.`); showToast("Debt reduced!"); } });
         }
         return acts;
     }
-    if (locKey === 'alley') return [{ title: "Risky Side Hustle", desc: "High-risk quick cash (14+)", cost: 0, energy: 20, minAge: 14, badge: "Risky", run: () => { if (Math.random() < 0.55) { const gain = localCost(450); state.cash += gain; addLog(`Side hustle paid off (+${fmtMoney(gain)}).`); showToast(`+${fmtMoney(gain)}!`); } else { modStat('health', -12); modStat('happy', -8); addLog("Side hustle went wrong."); showToast("Hustle went sideways!"); } } }];
+    if (locKey === 'alley') return [{ title: "Risky Side Hustle", desc: "High-risk quick cash (14+)", cost: 0, energy: 20, minAge: 14, badge: "Risky", run: () => { if (Math.random() < 0.55) { const gain = localCost(450); state.cash += gain; if (typeof nudgeCharacter === 'function') nudgeCharacter('street', 4); addLog(`Side hustle paid off (+${fmtMoney(gain)}).`); showToast(`+${fmtMoney(gain)}!`); } else { modStat('health', -12); modStat('happy', -8); addLog("Side hustle went wrong."); showToast("Hustle went sideways!"); } if (typeof renderAll === 'function') renderAll(); } }];
     return [];
 }
 
@@ -221,6 +222,18 @@ return { showActions: false, showPeople: true, defaultTab: 'people' };
 
 function selectLocation(locKey, x, y) {
     if (state.isDead) { showToast("This life has ended. Start a New Life!"); return; }
+    if (locKey === 'work') {
+        currentMapLocKey = locKey;
+        activeLocationKey = locKey;
+        const pin = document.getElementById('player-pin');
+        pin.classList.remove('hidden');
+        pin.style.left = `${x}px`;
+        pin.style.top = `${y - 26}px`;
+        renderMapButtons();
+        if (state.isEmployed && typeof openCareerPage === 'function') openCareerPage();
+        else showToast('Job listings are on your phone.');
+        return;
+    }
     currentMapLocKey = locKey;
     activeLocationKey = locKey;
     const pin = document.getElementById('player-pin');
@@ -399,6 +412,7 @@ function openPersonModal(person) {
         actBox.appendChild(askBtn);
     }
 
+    const standardSocial = !isParentPerson && !person.isFaculty;
     if (person.isManager) {
         const m1 = document.createElement('button');
         m1.type = "button";
@@ -423,7 +437,7 @@ function openPersonModal(person) {
             const res = modRelationship(person, 5, state, { activityKey: 'rel_career_mentoring' });
             person.interactionsThisYear = (person.interactionsThisYear || 0) + 1;
             if (person.rel >= 78 && Math.random() < 0.25) {
-                const bump = Math.round((state.salary || localCost(45000)) * 0.08);
+                const bump = Math.round((state.salary || localWage(45000)) * 0.08);
                 state.salary = (state.salary || 0) + bump;
                 addLog(`Mentoring with ${person.name} led to a ${fmtMoney(bump)}/yr merit raise!`);
                 showToast(`Merit raise! +${fmtMoney(bump)}/yr`);
@@ -434,7 +448,8 @@ function openPersonModal(person) {
             renderAll(); openPersonModal(person);
         };
         actBox.appendChild(m1); actBox.appendChild(m2);
-    } else if (person.isFaculty) {
+    }
+    if (person.isFaculty) {
         const b1 = document.createElement('button');
         b1.type = "button";
         b1.className = "p-2.5 rounded-xl bg-appbg hover:bg-surface border border-slate-700 text-xs font-bold text-neoncyan text-left";
@@ -469,7 +484,8 @@ function openPersonModal(person) {
             renderAll(); openPersonModal(person); showToast(`Tutoring complete! ${g.text}`);
         };
         actBox.appendChild(b1); actBox.appendChild(b2);
-    } else {
+    }
+    if (standardSocial) {
         const b1 = document.createElement('button');
         b1.type = "button";
         b1.className = "p-2.5 rounded-xl bg-appbg hover:bg-surface border border-slate-700 text-xs font-bold text-white text-left";
@@ -496,6 +512,7 @@ function openPersonModal(person) {
             person.interactionsThisYear = (person.interactionsThisYear || 0) + 1;
             person.drifted = false;
             evaluateFriendTier(person);
+            if (typeof nudgeCharacter === 'function') nudgeCharacter('generosity', 4);
             addLog(`Gave a gift to ${person.name} (+${res.applied}% rel).`);
             renderAll(); openPersonModal(person); showToast(res.applied > 0 ? `Gift given (+${res.applied}% rel)!` : `Gift maxed ${getTimePeriodInfo().label} — try another activity!`);
         };
@@ -531,33 +548,59 @@ function openPersonModal(person) {
 function closePersonModal() { document.getElementById('person-modal').classList.add('hidden'); }
 
 function openHousingModal(title, reasonText) {
+    const pill = document.getElementById('hm-pill');
+    if (pill) pill.textContent = 'Housing';
     document.getElementById('hm-title').textContent = title;
     document.getElementById('hm-reason').textContent = reasonText;
     const cards = document.getElementById('hm-cards');
     cards.innerHTML = '';
 
-    const cData = COUNTRY_DATA[state.country] || COUNTRY_DATA.USA;
-    const rentCost = localCost(Math.round((cData.rentAnnual || 16800) * 0.25));
-    const homePrice = localCost(cData.homePrice || 285000);
+    const homePrice = typeof homePriceFor === 'function' ? homePriceFor(state) : (COUNTRY_DATA[state.country] || COUNTRY_DATA.USA).homePrice;
+    const fit = typeof suggestedLifestyle === 'function' ? suggestedLifestyle(state) : 'modest';
 
     const shCard = document.createElement('div');
     shCard.className = "p-3.5 rounded-2xl bg-appbg border border-slate-700 space-y-2";
     shCard.innerHTML = `<div class="flex items-center justify-between"><span class="font-bold text-xs text-white">Free Community Shelter</span><span class="px-2 py-0.5 rounded bg-neonemerald/15 text-[10px] font-bold text-neonemerald">FREE</span></div><p class="text-[11px] text-slate-400">Costs $0 • Slight Happy & Health penalty each year until you rent or buy.</p><button type="button" class="w-full py-2 rounded-xl bg-surface hover:bg-slate-700 border border-slate-600 text-xs font-bold text-white">Stay at Shelter</button>`;
-    shCard.querySelector('button').onclick = () => { state.movedOut = true; state.housingType = 'shelter'; addLog("Moved into a free community shelter."); closeHousingModal(); renderAll(); showToast("Housing: Shelter"); };
+    shCard.querySelector('button').onclick = () => { state.movedOut = true; state.housingType = 'shelter'; state.housingLifestyle = null; addLog("Moved into a free community shelter."); closeHousingModal(); renderAll(); showToast("Housing: Shelter"); };
     cards.appendChild(shCard);
 
-    const rnCard = document.createElement('div');
-    rnCard.className = "p-3.5 rounded-2xl bg-appbg border border-neoncyan/40 space-y-2";
-    const canRent = state.cash >= rentCost;
-    rnCard.innerHTML = `<div class="flex items-center justify-between"><span class="font-bold text-xs text-white">Rent an Apartment</span><span class="px-2 py-0.5 rounded bg-neoncyan/15 text-[10px] font-mono-num font-bold text-neoncyan">${fmtMoney(rentCost)}/yr</span></div><p class="text-[11px] text-slate-400">Independent living • Deducted each year on age-up.</p><button type="button" ${!canRent ? 'disabled' : ''} class="w-full py-2 rounded-xl text-xs font-bold ${canRent ? 'bg-neoncyan/20 hover:bg-neoncyan/30 border border-neoncyan/40 text-neoncyan' : 'bg-slate-900 border border-slate-800 text-slate-500 cursor-not-allowed'}">${canRent ? `Rent Place (${fmtMoney(rentCost)})` : `Need ${fmtMoney(rentCost)}`}</button>`;
-    if (canRent) rnCard.querySelector('button').onclick = () => { state.cash -= rentCost; state.movedOut = true; state.housingType = 'rent'; addLog(`Rented an apartment (${fmtMoney(rentCost)}/yr).`); closeHousingModal(); renderAll(); showToast("Rented apartment!"); };
-    cards.appendChild(rnCard);
+    const lifestyleOrder = (typeof getEconomics === 'function' && getEconomics().lifestyleOrder) || ['basic', 'simple', 'modest', 'comfortable', 'high'];
+    lifestyleOrder.forEach(lifestyle => {
+        const bill = housingBill(Object.assign({}, state, { movedOut: true, housingType: 'rent' }), lifestyle);
+        const label = (getEconomics().lifestyleLabel || {})[lifestyle] || lifestyle;
+        const canRent = state.cash >= bill.annualRent;
+        const fits = lifestyle === fit;
+        const rnCard = document.createElement('div');
+        rnCard.className = "p-3.5 rounded-2xl bg-appbg border border-neoncyan/40 space-y-2";
+        rnCard.innerHTML = `<div class="flex items-center justify-between gap-2"><span class="font-bold text-xs text-white">${label} in ${state.city}</span><span class="px-2 py-0.5 rounded bg-neoncyan/15 text-[10px] font-mono-num font-bold text-neoncyan">${fmtMoney(bill.monthly)}/mo</span></div><p class="text-[11px] text-slate-400">Place ×${bill.place.toFixed(2)} · Life ×${bill.lifeFactor.toFixed(2)} · Rent ${fmtMoney(bill.annualRent)}/yr · Living ${fmtMoney(bill.livingMonthly)}/mo (${fmtMoney(bill.living)}/yr)${fits ? ' · Fits your pay' : ''}</p><button type="button" ${!canRent ? 'disabled' : ''} class="w-full py-2 rounded-xl text-xs font-bold ${canRent ? 'bg-neoncyan/20 hover:bg-neoncyan/30 border border-neoncyan/40 text-neoncyan' : 'bg-slate-900 border border-slate-800 text-slate-500 cursor-not-allowed'}">${canRent ? `Rent (${fmtMoney(bill.annualRent)}/yr)` : `Need ${fmtMoney(bill.annualRent)}`}</button>`;
+        if (canRent) rnCard.querySelector('button').onclick = () => {
+            state.cash -= bill.annualRent;
+            state.movedOut = true;
+            state.housingType = 'rent';
+            state.housingLifestyle = lifestyle;
+            addLog(`Rented a ${label.toLowerCase()} place in ${state.city} (${fmtMoney(bill.monthly)}/mo).`);
+            closeHousingModal();
+            renderAll();
+            showToast('Rented apartment!');
+        };
+        cards.appendChild(rnCard);
+    });
 
     const byCard = document.createElement('div');
     byCard.className = "p-3.5 rounded-2xl bg-appbg border border-neonpurple/40 space-y-2";
     const canBuy = state.cash >= homePrice;
     byCard.innerHTML = `<div class="flex items-center justify-between"><span class="font-bold text-xs text-white">Buy a Home</span><span class="px-2 py-0.5 rounded bg-neonpurple/15 text-[10px] font-mono-num font-bold text-neonpurple">${fmtMoney(homePrice)}</span></div><p class="text-[11px] text-slate-400">Permanent asset • Boosts Net Worth & removes yearly rent.</p><button type="button" ${!canBuy ? 'disabled' : ''} class="w-full py-2 rounded-xl text-xs font-bold ${canBuy ? 'bg-neonpurple/20 hover:bg-neonpurple/30 border border-neonpurple/40 text-neonpurple' : 'bg-slate-900 border border-slate-800 text-slate-500 cursor-not-allowed'}">${canBuy ? `Buy Home (${fmtMoney(homePrice)})` : `Need ${fmtMoney(homePrice)}`}</button>`;
-    if (canBuy) byCard.querySelector('button').onclick = () => { state.cash -= homePrice; state.movedOut = true; state.housingType = 'owned'; state.assets.push({ name: `${state.city} Home`, value: homePrice }); addLog(`Bought a home in ${state.city} for ${fmtMoney(homePrice)}!`); closeHousingModal(); renderAll(); showToast("Home purchased!"); };
+    if (canBuy) byCard.querySelector('button').onclick = () => {
+        state.cash -= homePrice;
+        state.movedOut = true;
+        state.housingType = 'owned';
+        state.housingLifestyle = fit;
+        state.assets.push({ name: `${state.city} Home`, value: homePrice });
+        addLog(`Bought a home in ${state.city} for ${fmtMoney(homePrice)}!`);
+        closeHousingModal();
+        renderAll();
+        showToast("Home purchased!");
+    };
     cards.appendChild(byCard);
 
     document.getElementById('housing-modal').classList.remove('hidden');

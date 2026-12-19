@@ -169,9 +169,27 @@ function applyBucketBoundedChange(container, field, rawDelta, periodKeyOrYear, r
     };
 }
 
+const CHARACTER_FEED = { smart: 'knowledge', happy: 'cheer', looks: 'charm', health: 'constitution' };
+
 function modStat(stat, rawDelta, opts = {}) {
     if (!state.stats || typeof state.stats[stat] !== 'number') return 0;
+    if (CHARACTER_FEED[stat] && typeof ensureCharacter === 'function' && typeof applyCharacterBars === 'function') {
+        const before = state.stats[stat];
+        ensureCharacter(state);
+        const feed = CHARACTER_FEED[stat];
+        const res = applyBucketBoundedChange(state.character, feed, rawDelta, getTimePeriodInfo().key, feed, opts);
+        applyCharacterBars(state);
+        if (!opts?.silentToast && res.blocked && res.reason === 'same_activity_redundant' && typeof showToast === 'function') {
+            showToast(`No more ${stat} gain from this activity ${res.periodLabel || 'this period'} — try something else!`);
+        }
+        return (state.stats[stat] || 0) - before;
+    }
     const res = applyBucketBoundedChange(state.stats, stat, rawDelta, getTimePeriodInfo().key, stat, opts);
+    if (stat === 'athletic' && state.character && typeof applyCharacterBars === 'function') {
+        ensureCharacter(state);
+        state.character.fitness = clamp(state.stats.athletic);
+        applyCharacterBars(state);
+    }
     if (!opts?.silentToast && res.blocked && res.reason === 'same_activity_redundant' && typeof showToast === 'function') {
         showToast(`No more ${stat} gain from this activity ${res.periodLabel || 'this period'} — try something else!`);
     }
@@ -223,7 +241,8 @@ function modGPA(rawDelta, opts = {}) {
 }
 
 function updateGPAForTerm(bonus = 0) {
-    const target = Math.max(1.2, Math.min(4.0, 1.5 + (state.stats.smart / 100) * 2.4 + bonus));
+    const knowledge = typeof sheetValue === 'function' ? sheetValue(state, 'knowledge') : state.stats.smart;
+    const target = Math.max(1.2, Math.min(4.0, 1.5 + (knowledge / 100) * 2.4 + bonus));
     const delta = (target - state.gpa) * 0.45;
     if (Math.abs(delta) >= 0.01) modGPA(delta, { bypassCap: true });
     state.gpa = Number(formatGPA(state.gpa));

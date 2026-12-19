@@ -1,8 +1,8 @@
 # MOKSHA — Core loop (frozen)
 
-**Version:** `CORE_LOOP_VERSION` in `www/engine/life-cycle.js` (currently `1.0.0`)
+**Version:** `1.1.0` (`CORE_LOOP_VERSION` in `www/engine/life-cycle.js`)
 
-This document defines the **one life** players must be able to complete before we add foundation/era packs or deepen NPCs. Future work should extend **content** and **UI**, not replace this loop without a deliberate version bump.
+Frozen. The one life below is the contract. Do not edit `life-cycle.js` or the year door in `time-loop.js` to add a feature. Content and menus extend the life from outside. Unfreeze only when the user asks: bump the version, write the change here, and play one full life from birth through death.
 
 ## Player journey (one loop)
 
@@ -27,7 +27,8 @@ UI files may **add menus** (hospital submenus, class rosters) but must **not** w
 
 ## Extension points (safe for later packs)
 
-- `content/events.json`, `content/careers.json`, `data/*.js`
+- `content/events.json`, `content/careers.json`, `content/economics.json`, `data/*.js`
+- Each adult year pays salary, then tax, then living costs, then rent × 12 if renting, then the yearly bill on anything owned. Tax is marginal bands for the country, plus that state, plus that city, from `content/economics.json`. Monthly rent is the country base × state × city × lifestyle (0.75 / 0.90 / 1.00 / 1.15 / 1.25). Living each month is 0.40 of that rent, then × 12. Asset prices and their yearly bills live in `content/assets.json`. Smart, Happy, Looks, and Health are re-derived from the character sheet in [CHARACTER.md](CHARACTER.md) when the screen refreshes. Energy is not. This frozen tick still refills Energy and does not fade those skills. Love is dating, sneaking, and a mistress, outside this clock: the birthday does not open a love card. A divorce is a one-time ruling from `content/law.json`, paid when the court card is accepted, not by the year. Engagement, the wedding, kids, and pregnancy are the family pack and are not on this clock.
 - `ui/locations.js` — new `getActionsForLocation` entries via data later
 - `ui/hooks.js` — extra action menus only
 - `ui/hospital.js` — hospital UI only
@@ -41,6 +42,8 @@ UI files may **add menus** (hospital submenus, class rosters) but must **not** w
 - Save migration between app versions
 
 ## Changing the core
+
+The freeze is on. Leave it. If the user asks to unfreeze:
 
 1. Bump `CORE_LOOP_VERSION` in `life-cycle.js`
 2. Document the change in this file

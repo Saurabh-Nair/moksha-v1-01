@@ -121,7 +121,7 @@ function hideSetupScreens() {
 }
 
 function closePlayModals() {
-    ['location-modal', 'log-modal', 'school-modal', 'housing-modal', 'person-modal', 'relationships-drawer', 'death-modal', 'era-dilemma-modal', 'loan-reminder-modal', 'butterfly-event-modal', 'choice-card-modal', 'life-files-modal']
+    ['location-modal', 'log-modal', 'school-modal', 'housing-modal', 'love-modal', 'phone-modal', 'person-modal', 'relationships-drawer', 'death-modal', 'era-dilemma-modal', 'loan-reminder-modal', 'butterfly-event-modal', 'choice-card-modal', 'life-files-modal', 'character-modal', 'career-modal']
         .forEach(id => {
             const el = document.getElementById(id);
             if (el) el.classList.add('hidden');
@@ -131,6 +131,7 @@ function closePlayModals() {
 function adoptSavedLife(saved) {
     state = JSON.parse(JSON.stringify(saved));
     if (typeof beginNewLifeSession === 'function') beginNewLifeSession(state);
+    if (typeof adoptWageScale === 'function') adoptWageScale(state);
     currentMapLocKey = 'home';
     if (typeof resetMapCamera === 'function') resetMapCamera();
     hideSetupScreens();

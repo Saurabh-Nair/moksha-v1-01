@@ -3,8 +3,8 @@
 Read this file first after any gap. It is the context for how the game works, which files to edit, and which files to leave alone. The loop contract in detail is [CORE-LOOP.md](CORE-LOOP.md). Later work is listed in [ROADMAP.md](ROADMAP.md).
 
 **App version:** `1.0.1` in `www/data/config.js` (`APP_CONFIG`).
-**Core loop version:** `CORE_LOOP_VERSION` in `www/engine/life-cycle.js` (currently `1.0.0`).
-**Git:** this folder is its own repo. `main` commit history is the backup. Before a risky core change, commit the working game. To undo a bad update, check out the earlier commit. Do not edit the old single-file build at `neon-life-simulator/v6.6.1`.
+**Core loop version:** `CORE_LOOP_VERSION` `1.1.0` in `www/engine/life-cycle.js`. Frozen. Do not edit `life-cycle.js` or the year door in `time-loop.js` unless the user asks to unfreeze. Unfreezing means a version bump, an update to CORE-LOOP.md, and one full life from birth through death.
+**Git:** this folder is its own repo. `main` commit history is the backup. Before a risky change, commit the working game. To undo a bad update, check out the earlier commit. Do not edit the old single-file build at `neon-life-simulator/v6.6.1`.
 
 ## What this is
 
@@ -16,30 +16,34 @@ The five HUD KPIs are Smart, Happy, Looks, Health, and Energy. `athletic` exists
 
 | Want to change | Edit | Leave alone |
 |---|---|---|
-| Year tick, death, job-search clock, parent move-out clock, which prompt shows on a birthday | `www/engine/life-cycle.js`, `www/engine/time-loop.js` | Do not wrap `ageUpFullYear` again from UI files |
+| Year tick, death, job-search clock, parent move-out clock, which prompt shows on a birthday | Frozen in `www/engine/life-cycle.js` and the year door in `www/engine/time-loop.js` | Do not edit these for a content or menu change. Do not wrap `ageUpFullYear` from UI files |
 | Save shape, new-life reset | `www/engine/state.js` | Do not add a second save format |
 | Living lives and cemetery | `www/engine/life-library.js`, `www/ui/life-files.js` | Cemetery records stay short. Do not store a full playable state there |
 | Choice card shell (NPC line, monologue, options, Randomise) | `www/ui/choice-card.js` and the `#choice-card-modal` markup | Do not open school, work, or the doctor from the year tick itself |
 | A specific prompt's words and options | `openPlansChoice`, `openSymptomChoice`, `openMoveOutChoice` in `life-cycle.js` | |
-| Courses, jobs list, countries, diseases, events | `www/content/*.json` and the matching `www/data/*.js` offline copy | Job `ladder` and `yearly` fields are reserved. The year tick does not apply them |
+| Courses, jobs list, countries, diseases, events, tax, place prices, owned assets, love, and law | `www/content/*.json` and the matching `www/data/*.js` offline copy | Job `ladder` and `yearly` fields are reserved. The year tick does not apply them. Country base, state, city, and lifestyle factors live in `content/economics.json`. Asset prices and yearly bills live in `content/assets.json`. Dating lives in `content/love.json`. A divorce ruling lives in `content/law.json` and is paid once, when the court card is accepted. Engagement, marriage, kids, and pregnancy do not |
 | A place on the map and its buttons | `www/ui/locations.js` | |
 | Hospital screens | `www/ui/hospital.js` | The year tick uses `DISEASE_CATALOG` in `www/data/dilemmas-and-diseases.js`. The hospital file has its own list for the specialist screen. Keep those in mind if labels drift |
 | Look of the HUD, map, modals | `www/index.html`, `www/css/styles.css`, `www/ui/render.js` | |
 | Era latent bases, rivalry-as-a-bond, splitting `renderAll` | Not started. See ROADMAP phase 5 | Do not sneak these into a content change |
 
-Bump `CORE_LOOP_VERSION` and update CORE-LOOP.md when the year, death, or birthday-prompt order changes.
+The next queue lives in [ROADMAP.md](ROADMAP.md). Work that list. Do not open the frozen files to do it.
 
 ## One birthday
 
-`ageUpFullYear` in `time-loop.js` is the only full-year door:
+`ageUpFullYear` in `time-loop.js` is the only full-year door. This order is the freeze:
 
-1. Mortality check. Dead lives stop.
-2. `handleAge18Transition` marks high school finished. It does not force housing and does not open a screen.
-3. `runPostAnnualYearTick` with `tryButterflyEvent: false` (classmates, loans, disease, habits, senior decline).
-4. `processSchoolProgression` may open the school picker at 5, 11, and 14. After high school it only sets `pendingPlansChoice` and returns false.
-5. `processJobSearch`, then `processParentMoveOut`.
-6. `renderAll` (also writes the living save when `lifeStarted` is true).
-7. `revealYearPrompt` shows **one** card.
+1. Age goes up by one. Energy refills from the era. Senior decline runs if it applies.
+2. NPCs age. Relationships drift.
+3. `stepAnnualFinances`: salary if employed, then income tax, then living if 18 or older.
+4. `processYearlyHousing`: a year of rent if renting, or the shelter hit. Then `chargeOwnedAssets` subtracts the yearly bills from `content/assets.json`.
+5. The year log line. Then the mortality check. A death stops the year.
+6. `handleAge18Transition` marks high school finished. It does not force housing and does not open a screen.
+7. `runPostAnnualYearTick` with `tryButterflyEvent: false` (classmates, loans, disease, habits).
+8. `processSchoolProgression` may open the school picker at 5, 11, and 14. After high school it only sets `pendingPlansChoice` and returns false.
+9. `processJobSearch`, then `processParentMoveOut`.
+10. `renderAll` (also writes the living save when `lifeStarted` is true).
+11. `revealYearPrompt` shows **one** card.
 
 Prompt order in `revealYearPrompt`: plans choice, else symptom choice, else move-out deadline, else early dilemma ages 4–7, else one butterfly event. If a school picker already opened, no second card that year.
 
@@ -83,9 +87,13 @@ Creating a character sets `lifeId`, `lifeStarted`, and `startedAt`, then `persis
 
 Do not resume a save with `lifeStarted` false. That flag is what separates a real character from the blank setup state.
 
-## Still deferred
+## Still later
 
-Era bases (gym through an era changing health/looks at 70), rivalry as a mode of one relationship, one action door, split `renderAll`, debounced save, job promotion/stress/firing, TypeScript, save migration across app versions. Add those piece by piece. Do not fold them into a prompt or content edit.
+Love is its own pack (`content/love.json`): layered dating. A kiss while you already have someone is a warning, then a chance they find out. A mistress is a separate person and does not take the partner slot. The phone holds Rinder and Messages. The law pack (`content/law.json`) has one ruling so far: divorce is a one-time courthouse payment, and anything unpaid becomes debt. The year does not bill it. Engagement, the wedding, kids, and pregnancy belong to the family pack. Do not put any of these on the birthday card.
+
+The character sheet is [CHARACTER.md](CHARACTER.md). The ten metrics set Smart, Happy, Looks, and Health. Energy is not in that blend. Volume and streak will slow how fast a practiced skill rusts on a quiet year. That fade is not running. Turning it on is an unfreeze.
+
+These stay off the birthday until the roadmap queue reaches them: job promotion, stress, and firing; era bases; rivalry as a mode of one relationship; one action door; split `renderAll`; debounced save; TypeScript; save migration across app versions. Do not fold them into a prompt or a content edit.
 
 ## Script order
 

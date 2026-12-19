@@ -1,8 +1,8 @@
 function getDynamicFriendCap(s = state) {
-    const happy = s.stats?.happy ?? 50;
-    const looks = s.stats?.looks ?? 50;
-    const smart = s.stats?.smart ?? 50;
-    const socialScore = Math.round((happy * 0.5 + looks * 0.3 + smart * 0.2));
+    const charm = typeof sheetValue === 'function' ? sheetValue(s, 'charm') : 50;
+    const generosity = typeof sheetValue === 'function' ? sheetValue(s, 'generosity') : 50;
+    const cheer = typeof sheetValue === 'function' ? sheetValue(s, 'cheer') : 50;
+    const socialScore = Math.round(charm * 0.40 + generosity * 0.25 + cheer * 0.35);
     let baseCap = 3 + Math.floor(socialScore / 20);
     if (s.schoolStage === 'higher_ed') baseCap += 1;
     if (s.age >= 65) baseCap = Math.max(4, baseCap - 1);
@@ -10,12 +10,12 @@ function getDynamicFriendCap(s = state) {
 }
 
 function getDominantPlayerVibe(s = state) {
-    const st = s.stats || {};
+    const read = (key, fallback) => (typeof sheetValue === 'function' ? sheetValue(s, key) : fallback);
     const pairs = [
-        { vibe: "Studious", val: st.smart || 0 },
-        { vibe: "Athletic", val: st.athletic || 0 },
-        { vibe: "Creative", val: st.happy || 0 },
-        { vibe: "Ambitious", val: ((st.smart || 0) + (st.looks || 0)) / 2 }
+        { vibe: "Studious", val: read('knowledge', 0) },
+        { vibe: "Athletic", val: read('fitness', 0) },
+        { vibe: "Creative", val: read('cheer', 0) },
+        { vibe: "Ambitious", val: read('ambition', 0) }
     ];
     pairs.sort((a, b) => b.val - a.val);
     return pairs[0].vibe;
@@ -31,7 +31,9 @@ function checkFriendGel(candidateVibe, s = state) {
     };
     const goodMatches = compatMap[playerVibe] || ["Chill", "Loyal"];
     const isMatch = goodMatches.includes(candidateVibe);
-    const socialAvg = ((s.stats?.happy || 50) + (s.stats?.looks || 50)) / 2;
+    const socialAvg = typeof sheetValue === 'function'
+        ? (sheetValue(s, 'charm') + sheetValue(s, 'generosity')) / 2
+        : 50;
     const gelChance = clamp((isMatch ? 72 : 42) + Math.round((socialAvg - 50) * 0.45), 25, 96);
     return {
         passed: Math.random() * 100 <= gelChance,
@@ -43,6 +45,7 @@ function checkFriendGel(candidateVibe, s = state) {
 
 function evaluateFriendTier(friend) {
     if (!friend) return "Friend";
+    if (friend.loveStatus) return friend.tier || "Partner";
     if ((friend.highRelYears || 0) >= 2 && friend.rel >= 85) {
         friend.tier = "Best Friend";
     } else if (friend.rel >= 92 && (friend.interactionsThisYear || 0) >= 2) {
@@ -132,6 +135,7 @@ function applyAnnualRelationshipDrift(stageChanged = false) {
             modRelationship(state.partner, -4);
         }
         state.partner.interactionsThisYear = 0;
+        if (typeof loveAfterYear === 'function') loveAfterYear(state);
     }
     (state.children || []).forEach(c => {
         c.age += 1;
@@ -153,6 +157,7 @@ function createNewFriendCandidate(roleLabel = "Classmate", ageAnchor = state.age
     return {
         id: `friend_${state.age}_${randInt(1000, 9999)}`,
         name: `${fn} ${ln}`,
+        gender: g,
         role: roleLabel,
         tier: "Friend",
         vibe,

@@ -1,0 +1,21 @@
+{
+  "conditions": {
+    "divorce": {
+      "label": "Divorce",
+      "settlement": "one-time",
+      "cashShare": 0.05,
+      "floorUSD": 2000,
+      "defaultShare": 0.25,
+      "shares": {
+        "India": 0.15,
+        "Japan": 0.20,
+        "Germany": 0.22,
+        "UK": 0.25,
+        "Australia": 0.25,
+        "Canada": 0.28,
+        "USA": 0.30,
+        "Dubai": 0.35
+      }
+    }
+  }
+}

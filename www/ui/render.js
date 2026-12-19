@@ -1,4 +1,7 @@
 function renderAll() {
+    if (typeof professionalismWatch === 'function') professionalismWatch(state);
+    if (typeof careerWatch === 'function') careerWatch(state);
+    if (typeof schoolWatch === 'function') schoolWatch(state);
     const stage = getLifeStageInfo(state.age);
     const prof = getLooksHealthProfile(state.stats.looks, state.stats.health);
     const charSVG = buildCharacterSVG(state.appearance, state.age, state.stats.looks, state.stats.health);
@@ -45,6 +48,8 @@ function renderAll() {
     document.getElementById('hud-cash').textContent = fmtMoney(state.cash);
     document.getElementById('hud-salary').textContent = `${fmtShortMoney(state.salary)}/yr`;
     document.getElementById('hud-networth').textContent = `NW ${fmtShortMoney(getNetWorth())}`;
+    if (typeof syncCharacterBars === 'function') syncCharacterBars(state);
+    else if (typeof ensureCharacter === 'function') ensureCharacter(state);
     document.getElementById('hud-avatar').innerHTML = charSVG;
     document.getElementById('hud-avatar').className = `w-11 h-11 rounded-2xl bg-gradient-to-br from-neoncyan/20 to-neonpurple/30 border-2 flex items-center justify-center overflow-hidden transition-all duration-300 ${prof.ringBorder}`;
     document.getElementById('pin-avatar-box').innerHTML = charSVG;
@@ -59,7 +64,13 @@ function renderAll() {
         document.getElementById(`val-${k}`).textContent = `${v}%`;
     });
 
+    const characterModal = document.getElementById('character-modal');
+    if (characterModal && !characterModal.classList.contains('hidden') && typeof renderCharacterSheet === 'function') {
+        renderCharacterSheet();
+    }
+
     document.getElementById('footer-rel-count').textContent = getTotalRelationshipsCount(state);
+    renderLifeFeed();
     if (!document.getElementById('relationships-drawer').classList.contains('hidden')) {
         renderRelationshipsDrawer();
     }
@@ -74,6 +85,37 @@ function renderAll() {
     if (state.lifeStarted && !state.isDead && !state.archived && typeof persistActiveLife === 'function') {
         try { persistActiveLife(state); } catch (e) {}
     }
+}
+
+function renderLifeFeed() {
+    const list = document.getElementById('life-feed-list');
+    if (!list) return;
+    list.replaceChildren();
+    (state.logs || []).slice(0, 24).forEach((entry, index) => {
+        const row = document.createElement('div');
+        row.className = index === 0
+            ? 'flex items-start gap-2 rounded-xl bg-surface/90 border border-neoncyan/30 px-2 py-1.5'
+            : 'flex items-start gap-2 px-2 py-1';
+        const age = document.createElement('span');
+        age.className = 'shrink-0 mt-0.5 px-1 py-0.5 rounded bg-slate-800 text-neoncyan font-mono-num text-[9px] font-bold';
+        age.textContent = `Age ${entry.age ?? 0}`;
+        const copy = document.createElement('div');
+        copy.className = 'min-w-0';
+        const line = document.createElement('p');
+        line.className = index === 0
+            ? 'text-[12px] leading-snug text-white'
+            : 'text-[11px] leading-snug text-slate-300';
+        line.textContent = entry.text || '';
+        copy.appendChild(line);
+        if (entry.thought) {
+            const thought = document.createElement('p');
+            thought.className = 'text-[11px] leading-snug italic text-slate-400 mt-0.5';
+            thought.textContent = entry.thought;
+            copy.appendChild(thought);
+        }
+        row.append(age, copy);
+        list.append(row);
+    });
 }
 
 let toastTimer = null;

@@ -42,7 +42,8 @@ function getAskParentsMoneyStatus(s = state) {
     const dadRel = s.familyTree.dad ? s.familyTree.dad.rel : 50;
     const avgRel = Math.round((momRel + dadRel) / 2);
     const relMod = Math.round((avgRel - 65) * 0.45);
-    const generosityMod = randInt(-6, 8);
+    const generosity = typeof sheetValue === 'function' ? sheetValue(s, 'generosity') : 50;
+    const generosityMod = Math.round((generosity - 50) * 0.16);
 
     let ageMod = 0;
     let ageScale = 1.0;

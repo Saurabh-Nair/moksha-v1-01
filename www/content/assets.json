@@ -1,0 +1,10 @@
+{
+  "resaleShare": 0.6,
+  "shortfallHappy": -2,
+  "items": [
+    { "id": "phone", "name": "Phone", "minAge": 13, "priceUSD": 800, "billUSD": 240 },
+    { "id": "bike", "name": "Bicycle", "minAge": 8, "priceUSD": 350, "billUSD": 40 },
+    { "id": "used_car", "name": "Used Car", "minAge": 18, "priceUSD": 9000, "billUSD": 1400 },
+    { "id": "new_car", "name": "New Car", "minAge": 18, "priceUSD": 32000, "billUSD": 2800 }
+  ]
+}
