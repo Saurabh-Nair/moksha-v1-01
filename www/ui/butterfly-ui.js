@@ -1,56 +1,32 @@
-function ensureButterflyModalUI() {
-  if (document.getElementById('butterfly-event-modal')) return;
-  const modal = document.createElement('div');
-  modal.id = 'butterfly-event-modal';
-  modal.className = 'fixed inset-0 bg-black/80 backdrop-blur-sm z-[74] hidden flex items-center justify-center p-4';
-  modal.innerHTML = `
-    <div class="bg-cardbg border-2 border-neoncyan/60 w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden">
-      <div class="px-4 py-3.5 bg-gradient-to-r from-cyan-950/90 via-surface to-purple-950/70 border-b border-slate-800 flex items-center justify-between">
-<div>
-  <span id="be-pill" class="px-2 py-0.5 rounded-full bg-neoncyan/20 border border-neoncyan/40 text-[9px] font-extrabold uppercase tracking-wider text-neoncyan">BUTTERFLY EVENT</span>
-  <h2 id="be-title" class="text-base font-extrabold text-white mt-0.5">Life Crossroads</h2>
-</div>
-<button type="button" onclick="closeButterflyEventModal()" class="w-7 h-7 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center">
-  <i class="fa-solid fa-xmark text-xs"></i>
-</button>
-      </div>
-      <div id="be-prompt" class="px-4 py-3 bg-appbg border-b border-slate-800 text-xs text-slate-200 leading-relaxed"></div>
-      <div id="be-choices" class="p-4 space-y-2.5"></div>
-    </div>
-  `;
-  document.body.appendChild(modal);
-}
-
 function closeButterflyEventModal() {
-  const el = document.getElementById('butterfly-event-modal');
-  if (el) el.classList.add('hidden');
+  const leftover = document.getElementById('butterfly-event-modal');
+  if (leftover) leftover.classList.add('hidden');
 }
 
 function openButterflyEventModal(ev, afterChooseCb = null) {
   if (!ev) return false;
-  ensureButterflyModalUI();
-  document.getElementById('be-pill').textContent = `${(ev.category || 'EVENT').toUpperCase()} • AGE ${state.age}`;
-  document.getElementById('be-title').textContent = ev.title;
-  document.getElementById('be-prompt').textContent = interpolateEventTemplate(ev.promptTemplate, state);
-
-  const box = document.getElementById('be-choices');
-  box.innerHTML = '';
-  (ev.choices || []).forEach((ch) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'w-full p-3 rounded-2xl bg-appbg hover:bg-surface border border-slate-800 hover:border-neoncyan/60 text-left transition flex items-center justify-between gap-2';
-    btn.innerHTML = `<div><div class="font-bold text-xs text-white">${ch.label}</div><div class="text-[10px] text-slate-400 mt-0.5">${interpolateEventTemplate(ch.outcomeTemplate, state)}</div></div><i class="fa-solid fa-chevron-right text-xs text-neoncyan"></i>`;
-    btn.onclick = () => {
-      const res = applyEventChoice(ev, ch.id, state);
-      closeButterflyEventModal();
-      if (typeof renderAll === 'function') renderAll();
-      if (typeof showToast === 'function' && res) showToast(res.outcomeText);
-      if (typeof afterChooseCb === 'function') afterChooseCb(res);
-    };
-    box.appendChild(btn);
+  if (typeof openChoiceCard !== 'function') return false;
+  const origin = (state.triggeredEventHistory || []).find(row => row.eventId && ev.payoffOf && row.eventId === ev.payoffOf);
+  const cite = origin
+    ? `Age ${origin.age}: ${origin.choiceId || origin.title}. Now it is back.`
+    : (ev.payoffLine || '');
+  openChoiceCard({
+    pill: ev.category || 'Event',
+    title: ev.title,
+    npcLine: interpolateEventTemplate(ev.promptTemplate, state),
+    monologue: cite || 'The year wants a pick. Standing still is also a pick, and it is not on the card.',
+    choices: (ev.choices || []).map(ch => ({
+      id: ch.id,
+      label: ch.label,
+      detail: interpolateEventTemplate(ch.outcomeTemplate, state),
+      run: () => {
+        const res = applyEventChoice(ev, ch.id, state);
+        if (typeof renderAll === 'function') renderAll();
+        if (typeof showToast === 'function' && res) showToast(res.outcomeText);
+        if (typeof afterChooseCb === 'function') afterChooseCb(res);
+      }
+    }))
   });
-
-  document.getElementById('butterfly-event-modal').classList.remove('hidden');
   return true;
 }
 

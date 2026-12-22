@@ -31,6 +31,11 @@ The bursar looked bored. That means we won.||Boredom is a waived fee.||Private s
 You did not ask them for this.||I can live on that.||Scholarship. I did not have to beg.
 A free seat in a paid building.||I intend to enjoy the contradiction.||Private school, free seat, my record.
 Keep the grade or they take it back.||I heard the gift and the threat.||Private scholarship, and it can be lost.
+The group chat found out before I did. Nobody said congrats. They said lucky.||Lucky is what they call a grade they did not get.||Private scholarship. The chat is already weird about it.
+Mom screenshotted the letter like it was a receipt for her parenting.||I did the paper. She did the caption.||Private school, scholarship, family PR.
+They said merit. The other kids heard charity and made it a personality.||I will keep the seat and the side-eye.||Private scholarship. The hallway noticed.
+Dad asked if the scholarship comes with a uniform he can post.||The uniform is not the point. He will post it anyway.||Private scholarship. The photo is already planned.
+A free seat, and suddenly every aunt has an opinion about my future salary.||I am eleven in spirit. They are already invoicing me.||Private scholarship. The relatives arrived early.
 `);
 
 schoolAdmitAdd('scholarship-prep', { happy: 4, ambition: 3, charm: 1 }, `
@@ -54,6 +59,11 @@ You earned the blazer.||I'll wear it like I mean it.||Prep school, earned.
 The letter is thin. The door is not.||Thin letters are the honest ones.||Scholarship into prep school.
 Rank, grade, yes. In that order.||I can live with that order.||Prep scholarship off rank and grade.
 A school that sells seats just gave one away.||I will not ruin it.||Prep gave me a scholarship seat.
+Prep said scholarship like it was a dare. I took the dare.||The crest can cope.||Prep scholarship. I walked in on the work.
+The rich kids get a tour. I got a letter that says earn it again next year.||Threat accepted. I like a threat with a blazer.||Prep scholarship, and it renews on the grade.
+Someone whispered scholarship kid in the office like it was a diagnosis.||I heard it. I also heard yes.||Prep took me. The whisper can stay outside.
+They wanted legacy. I brought a rank they could not ignore without looking cheap.||Cheap is their fear. Mine was the bus.||Prep scholarship. Rank beat the family tree.
+The letter is prettier than our kitchen. I am still going.||Pretty paper. Same me.||Prep school, scholarship, no apology.
 `);
 
 schoolAdmitAdd('paid-private', { happy: 2, ambition: 1 }, `
@@ -77,6 +87,11 @@ The form is stamped. You are enrolled.||I'll earn the poorer kitchen.||Private s
 They did not have to love it. They could pay it.||Paying is a kind of yes.||Private school, they paid.
 No speech about the family name. A transfer.||I prefer the transfer.||Private tuition went through.
 The month fits and you are in.||I am in.||Private school, paid, done.
+They paid the month and called it love. The invoice called it tuition.||I can live with both names.||Private school, paid.
+Mom said we are investing in you. Dad said do not make us regret the transfer.||No pressure. Just the whole month, every month.||Private school. The fee is the family mood.
+The gate is nicer than our door. I noticed. They noticed me noticing.||I will use the gate. I will not thank the gate.||Private school, paid, eyes open.
+A paid seat feels like a group project where I did not pick the group.||I still have to show up.||Private school. They bought the chair.
+They can afford it. That sentence did a lot of work in this house.||Afford is not the same as want. They did both.||Private school, paid, and quiet about it.
 `);
 
 schoolAdmitAdd('paid-prep', { happy: 2, ambition: 1 }, `
@@ -100,6 +115,11 @@ Tuition set. Try to look like you belong, since the paper says you do.||I'll pra
 They did not raise their voice. The fee did not bounce.||A quiet win.||Prep school, the payment cleared.
 A parent's old school and a current salary. That was the argument.||The argument is over.||Prep, background and money both said yes.
 You are in because they can carry it.||Remember them. Teach me.||Prep, paid.
+Prep, paid in full, and the car ride was a TED talk about gratitude.||I nodded. Gratitude is cheaper than the fee.||Prep, paid. The lecture was free.
+They said this school makes people. I said people were already made. They did not laugh.||Joke logged. Seat taken.||Prep, paid, humor optional.
+The blazer budget appeared overnight. My old hoodie did not get a vote.||Hoodie lost. Crest won.||Prep, paid. The closet got edited.
+They can carry prep. That is the whole personality of this year.||I will try not to become the fee.||Prep, paid. I am the receipt.
+A paid prep seat. The neighbors will call it standards. I will call it Tuesday.||Tuesday with a crest.||Prep, paid, ordinary if you squint.
 `);
 
 schoolAdmitAdd('bribe-prep-warm', { happy: 2, ambition: -4, charm: -3 }, `
@@ -123,6 +143,11 @@ A favor, a fee, a future.||My future has a middleman.||Prep admission, arranged.
 We did this because you matter.||I matter, and the seat was still for sale.||They bought prep out of love. It still stains.
 Welcome. Do not look at the receipt.||I have already looked.||Prep, bought, and I am glad anyway.
 You start Monday. The how is retired.||The how retired itself into my stomach.||Parents bought the prep seat and closed the subject.
+They smiled like donors. I felt like the donation.||Smile back. The seat is real. The feeling is also real.||Prep, bought warm. I am in, and a little sold.
+An envelope did what a grade would not. They called it a relationship.||Relationship is doing a lot of unpaid labor.||Prep seat, bought, soft voice.
+Mom said the school understood us. The school understood the number.||I understood the number too.||Prep, bought. Understanding was priced.
+They got me in and asked me to be grateful in the same breath.||I can do grateful. I cannot do proud.||Prep, bought warm. Pride stayed in the car.
+The how is a secret the adults think I cannot spell.||I can spell bribe. I am choosing not to, at dinner.||Prep, bought. The word stayed home.
 `);
 
 schoolAdmitAdd('bribe-prep-cold', { happy: -4, charm: -3, ambition: -3, parents: -3 }, `
@@ -146,6 +171,11 @@ Pack. And remember who opened the door, since you did not.||I did not open it.||
 You start there. You did not arrive there.||Arrived is a kind word. Delivered.||Prep, bribe, delivery.
 A future, bought against the school's first answer.||Their first answer was about me.||Parents overturned prep with money and a speech.
 Be impressive. You are expensive now.||Expensive. Not chosen.||Prep, bought, and I feel bought.
+Cold house, warm envelope. Prep said yes to the envelope.||I am the part that has to look worth it.||Prep, bought cold.
+They paid and then looked at me like I owed them a personality upgrade.||Upgrade pending. Seat already charged.||Prep, bought. The look came free.
+No hug. A confirmation email. Prep, purchased.||I will take the email. Hugs were not in the cart.||Prep, bought cold. The email was polite.
+They bought the crest and handed me the bill in silence.||Silence is how this family says congratulations.||Prep, bought. Nobody clapped.
+Expensive school, cheap mood. I am in anyway.||Anyway is doing the heavy lifting.||Prep, bought cold. I start Monday.
 `);
 
 schoolAdmitAdd('bribe-private', { happy: -3, charm: -2, ambition: -3, parents: -2 }, `
@@ -169,6 +199,11 @@ The head smiled with his teeth. We smiled with ours.||I did not smile.||Private 
 Do not ask what we said in the office.||I can guess, which is worse.||Parents bribed private and closed the transcript.
 This is the seat. The method retires tonight.||The method never retires.||Private, bribe, and now I go.
 Pack for a school that had to be convinced.||Convinced is a polite word.||Parents convinced private school with money.
+Private needed convincing. The convincing had a receipt.||I packed. The receipt stayed in the drawer.||Private school, bought.
+They said the school came around. The school came around a number.||I am in. The number is not my favorite relative.||Private, bought. Came around is cute.
+A yes with a surcharge. I am the surcharge's reason to exist.||I will try to be worth the surcharge. Gross sentence.||Private school, convinced with money.
+They bought the seat and asked me not to make it weird.||It is already weird. I will just wear the uniform.||Private, bought. Weirdness acknowledged.
+Convinced. That word is doing crimes.||I heard the crime and the yes.||Private school took the money and the student.
 `);
 
 schoolAdmitAdd('broke-private', { happy: -3, charm: -1, ambition: -1 }, `
@@ -192,6 +227,11 @@ Bring a scholarship next time, or a quieter wish.||I'll practice the quieter wis
 The school is lovely. We are not lovely enough on paper.||Paper is undefeated.||They cannot fund private school.
 Sit with it. Public is not a punishment. It is the bill we can pay.||It feels like a punishment with better lighting.||Public, after private fell through.
 The brochure goes in the trash. The bus pass stays on the counter.||I wanted the brochure.||Private is over. The city seat is what's left.
+Private was a mood. The bank account was a fact.||Fact won. Mood is in the bin with the brochure.||Private, no. The month did not fit.
+They did the math on a napkin and the napkin said public.||I watched the napkin win.||Private school lost to a napkin.
+We cannot buy the gate. We can buy the bus pass. Democracy.||I wanted the gate. I got the pass.||Private, unaffordable. Public it is.
+Mom said maybe next year. Next year is a lullaby for no.||I heard no in a softer font.||Private is off. The city seat remains.
+The fee laughed. We did not.||Laugh later. School tomorrow.||Private, broke. Public takes the morning.
 `);
 
 schoolAdmitAdd('broke-prep', { happy: -3, charm: -1, ambition: -1 }, `
@@ -215,6 +255,11 @@ Stop rehearsing the blazer.||The blazer is retired.||They cannot send me to prep
 The month dies before it reaches that invoice.||I watched it die.||Prep fee, unreachable.
 We are ordinary. The school is not. Resolve that without a scene.||The scene already happened, internally.||No money and no scholarship for prep.
 City school. Real chairs. End of speech.||End of speech. Start of the long face.||Public, because prep was never payable.
+Prep costs a personality and a mortgage. We have one of those.||I will keep the personality.||Prep, unaffordable. Public.
+They priced prep like a dare for other families.||We are not the other families. Noted.||Prep, no. The price did the talking.
+The crest is cute. The monthly number is a jump scare.||I jumped. We stayed public.||Prep lost to the invoice.
+Dad said prep is for people who do not check the account.||He checked. We are public.||Prep, broke. City school.
+A dream school with a nightmare fee. Nightmare won.||I can live with winning the cheap way.||Prep out. Public in.
 `);
 
 schoolAdmitAdd('background-prep', { happy: -4, charm: -3, ambition: -2, parents: -4 }, `
@@ -238,6 +283,11 @@ The head kept saying fit. He meant bloodline.||Fit. What a filthy word.||Prep, a
 I am proud of you and useless to you. Enjoy the combination.||I am sorry for them. I am not done being angry.||Parents could pay prep. The school wanted a different family.
 You did everything asked. We were the unanswered question.||I have to live in their answer.||Prep, background block.
 Take the public seat. Take it furiously, if that helps.||Fury, pocketed.||Prep shut. Not for money. For who they are.
+The fee fit. The family story did not. Prep wants a bloodline.||Ours is a group chat and a used car.||Prep refused the background. Public.
+They could pay. They would not pretend we belong there.||Belong is a velvet rope. We did not get the nod.||Prep, background no. Public seat.
+Money was not the no. The no was older than the fee.||I felt the old no in the kitchen.||Prep shut for who we are. Public.
+They said prep is a culture. Our culture brought lunch in a bag.||Bag lunch lost to culture. Sure.||Prep, no. Not broke. Just not them.
+The honest seat needed a last name with a building on it.||Our last name has a bus stop.||Prep declined the background. Public.
 `);
 
 schoolAdmitAdd('refuse-private', { happy: -4, charm: -2, ambition: -2, parents: -4 }, `
@@ -261,6 +311,11 @@ Be angry. Be angry on the bus to public school.||I will.||They sent me back down
 We love you enough to disappoint you accurately.||Accurate disappointment. A family motto.||Parents could fund private and declined.
 This house does not chase buildings.||I chased one building. The house stayed.||Private enrollment, killed at home.
 The answer was no before you printed the form.||Then why let me hold it.||They refused private despite the money.
+They can pay. They will not. Private died in a sentence.||I heard the sentence. It was short.||Private refused. Money was not the problem.
+Mom said public builds character. I already have character. I wanted the lab.||Character noted. Lab denied.||They refused private. The fee was fine.
+Dad said no like he was saving me from people with better shoes.||I like my shoes. I wanted the school.||Private, refused, affordable.
+They chose public on purpose. The purpose was not explained in my language.||I got the no. The essay can wait.||Private refused. Public, on purpose.
+A yes was available. They spent it on a lecture.||Lecture received. Seat: public.||They could have paid private. They did not.
 `);
 
 schoolAdmitAdd('public-ok', { happy: 1 }, `
@@ -284,6 +339,11 @@ Agreed. Write it down before someone gets ideas.||Written.||Public school, no ar
 The ordinary door. We are ordinary on purpose.||On purpose. I can respect that today.||Public, chosen by them and by me.
 Go. Learn something. Come home the same person, slightly more so.||Slightly more. I'll aim there.||Public school, a calm start.
 That was easy. Enjoy easy. It will not become a habit.||I enjoyed it for a second.||Public enrollment, no bruise.
+Public, no drama, no envelope, no TED talk. Suspicious.||I will take suspicious if it comes with a seat.||Public school. Nobody cried.
+The form was short. The yes was shorter. I almost missed the win.||Small win. Still a win.||Public enrollment, clean.
+No one performed sacrifice. I just got a school.||Boring is underrated.||Public, easy, done.
+They said public like it was obvious. For once obvious was kind.||I can do kind.||Public seat. No bruise.
+A normal enrollment. I will not get used to normal.||Normal, logged.||Public school. The year can start.
 `);
 
 schoolAdmitAdd('hijack-prep', { happy: -2, charm: -1, ambition: -2, parents: -2 }, `
@@ -307,6 +367,11 @@ Smile for the neighbors. They love a climb.||The neighbors can have the climb.||
 You guessed wrong. The correction is a blazer.||The blazer itches already.||They corrected my public choice into prep.
 Public was a phase. Prep is the plan.||I was not in a phase. I was in a sentence.||Prep, because they wanted it more.
 Be angry in the car. Be impressive at the gate.||I'll split the difference and be quiet.||They overrode me into prep.
+I asked for public. They heard a branding opportunity.||I am the brand now. Great.||They put me in prep after I said public.
+My vote was public. The family vote was a crest.||Democracy took the day off.||Prep, hijacked. I asked for the city school.
+They said you will thank us. I said that at a volume they could ignore.||Ignored. Enrolled.||Public ask. Prep answer.
+The form I filled is in the bin. Their form won.||I will wear the blazer and keep the receipt of the ask.||They overrode public into prep.
+Hijacked into prep. The group chat will call it luck. Luck did not ask me.||I asked. They answered with a gate.||Prep, not my pick.
 `);
 
 schoolAdmitAdd('hijack-private', { happy: -2, charm: -1, ambition: -2, parents: -2 }, `
@@ -330,6 +395,11 @@ Be sulky in a smaller class. See if it takes.||It takes.||They enrolled me in pr
 The neighbors do not need to know you asked for less.||I asked for ordinary.||Parents hid my public ask under a private fee.
 This is the correction.||I did not want correcting.||Private school, parental override.
 We love you in a building with a gate.||Love with a gate. Fine.||They put me in private after I said public.
+I said public. They said private, with a smile that had already paid.||Smile received. Ask discarded.||Private, after a public ask.
+They upgraded my school without upgrading my vote.||I am in private. My no is in the car.||Public ask. Private landing.
+Love, they said, and handed me a different uniform.||I will wear it. I will remember the ask.||They put me in private. I asked for public.
+The public form became a private yes. Sleight of hand, parental edition.||Trick noted.||They chose private over my public.
+Hijacked into private. At least the hijack has a library.||Library, yes. Consent, no.||Private, not the school I named.
 `);
 
 schoolAdmitAdd('prep-only-fail', { happy: -5, charm: -3, ambition: -4, willpower: -1, parents: -4 }, `
@@ -353,6 +423,11 @@ We cannot fix this with a second envelope. There is no second school in the plan
 Be disappointed in you. We are already disappointed in the room.||The room includes me.||Both failures, one public enrollment.
 A blazer we will not buy. A bus you will catch.||The bus feels like a verdict.||Public school after prep refused to be bought.
 Nothing landed. Not merit, not money, not nerve.||Nerve included.||They failed to buy prep. I failed to get in. Public.
+Prep said no to the grade, the name, and the envelope. Efficient.||Public is the leftover that still has chairs.||Prep climb failed. Public.
+They tried the honest door and the paid door. Both doors had locks.||I am tired of doors.||Prep failed. Public remains.
+No scholarship. No bribe that stuck. No prep.||The list ran out of magic.||Prep, all misses. Public.
+They came home with the same face they left with. Empty.||Empty face. Public seat.||Prep did not land. Public did.
+The climb died on the stairs. Public is the ground floor.||Ground floor is still a floor.||Prep failed. Public.
 `);
 
 schoolAdmitAdd('cascade-fail', { happy: -6, charm: -4, ambition: -4, willpower: -2, parents: -6 }, `
@@ -376,6 +451,11 @@ We are going home. You are going down the road. Try not to narrate it.||I am nar
 Nothing about you was enough, and nothing about us was enough. Rare agreement.||Agreement. Cold.||Full failure, shared, public school.
 If there is a lower door, we did not find it. This is the floor.||The floor.||They ran out of schools to force. Public.
 Hold the rail on the bus. It is the only thing that agreed to carry you.||I'll hold it.||Public school, after the entire climb collapsed.
+Prep no. Private no. Bribes no. The bus said yes by existing.||I will take the yes that exists.||Whole climb failed. Public.
+They spent the evening collecting nos like stamps.||Album full. School: public.||Cascade failed. Public.
+Every clever plan faceplanted. Public did not need a plan.||I am done with plans for tonight.||Climb collapsed. Public.
+No, no, no, and then the city school. A chorus.||I know the chorus.||All doors shut. Public.
+The family strategy retired undefeated by success.||Undefeated by success is a mean sentence. It is also true.||Public, after every try missed.
 `);
 
 schoolAdmitAdd('step-prep-miss', { happy: -1, ambition: -1 }, `
@@ -399,6 +479,11 @@ The letter thanks us for our interest. We had more than interest.||Interest decl
 One down.||I am the down.||Prep miss, and they keep walking.
 The crest can stay where it is.||I looked anyway.||Honest try at prep failed.
 They are not finished. I am already tired.||Tired at the first no.||Prep said no. The list is not over.
+Prep bounced the honest ask. The list is still hungry.||I am the meal. Noted.||Prep miss. They keep going.
+First no from prep. They smiled like it was a warm-up.||Warm-up for what. I already know.||Prep said no. Next door next.
+The crest declined. Nobody sat down.||Standing no. More doors.||Prep miss. The list continues.
+Prep was the opening act. The opening act flopped.||Flop logged. Show not over.||Prep, no. They move on.
+They put the prep letter face down. Face down is still a no.||I saw the back of the no.||Prep miss. Not the end.
 `);
 
 schoolAdmitAdd('step-private-miss', { happy: -1, ambition: -1 }, `
@@ -422,6 +507,11 @@ Door two.||Door two, shut.||Private miss.
 They did not look at me. They looked at the next idea.||I am between ideas.||Private refused.
 A no you could use as a coaster.||I will not.||Private school, first honest try failed.
 Still walking. Worse shoes, same direction.||I am along for the route.||Private, miss, list continues.
+Private said no. The shoes got worse. The walk did not stop.||I am still in the walk.||Private miss. List continues.
+Second door, second no. They call it process. I call it cardio.||Cardio, unpaid.||Private said no. Not done.
+Private declined. Mom checked the next name like a playlist.||Skip. Next.||Private miss. They keep shopping.
+Another no, smaller building, same kitchen.||Kitchen is undefeated.||Private, no. List goes on.
+They folded the private no and kept walking.||I followed. What else.||Private miss. Not finished.
 `);
 
 schoolAdmitAdd('step-bribe-prep-miss', { happy: -1, ambition: -1 }, `
@@ -445,6 +535,11 @@ They tried to purchase a yes and received a receipt for a no.||I am on the recei
 Not for sale, except when it is, and not today.||Not today.||Prep, the bribe did not land.
 The office smiled like a locked till.||Till shut.||They failed to bribe prep.
 One more no with a price attached.||The price sticks.||Prep bribe, failed.
+The envelope came back like a boomerang with manners.||Manners. Still a no.||Prep bribe failed.
+They tried to buy prep. Prep declined the purchase.||I am not a SKU. Prep agreed, accidentally.||Prep bribe, no.
+Paid no. The worst kind. It had a receipt.||Receipt of a no. Frame it.||Prep would not be bought.
+The bribe missed and the house got quieter.||Quiet is the sound of a failed plan.||Prep bribe failed.
+They offered. Prep said we do not do that. First honest sentence all week.||Honest. Late. Still a no.||Prep bribe missed.
 `);
 
 schoolAdmitAdd('step-bribe-private-miss', { happy: -1, ambition: -1 }, `
@@ -468,6 +563,11 @@ A no you cannot even call corrupt. They declined the corruption.||Declined.||Pri
 The last paid idea packed its bag.||The bag is empty.||Bribe for private, no.
 They have run out of doors that take money.||I noticed.||Private bribe failed.
 That was the end of the cleverness.||Cleverness, deceased.||They could not bribe private.
+Private sent the money back. Even the backup had standards.||Standards. Inconvenient. Final.||Private bribe failed.
+Last envelope. Last no. Cleverness filed for bankruptcy.||I watched it file.||Could not bribe private.
+They tried the paid no on private too. Private collected the no.||Collection complete.||Private bribe, failed.
+The second bribe died in the same inbox as the first.||Inbox: no.||Private bribe missed.
+No more doors that take a wink and a transfer.||Wink retired. Transfer returned.||Private bribe failed. List over.
 `);
 
 function schoolAdmitPack(id) {

@@ -1,14 +1,4 @@
 (function attachHospitalExpansion() {
-    const DISEASE_CATALOG = [
-{ id: 'arrhythmia', name: 'Cardiac Arrhythmia', category: 'major', annualDamage: 4, specialistName: 'Dr. Victor Sterling (Cardiologist)', treatCostUSD: 420, cureChance: 0.78 },
-{ id: 'asthma', name: 'Chronic Bronchial Asthma', category: 'major', annualDamage: 3, specialistName: 'Dr. Priya Nair (Pulmonologist)', treatCostUSD: 340, cureChance: 0.85 },
-{ id: 'diabetes', name: 'Metabolic Syndrome', category: 'major', annualDamage: 4, specialistName: 'Dr. Kenji Sato (Endocrinologist)', treatCostUSD: 380, cureChance: 0.75 },
-{ id: 'disc_hernia', name: 'Lumbar Disc Herniation', category: 'major', annualDamage: 3, specialistName: 'Dr. Hannah Brooks (Orthopedist)', treatCostUSD: 360, cureChance: 0.82 },
-{ id: 'lymphoma', name: 'Stage III Lymphoma', category: 'lethal', annualDamage: 11, specialistName: 'Dr. Marcus Vance (Oncologist)', treatCostUSD: 1450, cureChance: 0.35 },
-{ id: 'coronary_occ', name: 'Coronary Artery Occlusion', category: 'lethal', annualDamage: 12, specialistName: 'Dr. Victor Sterling (Cardiothoracic Surgeon)', treatCostUSD: 1650, cureChance: 0.32 },
-{ id: 'neuro_deg', name: 'Neurodegenerative Disorder', category: 'lethal', annualDamage: 10, specialistName: 'Dr. Clara Chen (Neurologist)', treatCostUSD: 1550, cureChance: 0.28 }
-    ];
-
     function ensureHospitalState(s = state) {
 if (!s.hospitalState || typeof s.hospitalState !== 'object') {
     s.hospitalState = {
@@ -36,6 +26,7 @@ if (hs.psychLastYear !== (s.age || 0)) {
 }
 if (!hs.organPledge) hs.organPledge = 'unasked';
 if (!hs.eyePledge) hs.eyePledge = 'unasked';
+if (typeof hs.lastWitchcraftYear !== 'number') hs.lastWitchcraftYear = -99;
 return hs;
     }
 
@@ -221,20 +212,22 @@ const hs = ensureHospitalState(state);
 renderSubmenuHeader(body, 'Donation Bank', 'Donor & Pledges', 'text-neonamber');
 
 const bloodDoneThisYear = hs.lastBloodDonationYear === state.age;
+const bloodPay = localCost(40);
 appendHospitalSubmenuButton(body, {
     title: 'Blood Donation',
-    desc: 'Donate 1 pint of whole blood to the hospital bank (once/year)',
-    cost: 0, freeLabel: 'Free', energy: 10, minAge: 18,
+    desc: `Donate 1 pint of whole blood and earn ${fmtMoney(bloodPay)} (once/year)`,
+    cost: 0, freeLabel: `Pays ${fmtMoney(bloodPay)}`, energy: 10, minAge: 18,
     disabled: bloodDoneThisYear,
     disabledReason: 'Already donated blood this year',
-    badge: bloodDoneThisYear ? 'Done This Yr' : '+10 Happy',
+    badge: bloodDoneThisYear ? 'Done This Yr' : `+${fmtMoney(bloodPay)}`,
     badgeClass: 'text-rose-400',
     run: () => {
         hs.lastBloodDonationYear = state.age;
+        state.cash += bloodPay;
         modStat('health', -8);
         modStat('happy', 10);
-        addLog('Donated blood at the hospital Donation Bank (+10 Happy, -8 Health).');
-        showToast('Blood donated! +10 Happy');
+        addLog(`Donated blood and received ${fmtMoney(bloodPay)} (+10 Happy, -8 Health).`);
+        showToast(`Blood donated! +${fmtMoney(bloodPay)}`);
     },
     refresh: openHospitalDonationSubmenu
 });
@@ -498,69 +491,119 @@ appendHospitalSubmenuButton(body, {
 });
     }
 
-    function openHospitalWitchcraftSubmenu() {
-const body = document.getElementById('loc-modal-body');
-if (!body) return;
-const hs = ensureHospitalState(state);
-const lethalList = hs.diseases.filter(d => d.category === 'lethal');
-renderSubmenuHeader(body, 'Witchcraft', 'Forbidden Rituals', 'text-rose-400');
+    function knownLethalIllness(hs) {
+        return (hs.diseases || []).find(d => d && d.detected && (d.category === 'lethal' || d.course === 'serious')) || null;
+    }
 
-const warn = document.createElement('div');
-warn.className = 'p-3 rounded-2xl bg-rose-950/35 border border-rose-500/40 text-[11px] text-rose-200 space-y-1';
-warn.innerHTML = `
-    <div class="font-bold text-rose-400"><i class="fa-solid fa-skull-crossbones mr-1"></i> Extreme Danger</div>
-    <p>Evil rituals drain your health and stats with <b>no lower limit</b> (all stats can drop to 0 and end your life). No stat gains—only a tiny chance to cure a <b>lethal disease</b>.</p>
-    ${lethalList.length ? `<div class="text-[10px] text-neonamber font-semibold pt-1">Active Lethal Disease: ${lethalList.map(d => d.name).join(', ')}</div>` : `<div class="text-[10px] text-slate-400 pt-1">No lethal disease currently active.</div>`}
-`;
-body.appendChild(warn);
+    function yearDiseaseCatalog() {
+        return (typeof DISEASE_CATALOG !== 'undefined' && Array.isArray(DISEASE_CATALOG)) ? DISEASE_CATALOG : [];
+    }
 
-const rituals = [
-    { title: 'Consume Shadow Bone Brew', desc: 'Bitter dark elixir • Heavy health & vitality drain', cost: localCost(60), energy: 5, healthDmg: [15, 28], otherDmg: [5, 14], cureChance: 0.05 },
-    { title: 'Perform Blood Moon Hex', desc: 'Forbidden nocturnal ritual • Severe all-stat drain', cost: localCost(120), energy: 5, healthDmg: [20, 35], otherDmg: [8, 18], cureChance: 0.08 }
-];
+    function surfaceWitchcraftScar(hs) {
+        const scar = hs.witchcraftScar;
+        if (!scar || scar.shown || (state.age || 0) <= (scar.age || 0)) return;
+        scar.shown = true;
+        const taken = new Set((hs.diseases || []).map(d => d.id));
+        const pick = yearDiseaseCatalog().find(d => d.course === 'chronic' && !taken.has(d.id) && (state.age || 0) >= (d.minAge || 0));
+        if (!pick) {
+            addLog(`The rite from age ${scar.age} still sits in the body. Nothing new has a name yet.`);
+            return;
+        }
+        hs.diseases.push({ ...pick, detected: true, foundAge: state.age, yearsHad: 1, fromWitchcraft: true });
+        addLog(`A sickness from the rite at age ${scar.age} has shown itself: ${pick.name}.`);
+    }
 
-rituals.forEach(r => {
-    appendHospitalSubmenuButton(body, {
-        title: r.title,
-        desc: r.desc,
-        cost: r.cost,
-        energy: r.energy,
-        badge: 'Evil Ritual',
-        badgeClass: 'text-rose-400',
-        cardClass: 'bg-appbg hover:bg-rose-950/25 border-rose-900/50 hover:border-rose-500/60',
-        run: () => {
-            const hDmg = randInt(r.healthDmg[0], r.healthDmg[1]);
-            state.stats.health = Math.max(0, state.stats.health - hDmg);
-            ['happy', 'looks', 'smart', 'athletic'].forEach(k => {
-                const d = randInt(r.otherDmg[0], r.otherDmg[1]);
-                state.stats[k] = Math.max(0, state.stats[k] - d);
-            });
+    function openHospitalWitchcraftCard() {
+        const hs = ensureHospitalState(state);
+        surfaceWitchcraftScar(hs);
+        if (hs.lastWitchcraftYear === state.age) {
+            showToast('The rite was already tried this year.');
+            return;
+        }
+        const illness = knownLethalIllness(hs);
+        if (typeof openChoiceCard !== 'function') return;
+        const brewCost = localCost(60);
+        const hexCost = localCost(120);
+        const named = illness ? illness.name : '';
+        const riteVoice = typeof voicePick === 'function' ? voicePick(named ? 'witch-named' : 'witch-empty', { illness: named }) : null;
+        openChoiceCard({
+            pill: 'Witchcraft',
+            title: named ? 'A rite for ' + named : 'A rite with nothing to cure',
+            npcLine: riteVoice ? riteVoice.npc : 'The back room smells of iron and old smoke. They will try, for a price. They will not promise.',
+            monologue: riteVoice ? riteVoice.mono : (named
+                ? `${named} is already named. A doctor is the honest door. This one may take the sickness, or leave something else behind.`
+                : 'Nothing lethal is named. The rite can still take health. It cannot cure what is not there.'),
+            choices: [
+                {
+                    id: 'brew',
+                    label: 'Try the shadow brew',
+                    detail: named
+                        ? `${fmtMoney(brewCost)}. Rare chance it lifts ${named}. Health will drop either way.`
+                        : `${fmtMoney(brewCost)}. Health drops. Nothing is cured.`,
+                    run: () => runWitchcraftRite({ title: 'shadow brew', cost: brewCost, energy: 5, healthDmg: [12, 22], cureChance: 0.06 })
+                },
+                {
+                    id: 'hex',
+                    label: 'Try the blood-moon hex',
+                    detail: named
+                        ? `${fmtMoney(hexCost)}. A slightly less rare chance. The body pays more.`
+                        : `${fmtMoney(hexCost)}. The body pays more. Nothing is cured.`,
+                    run: () => runWitchcraftRite({ title: 'blood-moon hex', cost: hexCost, energy: 8, healthDmg: [16, 28], cureChance: 0.09 })
+                },
+                {
+                    id: 'walk',
+                    label: 'Walk away',
+                    detail: named ? 'Leave the rite untried. The illness stays with the doctor.' : 'Leave the rite untried.',
+                    run: () => {
+                        addLog(named ? `Walked away from the rite for ${named}.` : 'Walked away from the rite.');
+                        showToast('Left the rite untried');
+                    }
+                }
+            ]
+        });
+    }
 
-            const activeLethal = hs.diseases.find(d => d.category === 'lethal');
-            if (activeLethal && Math.random() < r.cureChance) {
-                hs.diseases = hs.diseases.filter(d => d.id !== activeLethal.id);
-                addLog(`Performed ${r.title}: suffered -${hDmg} Health & stat drain, but miraculously CURED ${activeLethal.name}!`);
-                showToast(`Cured ${activeLethal.name}!`);
+    function runWitchcraftRite(rite) {
+        const hs = ensureHospitalState(state);
+        const illness = knownLethalIllness(hs);
+        const energy = typeof getScaledEnergyCost === 'function' ? getScaledEnergyCost(rite.energy, state) : rite.energy;
+        if ((state.cash || 0) < rite.cost) { showToast(`Need ${fmtMoney(rite.cost)}`); return; }
+        if ((state.stats.energy || 0) < energy) { showToast(`Need ${energy} Energy`); return; }
+        state.cash -= rite.cost;
+        modStat('energy', -energy);
+        hs.lastWitchcraftYear = state.age;
+        const hDmg = randInt(rite.healthDmg[0], rite.healthDmg[1]);
+        modStat('health', -hDmg, { bypassCap: true });
+        const cured = Boolean(illness) && Math.random() < rite.cureChance;
+        if (cured) {
+            hs.diseases = hs.diseases.filter(d => d.id !== illness.id);
+            addLog(`The ${rite.title} lifted ${illness.name}. Health fell by ${hDmg}. The rite kept its price.`);
+            showToast(`The rite lifted ${illness.name}`);
+        } else {
+            if (!state.eventFlags || typeof state.eventFlags !== 'object') state.eventFlags = {};
+            state.eventFlags.witchcraft_backlash = true;
+            hs.witchcraftScar = { age: state.age, shown: false, illness: illness ? illness.name : '' };
+            if (illness) {
+                addLog(`The ${rite.title} failed. ${illness.name} stayed. Health fell by ${hDmg}. Something from the rite may show later.`);
+                showToast('The rite failed');
             } else {
-                addLog(`Performed ${r.title}: dark backlash drained -${hDmg} Health and all stats.`);
-                showToast(`Dark backlash! -${hDmg} Health`);
+                addLog(`The ${rite.title} cured nothing. Health fell by ${hDmg}. Something from the rite may show later.`);
+                showToast('The rite cured nothing');
             }
-
-            const allZero = ['smart', 'happy', 'looks', 'health', 'athletic'].every(k => (state.stats[k] || 0) <= 0);
-            if (state.stats.health <= 0 || allZero) {
-                closeLocationModal();
-                triggerDeath('Consumed by Dark Witchcraft Rituals');
-            }
-        },
-        refresh: openHospitalWitchcraftSubmenu
-    });
-});
+        }
+        if ((state.stats.health || 0) <= 0) {
+            closeLocationModal();
+            triggerDeath('Consumed by Dark Witchcraft Rituals');
+            return;
+        }
+        if (typeof renderAll === 'function') renderAll();
     }
 
     const prevGetActions = getActionsForLocation;
     getActionsForLocation = function(locKey) {
 if (locKey === 'hospital') {
     const hs = ensureHospitalState(state);
+    surfaceWitchcraftScar(hs);
     const detectedCount = hs.diseases.filter(d => d.detected).length;
     return [
         {
@@ -612,10 +655,10 @@ if (locKey === 'hospital') {
         },
         {
             title: 'Witchcraft',
-            desc: 'Evil rituals — severe stat drain to 0, rare lethal disease cure',
+            desc: 'A weird rite. Health drops either way. It can cure a known lethal illness, or nothing.',
             cost: 0, energy: 0, isSubmenu: true,
             badge: '<i class="fa-solid fa-skull text-xs text-rose-400"></i>',
-            run: () => openHospitalWitchcraftSubmenu()
+            run: () => openHospitalWitchcraftCard()
         }
     ];
 }

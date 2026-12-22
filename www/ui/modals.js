@@ -1,7 +1,42 @@
+function resolveEarlyEraChoice(age, choice) {
+    if (!choice) return;
+    Object.entries(choice.stats || {}).forEach(([k, delta]) => modStat(k, delta));
+    state.pendingEarlyDilemmaAge = null;
+    addLog(choice.log);
+    const eraModal = document.getElementById('era-dilemma-modal');
+    if (eraModal) eraModal.classList.add('hidden');
+    if (typeof renderAll === 'function') renderAll();
+    if (typeof showToast === 'function') showToast(`Age ${age} choice recorded`);
+}
+
 function openEarlyEraDilemmaModal(age) {
     const d = EARLY_ERA_DILEMMAS[age];
     if (!d) return false;
     state.pendingEarlyDilemmaAge = age;
+    if (typeof openChoiceCard === 'function') {
+        openChoiceCard({
+            pill: `Age ${age}`,
+            title: d.title,
+            npcLine: d.prompt,
+            monologue: 'They are watching what I do. The pick is mine, even if I am small.',
+            choices: (d.choices || []).map((ch, index) => ({
+                id: `era_${age}_${index}`,
+                label: ch.label,
+                detail: ch.sub,
+                weight: (st) => {
+                    const stats = ch.stats || {};
+                    return 8
+                        + Math.max(0, stats.happy || 0) * ((st.happy || 0) / 20)
+                        + Math.max(0, stats.smart || 0) * ((st.smart || 0) / 20)
+                        + Math.max(0, -(stats.smart || 0)) * ((100 - (st.smart || 0)) / 25)
+                        + Math.max(0, -(stats.happy || 0)) * ((100 - (st.happy || 0)) / 25);
+                },
+                run: () => resolveEarlyEraChoice(age, ch)
+            }))
+        });
+        return true;
+    }
+
     document.getElementById('ed-pill').textContent = `EARLY ERA • AGE ${age}`;
     document.getElementById('ed-title').textContent = d.title;
     document.getElementById('ed-prompt').textContent = d.prompt;
@@ -13,14 +48,7 @@ function openEarlyEraDilemmaModal(age) {
         btn.type = 'button';
         btn.className = 'w-full p-3 rounded-2xl bg-appbg hover:bg-surface border border-slate-800 hover:border-neonpurple/60 text-left transition flex items-center justify-between gap-2';
         btn.innerHTML = `<div><div class="font-bold text-xs text-white">${ch.label}</div><div class="text-[10px] text-slate-400 mt-0.5">${ch.sub}</div></div><i class="fa-solid fa-chevron-right text-xs text-neonpurple"></i>`;
-        btn.onclick = () => {
-            Object.entries(ch.stats || {}).forEach(([k, delta]) => modStat(k, delta));
-            state.pendingEarlyDilemmaAge = null;
-            addLog(ch.log);
-            document.getElementById('era-dilemma-modal').classList.add('hidden');
-            renderAll();
-            showToast(`Age ${age} choice recorded`);
-        };
+        btn.onclick = () => resolveEarlyEraChoice(age, ch);
         box.appendChild(btn);
     });
 
@@ -43,10 +71,14 @@ function openLifeLogModal() {
         line.className = 'text-slate-200 leading-snug';
         line.textContent = entry.text || '';
         copy.appendChild(line);
-        if (entry.thought) {
+        const view = Object.assign({}, state, { age: entry.age ?? state.age });
+        const spoken = typeof storyDress === 'function'
+            ? storyDress(entry.text, entry.thought || '', view).thought
+            : (entry.thought || '');
+        if (spoken) {
             const thought = document.createElement('p');
             thought.className = 'text-[11px] leading-snug italic text-slate-400 mt-1';
-            thought.textContent = entry.thought;
+            thought.textContent = spoken;
             copy.appendChild(thought);
         }
         div.append(age, copy);

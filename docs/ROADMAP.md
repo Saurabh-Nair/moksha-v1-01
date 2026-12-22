@@ -8,12 +8,14 @@ Love is the pack in progress. Family is a separate pack and stays later. The oth
 
 ## 1. Pull the buttons that fight the year
 
-These menus still skip the frozen clock or print cash. Take them off the screen. Leave the year door as it is.
+These menus still skip the frozen clock or print cash. Leave the year door as it is.
 
-- Promote on the work menu (`ui/butterfly-ui.js`). No years in the role, no once-a-year limit.
-- The mentoring raise on the work menu (`ui/locations.js`). It can add pay with no yearly cap.
-- Bank “Deposit Savings Bonus” (`ui/locations.js`). It adds 5% of cash on every visit.
-- Hospital cash menus (`ui/hospital.js`): plasma, kidney, sperm, and the witchcraft screen.
+- Promote on the work menu is already off the screen.
+- Career Mentoring stays, for Smart and the bond. The raise on that button comes off. Ask for a raise stays on the career page, once a year.
+- Bank “Deposit Savings Bonus” comes off. The bank itself is rebuilt later.
+- Donation stays. Blood, plasma, and sperm pay a small amount, once a year. A kidney pays once a life. A later health pass can decide if that kidney comes back as trouble.
+- Witchcraft stays on a choice card: try a rite, or walk away. Anyone who wants the rite can take it. Health drops either way. A known lethal illness can rarely lift. With nothing to cure, the rite cures nothing and can still leave a later sickness. It never raises a stat.
+- The same button can still raise a metric twice in a year or a school term, then it stops.
 
 Age −1 steps back one year. The copy for each age is the life at the moment that age's age-up was pressed, and the steps continue to age 0. A school term is not its own step. The year door is unchanged.
 
@@ -39,9 +41,8 @@ Engagement, marriage, kids, pregnancy, and the household. Separate from love. A 
 
 ## 6. Later, one pass each
 
-- One disease list. The hospital screen and `DISEASE_CATALOG` currently disagree.
 - A grave that keeps more than the last six log lines.
-- Early dilemmas at ages 4–7 on the choice card. This one changes prompt order, so it waits for an unfreeze.
+- Early dilemmas at ages 4–7 stay in the same birthday slot. The card itself now uses the choice card. Changing which prompt fires still waits for an unfreeze.
 - Era latent bases. A gym in one era changing health or looks at 70.
 - Rivalry as a mode of one relationship.
 - One action door, split `renderAll`, debounced save.

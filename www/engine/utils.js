@@ -64,6 +64,19 @@ function adoptWageScale(s = state) {
     return true;
 }
 
+const PLAY_MODAL_IDS = [
+    'location-modal', 'log-modal', 'school-modal', 'housing-modal', 'love-modal', 'phone-modal',
+    'person-modal', 'relationships-drawer', 'death-modal', 'era-dilemma-modal', 'loan-reminder-modal',
+    'butterfly-event-modal', 'choice-card-modal', 'life-files-modal', 'character-modal', 'career-modal'
+];
+
+function closeListedModals(ids) {
+    (ids || PLAY_MODAL_IDS).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+    });
+}
+
 function fmtMoney(amount) {
     return `${state.currency || '$'}${Math.round(amount).toLocaleString()}`;
 }

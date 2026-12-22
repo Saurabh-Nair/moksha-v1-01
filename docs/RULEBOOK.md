@@ -23,8 +23,9 @@ The five HUD KPIs are Smart, Happy, Looks, Health, and Energy. `athletic` exists
 | A specific prompt's words and options | `openPlansChoice`, `openSymptomChoice`, `openMoveOutChoice` in `life-cycle.js` | |
 | Courses, jobs list, countries, diseases, events, tax, place prices, owned assets, love, and law | `www/content/*.json` and the matching `www/data/*.js` offline copy | Job `ladder` and `yearly` fields are reserved. The year tick does not apply them. Country base, state, city, and lifestyle factors live in `content/economics.json`. Asset prices and yearly bills live in `content/assets.json`. Dating lives in `content/love.json`. A divorce ruling lives in `content/law.json` and is paid once, when the court card is accepted. Engagement, marriage, kids, and pregnancy do not |
 | A place on the map and its buttons | `www/ui/locations.js` | |
-| Hospital screens | `www/ui/hospital.js` | The year tick uses `DISEASE_CATALOG` in `www/data/dilemmas-and-diseases.js`. The hospital file has its own list for the specialist screen. Keep those in mind if labels drift |
+| Hospital screens | `www/ui/hospital.js` | The year tick and the hospital both read `DISEASE_CATALOG` in `www/data/dilemmas-and-diseases.js` |
 | Look of the HUD, map, modals | `www/index.html`, `www/css/styles.css`, `www/ui/render.js` | |
+| Life-feed story, birth opening, thread memory | `www/data/story.js`, `www/engine/story.js` | Do not put story checks in the year door. A new life opens the birth arc. An old save keeps its existing first line |
 | Era latent bases, rivalry-as-a-bond, splitting `renderAll` | Not started. See ROADMAP phase 5 | Do not sneak these into a content change |
 
 The next queue lives in [ROADMAP.md](ROADMAP.md). Work that list. Do not open the frozen files to do it.

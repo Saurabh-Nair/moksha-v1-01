@@ -993,7 +993,10 @@ function careerGossipPick(s = state) {
     if (!pool.length) return null;
     const seed = typeof careerHash === 'function' ? careerHash(`${s.lifeId || ''}:${s.age}:gossip`) : (s.age || 0);
     const scene = pool[seed % pool.length];
-    return { scene, built: scene.play(cast), cast };
+    const built = scene.play(cast);
+    const tail = typeof voicePick === 'function' ? voicePick('gossip-tail') : null;
+    if (built && tail && tail.npc) built.monologue = `${built.monologue} ${tail.npc}`;
+    return { scene, built, cast };
 }
 
 function careerGossipResolve(s, choice) {
@@ -1023,7 +1026,8 @@ function careerGossipResolve(s, choice) {
     }
     const moved = Object.keys(GOSSIP_TRAIT_NAMES).filter(key => choice.hits && choice.hits[key]).map(key => {
         const delta = choice.hits[key];
-        return `${GOSSIP_TRAIT_NAMES[key]} ${delta > 0 ? '+' : ''}${delta}`;
+        const name = typeof metricLabel === 'function' ? metricLabel(key) : GOSSIP_TRAIT_NAMES[key];
+        return `${name} ${delta > 0 ? '+' : ''}${delta}`;
     });
     const rivalLine = freshRivals.length ? ` ${freshRivals.join(' and ')} ${freshRivals.length === 1 ? 'is a rival now.' : 'are rivals now.'}` : '';
     if (typeof addLog === 'function') addLog(`${choice.log || 'The floor moved on.'}${rivalLine}${moved.length ? ` ${moved.join(', ')}.` : ''}`);

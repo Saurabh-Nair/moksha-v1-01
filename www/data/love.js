@@ -244,7 +244,9 @@ function loveSpendTime(person) {
     if (spent == null) { showToast('Not enough energy.'); return; }
     const res = loveTouch(person, 6, 'love_time');
     modStat('happy', 5, { activityKey: 'love_time' });
-    addLog(`Spent time with ${person.name}.`);
+    addLog(`Spent time with ${person.name}.`, res.applied > 0
+        ? `The hour with ${person.name} actually landed. I want another one, and I am already pretending that is casual.`
+        : `We spent the time. The bond did not move. I am still deciding if that means enough, or just enough for today.`);
     showToast(res.applied > 0 ? `Closer (+${res.applied}%)` : 'You already spent that kind of time');
 }
 
@@ -255,7 +257,9 @@ function loveDinner(person) {
     if (spent == null) { state.cash += cost; showToast('Not enough energy.'); return; }
     const res = loveTouch(person, 8, 'love_dinner');
     modStat('happy', 6, { activityKey: 'love_dinner' });
-    addLog(`Had dinner with ${person.name} (${fmtMoney(cost)}).`);
+    addLog(`Had dinner with ${person.name} (${fmtMoney(cost)}).`, res.applied > 0
+        ? `Dinner with ${person.name} went well enough that I kept the good part. I want another night like that.`
+        : `Dinner with ${person.name} was pleasant and finished. I am not hurt. I am also not writing a sequel in my head.`);
     showToast(res.applied > 0 ? `Dinner (+${res.applied}%)` : 'Dinner was nice, the bond is capped');
 }
 
@@ -266,7 +270,9 @@ function loveMovie(person) {
     if (spent == null) { state.cash += cost; showToast('Not enough energy.'); return; }
     const res = loveTouch(person, 5, 'love_movie');
     modStat('happy', 5, { activityKey: 'love_movie' });
-    addLog(`Saw a movie with ${person.name} (${fmtMoney(cost)}).`);
+    addLog(`Saw a movie with ${person.name} (${fmtMoney(cost)}).`, res.applied > 0
+        ? `The movie with ${person.name} did the quiet work. I left wanting the next scene, which is annoying and useful.`
+        : `We watched the movie. The dark made it easy to hide a maybe. I still do not know if I should pursue it.`);
     showToast(res.applied > 0 ? `Movie (+${res.applied}%)` : 'You already did a movie');
 }
 
@@ -827,11 +833,14 @@ function loveInviteDinner(person, opts = {}) {
         const spent = loveEnergy(getLoveRules().dateEnergy || 12);
         if (spent == null) { state.cash += cost; showToast('Not enough energy.'); return 'tired'; }
     }
-    loveTouch(person, 8, 'love_dinner');
+    const res = loveTouch(person, 8, 'love_dinner');
     loveNoteOuting(person, state);
     modStat('happy', 6, { activityKey: 'love_dinner' });
-    if (opts.hosted) addLog(`You had dinner with ${person.name} after the introduction.`);
-    else addLog(`Had dinner with ${person.name} (${fmtMoney(cost)}).`);
+    const dinnerThought = res.applied > 0
+        ? `Dinner with ${person.name} went well enough that I kept the good part. I want another night like that.`
+        : `Dinner with ${person.name} was pleasant and finished. I am not hurt. I am also not writing a sequel in my head.`;
+    if (opts.hosted) addLog(`You had dinner with ${person.name} after the introduction.`, dinnerThought);
+    else addLog(`Had dinner with ${person.name} (${fmtMoney(cost)}).`, dinnerThought);
     if (loveCommitReady(person)) return 'commit';
     if (person.loveStatus !== 'dating' && person.loveStatus !== 'committed' && person.loveStatus !== 'married' && loveIsRomantic(person, state)) return 'doorstep';
     showToast('A good dinner');
@@ -844,10 +853,12 @@ function loveInviteMovie(person) {
     if (cost == null) { showToast('Not enough cash for a movie.'); return 'broke'; }
     const spent = loveEnergy(getLoveRules().movieEnergy || 6);
     if (spent == null) { state.cash += cost; showToast('Not enough energy.'); return 'tired'; }
-    loveTouch(person, 5, 'love_movie');
+    const res = loveTouch(person, 5, 'love_movie');
     loveNoteOuting(person, state);
     modStat('happy', 5, { activityKey: 'love_movie' });
-    addLog(`Saw a movie with ${person.name}, away from where you met (${fmtMoney(cost)}).`);
+    addLog(`Saw a movie with ${person.name}, away from where you met (${fmtMoney(cost)}).`, res.applied > 0
+        ? `The movie with ${person.name} did the quiet work. I left wanting the next scene, which is annoying and useful.`
+        : `We watched the movie. The dark made it easy to hide a maybe. I still do not know if I should pursue it.`);
     if (loveCommitReady(person)) return 'commit';
     showToast('Movie together');
     return 'movie';

@@ -83,6 +83,7 @@ const DEFAULT_STATE = {
     friends: [],
     rivals: [],
     familyTree: null,
+    story: null,
     people: {
         school: [
             { id: 'prof', name: 'Dean Aris Thorne', role: 'Principal', isFaculty: true, strictness: 75, age: 48, rel: 40, lifeStage: 'Mid-Life', meta: 'Principal • Strictness 75%', appearance: { skinIdx: 1, hairStyleIdx: 0, hairColorIdx: 7, eyeColorIdx: 4, eyebrowsIdx: 1, facialHairIdx: 0, mouthIdx: 2, glassesIdx: 2, hatIdx: 0 } },
@@ -200,11 +201,7 @@ function resetSimulation() {
     localStorage.removeItem(STORAGE_KEY);
     state = JSON.parse(JSON.stringify(DEFAULT_STATE));
     if (typeof beginNewLifeSession === 'function') beginNewLifeSession(state);
-    ['location-modal', 'log-modal', 'school-modal', 'housing-modal', 'love-modal', 'phone-modal', 'person-modal', 'relationships-drawer', 'death-modal', 'era-dilemma-modal', 'loan-reminder-modal', 'butterfly-event-modal', 'choice-card-modal', 'life-files-modal', 'character-modal', 'career-modal']
-        .forEach(id => {
-            const el = document.getElementById(id);
-            if (el) el.classList.add('hidden');
-        });
+    if (typeof closeListedModals === 'function') closeListedModals();
     initSetupUI();
     const p2 = document.getElementById('setup-page-2');
     p2.classList.add('hidden');

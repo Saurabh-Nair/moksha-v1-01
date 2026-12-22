@@ -14,6 +14,11 @@ const CHARACTER_ROWS = [
     { id: 'notoriety', label: 'Notoriety' }
 ];
 
+function metricLabel(key) {
+    const row = CHARACTER_ROWS.find(item => item.id === key);
+    return row ? row.label : key;
+}
+
 function ensureCharacter(s = state) {
     if (!s.character || typeof s.character !== 'object') s.character = {};
     const sheet = s.character;

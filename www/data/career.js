@@ -131,16 +131,6 @@ function getCareerCompany(id) {
 }
 
 async function loadCareerSkins() {
-    if (typeof fetch !== 'function' || (location.protocol && !location.protocol.startsWith('http'))) return activeCareerDomains;
-    try {
-        const resp = await fetch('content/career-world.json', { cache: 'no-store' });
-        if (!resp.ok) return activeCareerDomains;
-        const json = await resp.json();
-        if (Array.isArray(json.domains) && json.domains.length && json.domains.every(d => Array.isArray(d.titles) && d.titles.length === 15)) {
-            activeCareerDomains = json.domains;
-        }
-        if (Array.isArray(json.companies) && json.companies.length) activeCareerCompanies = json.companies;
-    } catch (e) {}
     return activeCareerDomains;
 }
 

@@ -715,6 +715,39 @@ function interactFrame(person) {
     interactRefresh(person);
 }
 
+function interactTutor(person) {
+    const cost = typeof getScaledEnergyCost === 'function' ? getScaledEnergyCost(12, state) : 12;
+    if ((state.stats.energy || 0) < cost) {
+        showToast(`Need ${cost} Energy`);
+        return;
+    }
+    modStat('energy', -cost);
+    interactNudge('knowledge', 4);
+    if (typeof modGPA === 'function') modGPA(0.14);
+    const res = modRelationship(person, 4, state, { activityKey: 'rel_extra_tutoring' });
+    person.interactionsThisYear = (person.interactionsThisYear || 0) + 1;
+    const grade = typeof getFormattedGradeInfo === 'function' ? getFormattedGradeInfo(state) : { text: '' };
+    interactRecord(`Got extra tutoring from ${person.name}${grade.text ? ` (${grade.text})` : ''}.`, 'help_school', person, { activity: 'studying' });
+    if (typeof updateSchoolSubHeader === 'function') updateSchoolSubHeader();
+    showToast(res.applied > 0 ? `Tutoring (+${res.applied}%)` : 'Tutoring');
+    interactRefresh(person);
+}
+
+function interactMentor(person) {
+    const cost = typeof getScaledEnergyCost === 'function' ? getScaledEnergyCost(12, state) : 12;
+    if ((state.stats.energy || 0) < cost) {
+        showToast(`Need ${cost} Energy`);
+        return;
+    }
+    modStat('energy', -cost);
+    interactNudge('knowledge', 4);
+    const res = modRelationship(person, 5, state, { activityKey: 'rel_career_mentoring' });
+    person.interactionsThisYear = (person.interactionsThisYear || 0) + 1;
+    interactRecord(`Had a career mentoring talk with ${person.name}.`, 'help_work', person);
+    showToast(res.applied > 0 ? `Mentoring (+${res.applied}%)` : 'Mentoring');
+    interactRefresh(person);
+}
+
 function interactHelp(person) {
     const office = (person.isCoworker || person.careerSeat || person.isManager) && state.isEmployed;
     const school = person.isFaculty || person.role === 'Classmate' || (typeof isInActiveSchool === 'function' && isInActiveSchool());
@@ -1031,9 +1064,14 @@ function renderInteractions(person) {
     box.appendChild(interactButton('Money', 'Ask, or give. A gift can be a loan.', () => interactRefresh(person, 'money'), 'border-neonamber/40'));
     const helpKind = ((person.isCoworker || person.careerSeat || person.isManager) && state.isEmployed) || person.isFaculty || person.role === 'Classmate' || (typeof isInActiveSchool === 'function' && isInActiveSchool() && (person.isFaculty || person.role === 'Classmate' || person.careerSeat));
     if (helpKind) box.appendChild(interactButton('Help them', person.isCoworker || person.careerSeat ? 'Office work.' : 'School: study, exams, a function, sport.', () => interactHelp(person), 'border-neoncyan/40'));
+    if (person.isFaculty) {
+        box.appendChild(interactButton('Ask extra tutoring', 'Knowledge, GPA, and the bond.', () => interactTutor(person), 'border-neonemerald/40'));
+    }
+    if (person.isManager) {
+        box.appendChild(interactButton('Career mentoring', 'Knowledge and the bond. No raise on this button.', () => interactMentor(person), 'border-neonemerald/40'));
+    }
     interactWorkButtons(box, person);
-    if (partner && typeof renderLovePersonActions === 'function') renderLovePersonActions(person);
-    else if ((person.role === 'Mother' || person.role === 'Father') && typeof renderLovePersonActions === 'function') renderLovePersonActions(person);
+    if (typeof renderLovePersonActions === 'function') renderLovePersonActions(person);
 }
 
 (function attachInteractions() {

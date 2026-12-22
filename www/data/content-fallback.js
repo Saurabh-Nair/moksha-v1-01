@@ -21,7 +21,7 @@ const EMBEDDED_EVENTS_DATA = {
       },
       "cooldownYears": 5,
       "weight": 1.15,
-      "promptTemplate": "In {city}, {name} clashes with {npcName} ({npcRole}) over reserved parking and noise. Memory: {npcMemory}.",
+      "promptTemplate": "In {city}, {npcName} leaves a note that is 10% parking and 90% threat. {name} can smell a feud starting. Memory: {npcMemory}.",
       "choices": [
         {
           "id": "ch_petty_clapback",
@@ -316,6 +316,138 @@ const EMBEDDED_EVENTS_DATA = {
           "consequenceTags": ["shortcut_taken"],
           "karmaDelta": -9,
           "setFlags": ["shortcut_taken"],
+          "clearFlags": []
+        }
+      ]
+    },
+    {
+      "id": "evt_crayon_slight",
+      "title": "The Good Crayon",
+      "category": "childhood",
+      "arcId": "arc_crayon",
+      "arcStage": 1,
+      "conditions": { "minAge": 6, "maxAge": 10, "forbiddenFlags": ["crayon_slight"] },
+      "cooldownYears": 20,
+      "weight": 1.4,
+      "promptTemplate": "In {city}, {npcName} has the last good crayon. {name} can share the stub, take it, or make a scene.",
+      "choices": [
+        {
+          "id": "ch_crayon_take",
+          "label": "Take the crayon and keep it",
+          "outcomeTemplate": "{name} took {npcName}'s good crayon in {city} and called it finding.",
+          "statDeltas": { "happy": 2, "smart": -1 },
+          "habitImpacts": {},
+          "rivalImpact": { "action": "create", "familyName": "Crayon", "grudgeScore": -18, "tags": ["petty"] },
+          "npcEffects": [],
+          "consequenceTags": ["crayon_slight"],
+          "karmaDelta": -3,
+          "setFlags": ["crayon_slight"],
+          "clearFlags": []
+        },
+        {
+          "id": "ch_crayon_share",
+          "label": "Share the stub and keep the peace",
+          "outcomeTemplate": "{name} shared the stub with {npcName} in {city}. The peace held.",
+          "statDeltas": { "happy": 3 },
+          "habitImpacts": {},
+          "rivalImpact": { "action": "none" },
+          "npcEffects": [],
+          "consequenceTags": ["crayon_peace"],
+          "karmaDelta": 3,
+          "setFlags": ["crayon_peace"],
+          "clearFlags": []
+        },
+        {
+          "id": "ch_crayon_snap",
+          "label": "Snap it and blame the table",
+          "outcomeTemplate": "{name} snapped the crayon in {city} and blamed the table. {npcName} did not buy it.",
+          "statDeltas": { "happy": -2, "smart": 1 },
+          "habitImpacts": {},
+          "rivalImpact": { "action": "create", "familyName": "Crayon", "grudgeScore": -28, "tags": ["petty"] },
+          "npcEffects": [],
+          "consequenceTags": ["crayon_slight"],
+          "karmaDelta": -5,
+          "setFlags": ["crayon_slight"],
+          "clearFlags": []
+        },
+        {
+          "id": "ch_crayon_walk",
+          "label": "Walk away from the whole box",
+          "outcomeTemplate": "{name} walked away from the crayon fight in {city}.",
+          "statDeltas": { "happy": -1, "smart": 2 },
+          "habitImpacts": {},
+          "rivalImpact": { "action": "none" },
+          "npcEffects": [],
+          "consequenceTags": [],
+          "karmaDelta": 1,
+          "setFlags": [],
+          "clearFlags": []
+        }
+      ]
+    },
+    {
+      "id": "evt_crayon_payoff",
+      "title": "The Chair Remembers",
+      "category": "butterfly",
+      "arcId": "arc_crayon",
+      "arcStage": 2,
+      "payoffOf": "evt_crayon_slight",
+      "payoffLine": "The crayon years sent a bill. The person holding the tool remembers.",
+      "conditions": { "minAge": 22, "maxAge": 70, "requiredFlags": ["crayon_slight"] },
+      "cooldownYears": 40,
+      "weight": 1.6,
+      "promptTemplate": "Age {age} in {city}: the person in the chair is {npcName}, who still has the crayon story. They smile like a receipt.",
+      "choices": [
+        {
+          "id": "ch_crayon_pay",
+          "label": "Pay the petty fee and sit still",
+          "outcomeTemplate": "{name} paid {npcName} a petty fee in {city} and sat still.",
+          "statDeltas": { "happy": -2, "money": -2 },
+          "habitImpacts": {},
+          "rivalImpact": { "action": "none" },
+          "npcEffects": [],
+          "consequenceTags": ["crayon_paid"],
+          "karmaDelta": 1,
+          "setFlags": ["crayon_paid"],
+          "clearFlags": []
+        },
+        {
+          "id": "ch_crayon_joke",
+          "label": "Joke about the crayon",
+          "outcomeTemplate": "{name} joked about the crayon. {npcName} did not laugh on schedule.",
+          "statDeltas": { "happy": 2, "health": -2 },
+          "habitImpacts": {},
+          "rivalImpact": { "action": "none" },
+          "npcEffects": [],
+          "consequenceTags": ["crayon_joked"],
+          "karmaDelta": -1,
+          "setFlags": ["crayon_joked"],
+          "clearFlags": []
+        },
+        {
+          "id": "ch_crayon_switch",
+          "label": "Ask for a different chair",
+          "outcomeTemplate": "{name} asked for a different chair in {city}. The story followed anyway.",
+          "statDeltas": { "happy": -1, "smart": 2 },
+          "habitImpacts": {},
+          "rivalImpact": { "action": "none" },
+          "npcEffects": [],
+          "consequenceTags": ["crayon_switched"],
+          "karmaDelta": 0,
+          "setFlags": ["crayon_switched"],
+          "clearFlags": []
+        },
+        {
+          "id": "ch_crayon_own",
+          "label": "Own it and apologize",
+          "outcomeTemplate": "{name} owned the crayon story and apologized to {npcName} in {city}.",
+          "statDeltas": { "happy": 3, "smart": 1 },
+          "habitImpacts": {},
+          "rivalImpact": { "action": "resolve", "grudgeDelta": 20 },
+          "npcEffects": [],
+          "consequenceTags": ["crayon_owned"],
+          "karmaDelta": 4,
+          "setFlags": ["crayon_owned"],
           "clearFlags": []
         }
       ]

@@ -73,12 +73,7 @@ function openSexualityCard(s = state) {
 
 function queueSexualityOffer(s = state) {
     if (!s || s.isDead || s.sexualityAdultOffered || (s.age || 0) !== 18) return;
-    const busy = typeof careerGossipYearBusy === 'function'
-        ? careerGossipYearBusy()
-        : ['choice-card-modal', 'butterfly-event-modal', 'school-modal', 'era-dilemma-modal'].some(id => {
-            const el = document.getElementById(id);
-            return el && !el.classList.contains('hidden');
-        });
+    const busy = typeof yearPromptBusy === 'function' ? yearPromptBusy() : false;
     if (busy) {
         s.sexualityOfferWaiting = true;
         return;

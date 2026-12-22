@@ -107,10 +107,14 @@ function renderLifeFeed() {
             : 'text-[11px] leading-snug text-slate-300';
         line.textContent = entry.text || '';
         copy.appendChild(line);
-        if (entry.thought) {
+        const view = Object.assign({}, state, { age: entry.age ?? state.age });
+        const spoken = typeof storyDress === 'function'
+            ? storyDress(entry.text, entry.thought || '', view).thought
+            : (entry.thought || '');
+        if (spoken) {
             const thought = document.createElement('p');
             thought.className = 'text-[11px] leading-snug italic text-slate-400 mt-0.5';
-            thought.textContent = entry.thought;
+            thought.textContent = spoken;
             copy.appendChild(thought);
         }
         row.append(age, copy);

@@ -4,10 +4,7 @@
 // Summer: the grade, then a rank if the bar and the years are there.
 
 function schoolBusy() {
-    return ['choice-card-modal', 'school-modal', 'butterfly-event-modal', 'era-dilemma-modal'].some(id => {
-        const el = document.getElementById(id);
-        return el && !el.classList.contains('hidden');
-    });
+    return typeof yearPromptBusy === 'function' ? yearPromptBusy() : false;
 }
 
 function schoolEnsure(s = state) {
@@ -179,11 +176,12 @@ function openSchoolActivityCard(s = state) {
             schoolQueue(s, 'drama');
         }
     }));
+    const voice = typeof voicePick === 'function' ? voicePick('school-activity') : null;
     openChoiceCard({
         pill: 'Semester 1',
         title: 'Pick an activity',
-        npcLine: 'The first term of this school wants one activity. Sports day or cultural day will follow it every year.',
-        monologue: 'This is the thing I show up for. Rank comes later, if I keep practicing.',
+        npcLine: voice ? voice.npc : 'The first term of this school wants one activity. Sports day or cultural day will follow it every year.',
+        monologue: voice ? voice.mono : 'This is the thing I show up for. Rank comes later, if I keep practicing.',
         choices
     });
 }
@@ -198,11 +196,12 @@ function openSchoolDramaCard(s = state) {
         return;
     }
     if (rivalScene) {
+        const rivalVoice = typeof voicePick === 'function' ? voicePick('school-rival', { name: person.name }) : null;
         openChoiceCard({
             pill: 'Semester 1',
             title: person.name,
-            npcLine: `${person.name} has decided you are the one to beat. It is small, and it is already personal.`,
-            monologue: 'I can answer it, or I can let it die in the hall.',
+            npcLine: rivalVoice ? rivalVoice.npc : `${person.name} has decided you are the one to beat. It is small, and it is already personal.`,
+            monologue: rivalVoice ? rivalVoice.mono : 'I can answer it, or I can let it die in the hall.',
             choices: [
                 {
                     id: 'snap',
@@ -226,11 +225,12 @@ function openSchoolDramaCard(s = state) {
         });
         return;
     }
+    const crushVoice = typeof voicePick === 'function' ? voicePick('school-crush', { name: person.name }) : null;
     openChoiceCard({
         pill: 'Semester 1',
         title: person.name,
-        npcLine: `${person.name} keeps finding you between classes. It feels like a crush that will not last the year.`,
-        monologue: 'Fleeting is still a feeling.',
+        npcLine: crushVoice ? crushVoice.npc : `${person.name} keeps finding you between classes. It feels like a crush that will not last the year.`,
+        monologue: crushVoice ? crushVoice.mono : 'Fleeting is still a feeling.',
         choices: [
             {
                 id: 'walk',
@@ -344,11 +344,12 @@ function openSchoolFunctionCard(s = state) {
             run: () => schoolInvite(s, crush, crush.name)
         });
     }
+    const functionVoice = typeof voicePick === 'function' ? voicePick('school-function') : null;
     openChoiceCard({
         pill: 'Semester 2',
         title: 'Annual function',
-        npcLine: 'The function is this term. Who you walk in with changes the year.',
-        monologue: 'Skip it and I get smaller. Ask someone and it can go either way.',
+        npcLine: functionVoice ? functionVoice.npc : 'The function is this term. Who you walk in with changes the year.',
+        monologue: functionVoice ? functionVoice.mono : 'Skip it and I get smaller. Ask someone and it can go either way.',
         choices
     });
 }
@@ -530,11 +531,12 @@ function openSchoolFestivalCard(s = state) {
     life.festivalShown = true;
     const relative = schoolNextRelative(s);
     const who = relative ? relative.name : 'The family';
+    const festVoice = typeof voicePick === 'function' ? voicePick('school-festival', { who, fest: fest.name, line: fest.line }) : null;
     openChoiceCard({
         pill: fest.name,
         title: who,
-        npcLine: `${who} wants you there. ${fest.line}`,
-        monologue: 'I can show up properly, or show up and make it heavy.',
+        npcLine: festVoice ? festVoice.npc : `${who} wants you there. ${fest.line}`,
+        monologue: festVoice ? festVoice.mono : 'I can show up properly, or show up and make it heavy.',
         choices: [
             {
                 id: 'happy',
@@ -590,11 +592,12 @@ function openSchoolVacationCard(s = state) {
     life.drySummers = 0;
     life.lastTrip = plan.kind;
     const profile = plan.profile;
+    const tripVoice = typeof voicePick === 'function' ? voicePick('school-vacation', { speaker, kind: plan.kind, reason: plan.reason || '' }) : null;
     openChoiceCard({
         pill: 'Summer',
         title: speaker,
-        npcLine: `${speaker} says there is room for a ${plan.kind} vacation. About ${plan.chance}% in a year like this. Bond ${Math.round(profile.bond)}, generosity ${Math.round(profile.generosity)}, smarts ${profile.smart}, mood ${profile.happy}. ${plan.reason}`,
-        monologue: 'Both ways, I get in the car. Only one of them makes anyone glad.',
+        npcLine: tripVoice ? tripVoice.npc : `${speaker} says there is room for a ${plan.kind} vacation. ${plan.reason}`,
+        monologue: tripVoice ? tripVoice.mono : 'Both ways, I get in the car. Only one of them makes anyone glad.',
         choices: [
             {
                 id: 'grateful',

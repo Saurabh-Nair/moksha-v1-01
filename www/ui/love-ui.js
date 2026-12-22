@@ -237,11 +237,12 @@ function loveFollowOuting(person, code) {
 function loveOpenDoorstep(person) {
     const w = loveWords(person);
     if (typeof closePhone === 'function') closePhone();
+    const doorVoice = typeof voicePick === 'function' ? voicePick('love-door', { name: person.name, obj: w.obj, Sub: w.Sub, sub: w.sub }) : null;
     openChoiceCard({
         pill: 'Love',
         title: 'At the door',
-        npcLine: `${person.name}: I had a really lovely night.`,
-        monologue: `You walk ${w.obj} home. ${w.Sub} stops, thanks you, and looks at you.`,
+        npcLine: doorVoice ? doorVoice.npc : `${person.name}: I had a really lovely night.`,
+        monologue: doorVoice ? doorVoice.mono : `You walk ${w.obj} home. ${w.Sub} stops, thanks you, and looks at you.`,
         choices: [
             { id: 'lean', label: 'Lean in for a kiss', detail: `Chance ${loveLeanChance(person, state)}%. A no makes the next one harder.`, run: () => loveGuardLean(person, 'lean') },
             { id: 'bye', label: 'Kiss goodbye', detail: 'Softer. A miss does not count as a no.', run: () => loveGuardLean(person, 'goodbye') },
@@ -253,11 +254,12 @@ function loveOpenDoorstep(person) {
 function loveOpenSleepover(person) {
     const w = loveWords(person);
     if (typeof closePhone === 'function') closePhone();
+    const nightVoice = typeof voicePick === 'function' ? voicePick('love-night', { name: person.name, sub: w.sub, obj: w.obj }) : null;
     openChoiceCard({
         pill: 'Love',
         title: 'Lights out',
-        npcLine: `${person.name}: That one got me.`,
-        monologue: `You are under a blanket with a horror movie on. A jumpscare hits and ${w.sub} leans closer.`,
+        npcLine: nightVoice ? nightVoice.npc : `${person.name}: That one got me.`,
+        monologue: nightVoice ? nightVoice.mono : `You are under a blanket with a horror movie on. A jumpscare hits and ${w.sub} leans closer.`,
         choices: [
             { id: 'lean', label: 'Lean in for a kiss', detail: `Chance ${loveLeanChance(person, state)}%. A no makes the next one harder.`, run: () => loveGuardLean(person, 'lean') },
             { id: 'comfort', label: 'Comfort them and keep a little distance', detail: 'No kiss. The bond grows.', run: () => loveAfterScene(person, 'comfort') }
@@ -268,11 +270,12 @@ function loveOpenSleepover(person) {
 function loveOpenCommit(person) {
     person.loveCommitAsked = true;
     if (typeof closePhone === 'function') closePhone();
+    const commitVoice = typeof voicePick === 'function' ? voicePick('love-commit', { name: person.name }) : null;
     openChoiceCard({
         pill: 'Love',
         title: 'What this is',
-        npcLine: `${person.name}: I don't want to wonder what we are.`,
-        monologue: 'You have been dating long enough that this can become something firmer. It is not a wedding.',
+        npcLine: commitVoice ? commitVoice.npc : `${person.name}: I don't want to wonder what we are.`,
+        monologue: commitVoice ? commitVoice.mono : 'You have been dating long enough that this can become something firmer. It is not a wedding.',
         choices: [
             { id: 'yes', label: "I'm in this", detail: 'A committed relationship.', run: () => { person.loveStatus = 'committed'; person.meta = `${person.role} • Committed`; loveTrack(person, 'dating'); addLog(`You and ${person.name} are committed.`); showToast('Committed'); loveRefresh(person); } },
             { id: 'keep', label: 'Keep it as dating', detail: 'Stay where you are.', run: () => { addLog(`You and ${person.name} stayed dating.`); showToast('Still dating'); loveRefresh(person); } },
@@ -288,11 +291,12 @@ function loveGuardLean(person, mode) {
     }
     const name = state.partner.name;
     const chance = loveCatchChance(person, state);
+    const riskVoice = typeof voicePick === 'function' ? voicePick('love-risk', { name: person.name, partner: name }) : null;
     openChoiceCard({
         pill: 'Love',
         title: 'This can cost you',
-        npcLine: `${person.name} is right there.`,
-        monologue: `Are you sure you want this moment? It can ruin ${name}, and what the two of you have, for good.`,
+        npcLine: riskVoice ? riskVoice.npc : `${person.name} is right there.`,
+        monologue: riskVoice ? riskVoice.mono : `Are you sure you want this moment? It can ruin ${name}, and what the two of you have, for good.`,
         choices: [
             { id: 'lean', label: 'Lean in anyway', detail: `If it lands, about a ${chance}% chance ${name} finds out. A miss is half that, and it still feels wrong.`, run: () => loveAfterScene(person, mode) },
             { id: 'stop', label: 'Stop', detail: `${name} stays yours. Nothing happens.`, run: () => { if (typeof nudgeCharacter === 'function') nudgeCharacter('lust', -4); addLog(`You pulled back. ${name} never knew.`); showToast('You stopped'); if (typeof renderAll === 'function') renderAll(); } }
@@ -546,24 +550,94 @@ function lovePhoneButton(label, sub, run) {
     return btn;
 }
 
+function phoneFindPerson(personId) {
+    const rows = typeof phonePeople === 'function' ? phonePeople(state) : [];
+    const hit = rows.find(row => row.person.id === personId);
+    return hit ? hit.person : null;
+}
+
+function phoneReplyOptions(thread) {
+    const name = thread.name || 'Them';
+    return [
+        { id: 'warm', label: 'Answer straight', detail: 'Bond up. A normal reply.', rel: 3, hits: { cheer: 2 }, log: `You answered ${name} straight.`, thought: 'No performance. Just a reply.', reply: 'Okay. That is enough for today.' },
+        { id: 'lie', label: 'Say you are thriving', detail: 'Charm. The lie sits there.', rel: 1, hits: { charm: 2, cheer: -2 }, log: `You told ${name} you were thriving.`, thought: 'The sentence was clean. The year was not.' },
+        { id: 'read', label: 'Leave it on read', detail: 'Quiet. Bond dips.', rel: -3, hits: { willpower: 2, cheer: -2 }, log: `You left ${name} on read.`, thought: 'Silence is a reply with better lighting.' },
+        { id: 'clap', label: 'Clap back', detail: 'Street. Bond takes the hit.', rel: -4, hits: { street: 2, charm: -2 }, log: `You clapped back at ${name}.`, thought: 'They wanted a reaction. They got one.' }
+    ];
+}
+
+function openPhoneThread(threadId) {
+    const inbox = typeof ensurePhoneInbox === 'function' ? ensurePhoneInbox(state) : [];
+    const thread = inbox.find(row => row.id === threadId);
+    const box = document.getElementById('phone-threads');
+    if (!box || !thread) return;
+    thread.read = true;
+    box.innerHTML = '';
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'text-[10px] font-bold text-neoncyan';
+    back.textContent = 'All threads';
+    back.onclick = () => openPhoneMessages();
+    const head = document.createElement('p');
+    head.className = 'text-xs font-bold text-white';
+    head.textContent = `${thread.name} · ${thread.label}`;
+    const bubble = document.createElement('p');
+    bubble.className = 'p-3 rounded-2xl bg-appbg border border-slate-800 text-[12px] text-slate-200 leading-snug';
+    bubble.textContent = thread.text;
+    box.append(back, head, bubble);
+    if (thread.replied) {
+        const done = document.createElement('p');
+        done.className = 'text-[11px] text-slate-400';
+        done.textContent = thread.replyLabel ? `You: ${thread.replyLabel}` : 'You already answered.';
+        if (thread.followUp) {
+            const follow = document.createElement('p');
+            follow.className = 'p-3 rounded-2xl bg-surface border border-slate-800 text-[12px] text-slate-300';
+            follow.textContent = thread.followUp;
+            box.append(done, follow);
+        } else box.appendChild(done);
+        return;
+    }
+    phoneReplyOptions(thread).forEach(choice => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full p-3 rounded-2xl bg-appbg border border-slate-800 text-left';
+        btn.innerHTML = `<div class="font-bold text-xs text-white">${loveEsc(choice.label)}</div><div class="text-[10px] text-slate-400 mt-0.5">${loveEsc(choice.detail)}</div>`;
+        btn.onclick = () => {
+            const person = phoneFindPerson(thread.personId);
+            if (person && typeof modRelationship === 'function') modRelationship(person, choice.rel);
+            if (person && typeof rememberPerson === 'function') rememberPerson(person, choice.log, choice.rel < 0 ? 'grudge' : 'positive');
+            if (typeof yearCardApplyHits === 'function') yearCardApplyHits(choice.hits);
+            thread.replied = true;
+            thread.replyLabel = choice.label;
+            thread.followUp = choice.reply;
+            addLog(choice.log, choice.thought);
+            if (typeof renderAll === 'function') renderAll();
+            openPhoneThread(thread.id);
+        };
+        box.appendChild(btn);
+    });
+}
+
 function openPhoneMessages() {
     phoneShow('messages');
     const box = document.getElementById('phone-threads');
     box.innerHTML = '';
-    const rows = loveMessagePeople(state);
-    if (!rows.length) {
-        box.innerHTML = '<p class="text-[11px] text-slate-400 p-3">No one with a romantic thread yet. A Rinder match, a dinner, an ex, or a hookup shows up here.</p>';
+    const people = typeof phonePeople === 'function' ? phonePeople(state) : loveMessagePeople(state);
+    if (typeof phoneSeedThread === 'function') {
+        people.slice(0, 6).forEach(row => phoneSeedThread(row.person, row.label, state));
+    }
+    const inbox = typeof ensurePhoneInbox === 'function' ? ensurePhoneInbox(state) : [];
+    if (!inbox.length) {
+        box.innerHTML = '<p class="text-[11px] text-slate-400 p-3">No thread yet. Family, friends, rivals, and anyone you are dating can land here.</p>';
         return;
     }
-    rows.forEach(row => {
+    inbox.forEach(thread => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'w-full p-3 rounded-2xl bg-appbg border border-slate-800 flex items-center justify-between gap-2 text-left';
-        btn.innerHTML = `<span class="font-bold text-xs text-white truncate">${loveEsc(row.person.name)}</span><span class="text-[10px] font-bold text-neonpink shrink-0">${loveEsc(row.label)}</span>`;
-        btn.onclick = () => {
-            closePhone();
-            openPersonModal(row.person);
-        };
+        const unread = !thread.read && !thread.replied ? 'text-neoncyan' : 'text-slate-400';
+        btn.innerHTML = `<span class="min-w-0"><span class="font-bold text-xs text-white truncate block">${loveEsc(thread.name)}</span><span class="text-[10px] ${unread} truncate block">${loveEsc(thread.text)}</span></span><span class="text-[10px] font-bold text-neonpink shrink-0">${loveEsc(thread.label)}</span>`;
+        btn.onclick = () => openPhoneThread(thread.id);
         box.appendChild(btn);
     });
 }

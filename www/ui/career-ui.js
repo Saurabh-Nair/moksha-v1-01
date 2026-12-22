@@ -558,10 +558,7 @@ function renderJobInterview(box) {
 }
 
 function careerGossipYearBusy() {
-    return ['choice-card-modal', 'butterfly-event-modal', 'school-modal', 'era-dilemma-modal'].some(id => {
-        const el = document.getElementById(id);
-        return el && !el.classList.contains('hidden');
-    });
+    return typeof yearPromptBusy === 'function' ? yearPromptBusy() : false;
 }
 
 function openJobYearCard(s = state) {

@@ -1,6 +1,13 @@
 // Core choice card. The card does not open school, work, or the doctor.
 // A picked option runs a callback, and that callback may open a pack screen.
 
+function yearPromptBusy() {
+    return ['choice-card-modal', 'butterfly-event-modal', 'school-modal', 'era-dilemma-modal'].some(id => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains('hidden');
+    });
+}
+
 function closeChoiceCard() {
     const el = document.getElementById('choice-card-modal');
     if (el) el.classList.add('hidden');

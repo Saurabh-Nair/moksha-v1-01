@@ -122,13 +122,14 @@ function schoolTakeSeat(targetStage, gradLabel, clicked) {
     if (result.note) addLog(result.note);
     const pack = schoolAdmitPack(result.scene);
     const opt = getSchoolTierOptions(targetStage).find(row => row.tier === result.landed);
+    const reactions = typeof schoolReactMenu === 'function' ? schoolReactMenu(state, result) : [];
     if (typeof openChoiceCard === 'function') {
         openChoiceCard({
             pill: 'Enrollment',
             title: opt ? opt.name : 'School',
             npcLine: pack.npc,
             monologue: pack.mono,
-            choices: [{ id: 'take', label: 'Take it', detail: 'This is the seat.', weight: () => 10, run: () => {} }]
+            choices: reactions.length ? reactions : [{ id: 'take', label: 'Take it', detail: 'This is the seat.', weight: () => 10, run: () => {} }]
         });
     }
     schoolApplyAdmitStats(pack);

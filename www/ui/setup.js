@@ -395,6 +395,7 @@ function startNewCustomLife() {
     state.startedAt = Date.now();
     state.archived = false;
     state.logs = [{ age: state.age, text: `Started life as ${fullName} (${state.race}, ${sexualityLabel(state.sexuality)}) in ${setupConfig.city}, ${cData.label}.` }];
+    if (typeof storyOpenBirth === 'function') storyOpenBirth(state);
     if (typeof ensureCharacter === 'function') ensureCharacter(state);
     if (typeof applyCharacterBars === 'function') applyCharacterBars(state);
 
