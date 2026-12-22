@@ -3,6 +3,8 @@ function renderAll() {
     if (typeof careerWatch === 'function') careerWatch(state);
     if (typeof schoolWatch === 'function') schoolWatch(state);
     const stage = getLifeStageInfo(state.age);
+    if (typeof syncCharacterBars === 'function') syncCharacterBars(state);
+    else if (typeof ensureCharacter === 'function') ensureCharacter(state);
     const prof = getLooksHealthProfile(state.stats.looks, state.stats.health);
     const charSVG = buildCharacterSVG(state.appearance, state.age, state.stats.looks, state.stats.health);
 
@@ -48,8 +50,6 @@ function renderAll() {
     document.getElementById('hud-cash').textContent = fmtMoney(state.cash);
     document.getElementById('hud-salary').textContent = `${fmtShortMoney(state.salary)}/yr`;
     document.getElementById('hud-networth').textContent = `NW ${fmtShortMoney(getNetWorth())}`;
-    if (typeof syncCharacterBars === 'function') syncCharacterBars(state);
-    else if (typeof ensureCharacter === 'function') ensureCharacter(state);
     document.getElementById('hud-avatar').innerHTML = charSVG;
     document.getElementById('hud-avatar').className = `w-11 h-11 rounded-2xl bg-gradient-to-br from-neoncyan/20 to-neonpurple/30 border-2 flex items-center justify-center overflow-hidden transition-all duration-300 ${prof.ringBorder}`;
     document.getElementById('pin-avatar-box').innerHTML = charSVG;
@@ -59,9 +59,15 @@ function renderAll() {
     appTag.className = `text-[9px] font-bold px-2 py-0.5 rounded-full border ${prof.badgeClass}`;
 
     ['smart', 'happy', 'looks', 'health', 'energy'].forEach(k => {
-        const v = clamp(state.stats[k] ?? 0);
+        let v = clamp(state.stats[k] ?? 0);
+        if (k === 'energy' && typeof currentEnergyCap === 'function') {
+            const cap = currentEnergyCap(state);
+            v = cap > 0 ? clamp(Math.round(((state.stats.energy || 0) / cap) * 100)) : 0;
+            document.getElementById(`val-${k}`).textContent = `${state.stats.energy || 0}`;
+        } else {
+            document.getElementById(`val-${k}`).textContent = `${v}%`;
+        }
         document.getElementById(`bar-${k}`).style.width = `${v}%`;
-        document.getElementById(`val-${k}`).textContent = `${v}%`;
     });
 
     const characterModal = document.getElementById('character-modal');

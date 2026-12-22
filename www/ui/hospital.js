@@ -175,13 +175,15 @@ if (!detectedDiseases.length) {
                 modStat('health', 18, { bypassCap: true });
                 if (Math.random() < d.cureChance) {
                     hs.diseases = hs.diseases.filter(x => x.id !== d.id);
-                    modStat('happy', 15, { bypassCap: true });
+                    modStat('happy', 8, { bypassCap: true });
                     addLog(`${d.specialistName} successfully cured your ${d.name}!`);
                     showToast(`Cured ${d.name}!`);
                 } else {
-                    addLog(`Received specialist treatment for ${d.name}. Symptoms stabilized (+18 Health).`);
-                    showToast('Condition stabilized (+18 Health)');
+                    d.treated = true;
+                    addLog(`Received specialist treatment for ${d.name}. The yearly hit is lighter now.`);
+                    showToast('Condition stabilized');
                 }
+                if (typeof applyCharacterBars === 'function') applyCharacterBars(state);
             },
             refresh: openHospitalDoctorsSubmenu
         });
@@ -196,7 +198,7 @@ renderSubmenuHeader(body, 'Alternative Doctors', 'Holistic & Traditional', 'text
 
 const alts = [
     { title: 'Acupuncture', desc: 'Meridian needle therapy to relieve tension & pain', cost: localCost(90), energy: 10, badge: '+10 Health +8 Happy', run: () => { modStat('health', 10); modStat('happy', 8); modStat('energy', 5); addLog('Completed an acupuncture session.'); showToast('+10 Health, +8 Happy'); } },
-    { title: 'Chiropractor', desc: 'Spinal alignment & posture adjustment', cost: localCost(110), energy: 10, badge: '+12 Health +6 Fit', run: () => { modStat('health', 12); modStat('athletic', 6); modStat('happy', 5); addLog('Visited a chiropractor for spinal adjustment.'); showToast('+12 Health, +6 Athletic'); } },
+    { title: 'Chiropractor', desc: 'Spinal alignment & posture adjustment', cost: localCost(110), energy: 10, badge: '+12 Health +6 Fit', run: () => { modStat('athletic', 6); modStat('happy', 5); addLog('Visited a chiropractor for spinal adjustment.'); showToast('+12 Health, +6 Athletic'); } },
     { title: 'Aura Cleanser', desc: 'Energy field balancing & spiritual stress relief', cost: localCost(75), energy: 5, badge: '+14 Happy', run: () => { modStat('happy', 14); modStat('health', 4); addLog('Had an aura cleansing session.'); showToast('+14 Happy!'); } },
     { title: 'Homeopathic Doctor', desc: 'Diluted natural remedies for gentle recovery', cost: localCost(85), energy: 8, badge: '+8 Health +6 Happy', run: () => { modStat('health', 8); modStat('happy', 6); addLog('Consulted a homeopathic doctor.'); showToast('+8 Health, +6 Happy'); } },
     { title: 'Ayurvedic Doctor', desc: 'Herbal dosha balancing & traditional vitality care', cost: localCost(100), energy: 10, badge: '+14 Health +4 Energy', run: () => { modStat('health', 14); modStat('happy', 6); modStat('energy', 4); addLog('Completed an Ayurvedic consultation and herbal regimen.'); showToast('+14 Health!'); } }

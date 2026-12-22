@@ -7,11 +7,11 @@ alwaysApply: true
 
 Before editing, read `docs/RULEBOOK.md`. It is the context for this game. Loop details live in `docs/CORE-LOOP.md`. Later phases live in `docs/ROADMAP.md`.
 
-- The core is frozen at `CORE_LOOP_VERSION` `1.1.0`. Do not edit `www/engine/life-cycle.js` or the year door in `www/engine/time-loop.js`. One year door: `ageUpFullYear` → `runPostAnnualYearTick`. Do not wrap `ageUpFullYear` from UI files.
+- The core loop version is `CORE_LOOP_VERSION` `1.2.0` for the KPI rewrite. One year door: `ageUpFullYear` → `runPostAnnualYearTick`. Do not wrap `ageUpFullYear` from UI files. After the 1.2.0 playthrough, freeze again unless the user asks.
 - Money numbers live outside that door. Tax, rent, and living are `content/economics.json`. Owned things and their yearly bills are `content/assets.json`. The year only subtracts the quote.
-- Birthday prompts use the choice card (`www/ui/choice-card.js`): NPC line, monologue, options, Randomise weighted by Smart, Happy, Looks, Health, Energy. Pack screens open only after a pick.
+- Birthday prompts use the choice card (`www/ui/choice-card.js`): NPC line, monologue, options, Randomise weighted by Savvy, Happy, Looks, Health, Energy. Pack screens open only after a pick.
 - Living saves are full state in `localStorage` (`www/engine/life-library.js`). Death writes a short cemetery archive and removes the playable file. Do not put a full life in the cemetery.
-- The character sheet is `docs/CHARACTER.md`. The ten metrics set Smart, Happy, Looks, and Health. Energy is not in that blend. The quiet-year fade is not running. Do not add that fade to the year door until the user asks to unfreeze.
+- The character sheet is `docs/CHARACTER.md`. The ten metrics set Savvy, Happy, Looks, and Health. Energy cap follows age, Fitness, Happy, and Health. The quiet-year fade is not running. Do not add that fade to the year door until the user asks to unfreeze.
 - Next work is the queue in `docs/ROADMAP.md`. Love is dating, sneaking, and a mistress (`content/love.json`). Divorce is the law pack (`content/law.json`): one courthouse payment, then debt if short. Do not put that bill on the year door. Family is the wedding, kids, and pregnancy. Do not mix them, and do not add a birthday card for any of them. Promotion ladders and era bases stay off the birthday.
 - Unfreeze only when the user asks. Then bump `CORE_LOOP_VERSION`, update CORE-LOOP.md, and play one full life.
 - The old build at `neon-life-simulator/v6.6.1` stays untouched.

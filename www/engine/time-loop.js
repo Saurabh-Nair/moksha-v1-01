@@ -47,8 +47,14 @@ function primaryAdvanceAction() {
     const tIdx = state.termIndex || 0;
     const tName = getCurrentTermName();
     state.termsCompleted = (state.termsCompleted || 0) + 1;
-    modStat('smart', tIdx === 3 ? 2 : 3);
-    modStat('happy', tIdx === 3 ? 6 : 1);
+    if (typeof nudgeCharacter === 'function') {
+        nudgeCharacter('knowledge', tIdx === 3 ? 1 : 2);
+        nudgeCharacter('cheer', tIdx === 3 ? 2 : 1);
+    } else {
+        modStat('smart', tIdx === 3 ? 1 : 2);
+        modStat('happy', tIdx === 3 ? 2 : 1);
+    }
+    if (typeof tickStress === 'function') tickStress(state, 2);
     updateGPAForTerm();
     const gradeInfo = getFormattedGradeInfo(state);
 
@@ -130,6 +136,7 @@ const BITLIFE_CORE_LOOP = {
         }
 
         s.cash = 0;
+        s._missedBillYear = s.age;
         if (!s.movedOut) addLog(`Couldn't cover ${fmtMoney(living)} in living costs. Your parents covered the rest.`);
         else addLog(`Couldn't cover ${fmtMoney(living)} in living costs.`);
         const dip = rules && typeof rules.shortfallHappy === 'number' ? rules.shortfallHappy : -4;
@@ -163,11 +170,12 @@ function processYearlyHousing() {
         } else {
             state.housingType = 'shelter';
             state.housingLifestyle = null;
-            modStat('happy', -8);
+            state._missedBillYear = state.age;
+            modStat('happy', -4);
             addLog("Couldn't afford rent — moved into a free shelter.");
         }
     } else if (state.housingType === 'shelter') {
-        modStat('happy', -6); modStat('health', -4); addLog("Spent the year at a community shelter.");
+        modStat('happy', -3); modStat('health', -2); addLog("Spent the year at a community shelter.");
     }
 }
 
@@ -187,7 +195,10 @@ function ageUpFullYear() {
     }
 
     const era = resolveLifeEra(state);
-    state.stats.energy = era.energyRecovery;
+    if (typeof refillEnergyForYear === 'function') refillEnergyForYear(state);
+    else state.stats.energy = era.energyRecovery;
+    if (typeof tickStress === 'function') tickStress(state, 3);
+    if (typeof tickChronicStressYears === 'function') tickChronicStressYears(state);
     if (era.fameDecay > 0 || era.fameFloor > 0) {
         state.fame = Math.max(era.fameFloor || 0, (state.fame || 0) - (era.fameDecay || 0));
     }
@@ -205,6 +216,7 @@ function ageUpFullYear() {
 
     addLog(`Turned ${state.age} (${BITLIFE_CORE_LOOP.getLifePhase(state.age, state)} • ${era.titleCase}).`);
 
+    if (typeof applyCharacterBars === 'function') applyCharacterBars(state);
     if (checkMortalityAfterYear()) return;
     if (state.age >= 18) handleAge18Transition();
     if (!state.isDead && typeof runPostAnnualYearTick === 'function') {
@@ -238,7 +250,11 @@ function modStatLegacyUnused(stat, delta) {
 
 function getNetWorth() {
     const assetSum = (state.assets || []).reduce((acc, a) => acc + (a.value || 0), 0);
-    return state.cash + assetSum - (state.debt || 0);
+    const loanSum = (state.personalLoans || []).reduce((acc, loan) => {
+        if (!loan || loan.status !== 'active') return acc;
+        return acc + (loan.remaining || 0);
+    }, 0);
+    return state.cash + assetSum - (state.debt || 0) - loanSum;
 }
 
 function getEducationLabel() {

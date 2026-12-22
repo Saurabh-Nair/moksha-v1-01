@@ -647,7 +647,8 @@ function careerExtraWork(s = state) {
     post.streak = post.lastWorkAge === (s.age || 0) - 1 ? (post.streak || 0) + 1 : 1;
     post.lastWorkAge = s.age;
     post.stress = clamp((post.stress || 0) + 6);
-    if (s.stats) s.stats.energy = clamp((s.stats.energy || 0) - 12);
+    if (typeof modStat === 'function') modStat('energy', -12);
+    else if (s.stats) s.stats.energy = clamp((s.stats.energy || 0) - 12);
     const sore = careerNoteEnmity(post, 'work');
     addLog(`Put in extra work. The review will see it. ${sore}`);
     showToast('Extra work is on the year');

@@ -23,7 +23,7 @@ function getActionsForLocation(locKey) {
             acts.push({ title: "Change Housing (Shelter / Rent / Buy)", desc: "Switch between free shelter, rental, or home purchase", cost: 0, energy: 5, badge: "Housing", run: () => { closeLocationModal(); openHousingModal("Housing Options", "Choose a free shelter, rent a place, or buy a home."); } });
         }
         acts.push({ title: "Rest & Recharge", desc: "Recover energy and mood", cost: 0, energy: -35, badge: "+35 Energy", run: () => { modStat('happy', 6); addLog("Rested and recharged energy."); showToast("+35 Energy!"); } });
-        acts.push({ title: "Self-Study", desc: "Boost Smart", cost: 0, energy: 15, badge: "+Smart", run: () => { modStat('smart', 8); addLog("Spent time studying."); showToast("+Smart!"); } });
+        acts.push({ title: "Self-Study", desc: "Boost Savvy", cost: 0, energy: 15, badge: "+Savvy", run: () => { modStat('smart', 8); addLog("Spent time studying."); showToast("+Savvy!"); } });
         return acts;
     }
     if (locKey === 'parentsHouse') {
@@ -64,7 +64,7 @@ function getActionsForLocation(locKey) {
     }
     if (locKey === 'maternalGPHouse' || locKey === 'paternalGPHouse') {
         const sideLabel = locKey === 'maternalGPHouse' ? 'Maternal' : 'Paternal';
-        return [{ title: `Visit ${sideLabel} Grandparents`, desc: `Spend quality time with your ${sideLabel.toLowerCase()} grandparents`, cost: 0, energy: 10, badge: "+Smart +Happy", run: () => {
+        return [{ title: `Visit ${sideLabel} Grandparents`, desc: `Spend quality time with your ${sideLabel.toLowerCase()} grandparents`, cost: 0, energy: 10, badge: "+Savvy +Happy", run: () => {
             getPeopleForLocation(locKey).forEach(g => modRelationship(g, 9));
             modStat('smart', 6); modStat('happy', 12);
             if (typeof nudgeCharacter === 'function') nudgeCharacter('generosity', 4);
@@ -85,7 +85,7 @@ function getActionsForLocation(locKey) {
     if (locKey === 'park') {
         return [
             { title: "Walk & Jog in Park", desc: "Boost Happy, Health & Athletics", cost: 0, energy: 10, badge: "+Happy +Fit", run: () => {
-                modStat('happy', 8); modStat('health', 4); modStat('athletic', 5);
+                modStat('happy', 8); modStat('athletic', 5);
                 addLog("Spent time outdoors at the park."); showToast("Refreshed at the park!");
             } },
             { title: "See who's at the park", desc: "You might meet someone. They can still say no.", cost: 0, energy: 6, minAge: 16, badge: "Meet", run: () => { if (typeof loveMeetSomeone === 'function') loveMeetSomeone('park', 'park'); } },
@@ -106,10 +106,10 @@ function getActionsForLocation(locKey) {
         if (isInActiveSchool()) {
             schoolActs.push({
                 title: "Study Harder",
-                desc: "Intensive study session • Boosts Smart & GPA/Grades",
+                desc: "Intensive study session • Boosts Savvy & GPA/Grades",
                 cost: 0,
                 energy: 15,
-                badge: "+Smart +GPA",
+                badge: "+Savvy +GPA",
                 run: () => {
                     modStat('smart', 7);
                     modStat('happy', -2);
@@ -117,7 +117,7 @@ function getActionsForLocation(locKey) {
                     const g = getFormattedGradeInfo(state);
                     addLog(`Studied harder at ${state.schoolName || state.courseName || 'School'} • Standing: ${g.text}.`);
                     updateSchoolSubHeader();
-                    showToast(`Smart +7 • ${g.text}`);
+                    showToast(`Savvy +7 • ${g.text}`);
                 }
             });
             schoolActs.push({
@@ -183,11 +183,11 @@ function getActionsForLocation(locKey) {
     }
     if (locKey === 'work') return [];
     if (locKey === 'gym') return [
-        { title: "Workout Session", desc: "Boost Health, Athletics & Looks (16+)", cost: localCost(25), energy: 20, minAge: 16, badge: "+Fit +Looks", run: () => { modStat('health', 10); modStat('athletic', 8); modStat('looks', 7); addLog("Completed a workout session."); showToast("+Fit +Looks!"); } },
+        { title: "Workout Session", desc: "Boost Health, Athletics & Looks (16+)", cost: localCost(25), energy: 20, minAge: 16, badge: "+Fit +Looks", run: () => { modStat('athletic', 8); addLog("Completed a workout session."); showToast("+Fit +Looks!"); } },
         { title: "See who's at the gym", desc: "You might meet someone. They can still say no.", cost: 0, energy: 6, minAge: 16, badge: "Meet", run: () => { if (typeof loveMeetSomeone === 'function') loveMeetSomeone('gym', 'gym'); } }
     ];
     if (locKey === 'library') return [
-        { title: "Read", desc: "Quiet time with a book", cost: 0, energy: 8, badge: "+Smart", run: () => { modStat('smart', 5); addLog("Read at the library."); showToast("+Smart"); } },
+        { title: "Read", desc: "Quiet time with a book", cost: 0, energy: 8, badge: "+Savvy", run: () => { modStat('smart', 5); addLog("Read at the library."); showToast("+Savvy"); } },
         { title: "See who's at the library", desc: "You might meet someone. They can still say no.", cost: 0, energy: 6, minAge: 16, badge: "Meet", run: () => { if (typeof loveMeetSomeone === 'function') loveMeetSomeone('library', 'library'); } }
     ];
     if (locKey === 'club') return [{ title: "Night Out", desc: "Boost Happy (18+)", cost: localCost(90), energy: 20, minAge: 18, badge: "+Happy", run: () => { modStat('happy', 18); if (typeof nudgeCharacter === 'function') nudgeCharacter('lust', 2); addLog("Had a night out at the club."); showToast("+Happy!"); if (typeof renderAll === 'function') renderAll(); } }];

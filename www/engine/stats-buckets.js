@@ -169,20 +169,36 @@ function applyBucketBoundedChange(container, field, rawDelta, periodKeyOrYear, r
     };
 }
 
-const CHARACTER_FEED = { smart: 'knowledge', happy: 'cheer', looks: 'charm', health: 'constitution' };
+const CHARACTER_FEED = { smart: 'knowledge', happy: 'cheer', looks: 'charm', health: 'fitness' };
 
 function modStat(stat, rawDelta, opts = {}) {
     if (!state.stats || typeof state.stats[stat] !== 'number') return 0;
     if (CHARACTER_FEED[stat] && typeof ensureCharacter === 'function' && typeof applyCharacterBars === 'function') {
         const before = state.stats[stat];
-        ensureCharacter(state);
+        const sheet = ensureCharacter(state);
         const feed = CHARACTER_FEED[stat];
-        const res = applyBucketBoundedChange(state.character, feed, rawDelta, getTimePeriodInfo().key, feed, opts);
+        let delta = rawDelta;
+        if (delta > 0 && typeof yearGainRoom === 'function') {
+            delta = Math.min(delta, yearGainRoom(sheet, feed));
+            if (delta <= 0) return 0;
+        }
+        const beforeTrait = sheet[feed];
+        const res = applyBucketBoundedChange(sheet, feed, delta, getTimePeriodInfo().key, feed, opts);
+        const moved = (sheet[feed] || 0) - (beforeTrait || 0);
+        if (moved > 0) sheet._yearGain[feed] = (sheet._yearGain[feed] || 0) + moved;
+        if (feed === 'fitness') state.stats.athletic = clamp(sheet.fitness);
         applyCharacterBars(state);
         if (!opts?.silentToast && res.blocked && res.reason === 'same_activity_redundant' && typeof showToast === 'function') {
             showToast(`No more ${stat} gain from this activity ${res.periodLabel || 'this period'} — try something else!`);
         }
         return (state.stats[stat] || 0) - before;
+    }
+    if (stat === 'energy' && typeof currentEnergyCap === 'function') {
+        const cap = currentEnergyCap(state);
+        const before = state.stats.energy || 0;
+        const next = Math.max(0, Math.min(cap, Math.round(before + rawDelta)));
+        state.stats.energy = next;
+        return next - before;
     }
     const res = applyBucketBoundedChange(state.stats, stat, rawDelta, getTimePeriodInfo().key, stat, opts);
     if (stat === 'athletic' && state.character && typeof applyCharacterBars === 'function') {
@@ -250,6 +266,10 @@ function updateGPAForTerm(bonus = 0) {
 
 function resetYearlyMetricCapsForNewYear(s = state) {
     s._yearBuckets = {};
+    if (s.character) {
+        s.character._yearGain = {};
+        s.character._yearGainAge = s.age || 0;
+    }
     const mt = ensureMetricTracking(s);
     mt.termKey = `${s.age || 0}_${s.termIndex || 0}`;
 
@@ -268,11 +288,14 @@ function resetYearlyMetricCapsForNewYear(s = state) {
     const streak = mt.domainStreakYears[top.key] || 0;
     if (streak >= 3 && mt.burnoutNoticeYear !== s.age) {
         mt.burnoutNoticeYear = s.age;
-        const extraDrift = Math.min(4, streak - 2);
-        const prevHappy = st.happy || 50;
-        st.happy = clamp(prevHappy - extraDrift);
-        if (st.happy < prevHappy && typeof addLog === 'function') {
-            addLog(`Age ${s.age}: ${streak} straight years focused on ${top.label} — slight fatigue (-${prevHappy - st.happy} Happy). Balance other areas!`);
+        const extraDrift = Math.min(3, streak - 2);
+        if (typeof nudgeCharacter === 'function') nudgeCharacter('cheer', -extraDrift, s);
+        else {
+            const prevHappy = st.happy || 50;
+            st.happy = clamp(prevHappy - extraDrift);
+        }
+        if (typeof addLog === 'function') {
+            addLog(`Age ${s.age}: ${streak} straight years focused on ${top.label} — a little fatigue. Balance other areas!`);
         }
     }
 

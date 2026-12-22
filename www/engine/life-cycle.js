@@ -1,5 +1,5 @@
 // Frozen orchestrator — see docs/CORE-LOOP.md. Bump CORE_LOOP_VERSION when this contract changes.
-const CORE_LOOP_VERSION = '1.1.0';
+const CORE_LOOP_VERSION = '1.2.0';
 
 function beginNewLifeSession(s = state) {
     ensureButterflyState(s);
@@ -33,8 +33,13 @@ function applySeniorYearDecline(s = state) {
     const healthLoss = Math.max(1, Math.round(healthRaw * (mods.post65HealthDeclineMult || 1)));
     const looksLoss = Math.max(0, Math.round(looksRaw * (mods.post65LooksDeclineMult || 1)));
 
-    modStat('health', -healthLoss, { silentToast: true });
-    if (looksLoss > 0) modStat('looks', -looksLoss, { silentToast: true });
+    if (typeof nudgeCharacter === 'function') {
+        nudgeCharacter('fitness', -Math.min(3, healthLoss), s);
+        if (looksLoss > 0) nudgeCharacter('charm', -Math.min(2, looksLoss), s);
+    } else {
+        modStat('health', -healthLoss, { silentToast: true });
+        if (looksLoss > 0) modStat('looks', -looksLoss, { silentToast: true });
+    }
 }
 
 const SUDDEN_FATAL_EVENTS = [
@@ -107,11 +112,10 @@ function processHospitalAnnualTick(s = state) {
             d.yearsHad = (d.yearsHad || 0) + 1;
         });
         const totalDmg = mildDmg + chronicDmg + seriousDmg;
+        if (typeof applyCharacterBars === 'function') applyCharacterBars(s);
         if (totalDmg > 0) {
-            const floor = seriousDmg > 0 ? 0 : 1;
-            s.stats.health = Math.max(floor, (s.stats.health || 0) - totalDmg);
-            addLog(`Health ${totalDmg > 0 ? '-' + totalDmg : '0'} from ${notes.join(', ')}.`);
-            if (s.stats.health <= 0 && seriousDmg > 0) {
+            addLog(`${notes.join(', ')} weighed on health this year.`);
+            if ((s.stats.health || 0) <= 0 && seriousDmg > 0) {
                 const killer = hs.diseases.find(d => (d.course || '') === 'serious') || hs.diseases[0];
                 triggerDeath(killer ? killer.name : 'Severe Illness');
                 return;
@@ -125,27 +129,30 @@ function processHospitalAnnualTick(s = state) {
         const longevityMult = typeof getLongevityHabitModifiers === 'function'
             ? getLongevityHabitModifiers(s).illnessChanceMult
             : 1;
-        const baseRisk = s.age >= 50 ? 0.12 : 0.08;
+        let baseRisk = s.age >= 50 ? 0.12 : 0.08;
+        const fitness = typeof sheetValue === 'function' ? sheetValue(s, 'fitness') : ((s.stats && s.stats.athletic) || 50);
+        const chronicYears = (s.character && s.character.chronicStressYears) || 0;
+        if (fitness < 40) baseRisk *= 1.35;
+        if (chronicYears >= 2) baseRisk *= 1.40;
         if (Math.random() < baseRisk * longevityMult) {
             const existingIds = new Set(hs.diseases.map(d => d.id));
             const pool = catalog.filter(d => !existingIds.has(d.id) && s.age >= (d.minAge || 0));
             if (pool.length) {
                 const picked = pickWeightedDisease(pool);
                 const course = picked.course || 'chronic';
-                const hit = picked.annualDamage || 0;
-                hs.diseases.push({ ...picked, detected: true, foundAge: s.age, yearsHad: 1 });
-                if (hit > 0) s.stats.health = Math.max(course === 'serious' ? 0 : 1, (s.stats.health || 0) - hit);
+                hs.diseases.push({ ...picked, detected: true, foundAge: s.age, yearsHad: 1, treated: false });
+                if (typeof applyCharacterBars === 'function') applyCharacterBars(s);
                 if (!s.pendingSymptomId) s.pendingSymptomId = picked.id;
                 if (course === 'mild') {
-                    addLog(`You came down with ${picked.name} (-${hit} Health). It should pass without a doctor.`);
+                    addLog(`You came down with ${picked.name}. It should pass without a doctor.`);
                 } else if (course === 'serious') {
-                    addLog(`${picked.name} (-${hit} Health). See a doctor, or it keeps costing health.`);
+                    addLog(`${picked.name} settled in. See a doctor, or it keeps costing health.`);
                     if ((s.stats.health || 0) <= 0) {
                         triggerDeath(picked.name);
                         return;
                     }
                 } else {
-                    addLog(`${picked.name} (-${hit} Health). It will linger until a doctor treats it.`);
+                    addLog(`${picked.name} will linger until a doctor treats it.`);
                 }
             }
         }
@@ -375,6 +382,9 @@ function runPostAnnualYearTick(s = state, options = {}) {
         BITLIFE_CORE_LOOP.stepAnnualHealthAndMortality(s);
         if (s.isDead) return;
     }
+
+    if (typeof applyCharacterBars === 'function') applyCharacterBars(s);
+    if (typeof tickStress === 'function') tickStress(s, 2);
 
     if (tryButterfly && typeof selectDeterministicEvent === 'function') {
         const ev = selectDeterministicEvent(s);

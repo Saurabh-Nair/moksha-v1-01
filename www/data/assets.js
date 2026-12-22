@@ -82,6 +82,7 @@ function chargeOwnedAssets(s = state) {
         return;
     }
     s.cash = 0;
+    s._missedBillYear = s.age;
     if (typeof addLog === 'function') addLog(`Couldn't cover ${fmtMoney(total)} in asset upkeep (${names.join(', ')}).`);
     const dip = typeof catalog.shortfallHappy === 'number' ? catalog.shortfallHappy : -2;
     if ((s.age || 0) >= 18 && dip !== 0 && typeof modStat === 'function') {

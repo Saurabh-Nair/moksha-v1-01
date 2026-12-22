@@ -32,7 +32,7 @@ function renderCharacterSheet() {
     if (bars) {
         const note = document.createElement('p');
         note.className = 'text-[10px] text-slate-400 pt-1';
-        note.textContent = `Sets Smart ${bars.smart}, Happy ${bars.happy}, Looks ${bars.looks}, Health ${bars.health}. Energy stays separate.`;
+        note.textContent = `Sets Savvy ${bars.smart}, Happy ${bars.happy}, Looks ${bars.looks}, Health ${bars.health}. Energy cap ${typeof currentEnergyCap === 'function' ? currentEnergyCap(state) : 100}.`;
         box.appendChild(note);
     }
     renderSexualityControls(box, state);

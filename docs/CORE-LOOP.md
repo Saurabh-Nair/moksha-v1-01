@@ -1,8 +1,8 @@
 # MOKSHA — Core loop (frozen)
 
-**Version:** `1.1.0` (`CORE_LOOP_VERSION` in `www/engine/life-cycle.js`)
+**Version:** `1.2.0` (`CORE_LOOP_VERSION` in `www/engine/life-cycle.js`)
 
-Frozen. The one life below is the contract. Do not edit `life-cycle.js` or the year door in `time-loop.js` to add a feature. Content and menus extend the life from outside. Unfreeze only when the user asks: bump the version, write the change here, and play one full life from birth through death.
+The KPI rewrite opened this loop. Savvy, Happy, Looks, and Health are derived. The birthday refills Energy toward an age cap. Illness writes the disease list; Health is recalculated. School terms still do not run the full year. After the playthrough for this version, freeze again.
 
 ## Player journey (one loop)
 
@@ -28,7 +28,7 @@ UI files may **add menus** (hospital submenus, class rosters) but must **not** w
 ## Extension points (safe for later packs)
 
 - `content/events.json`, `content/careers.json`, `content/economics.json`, `data/*.js`
-- Each adult year pays salary, then tax, then living costs, then rent × 12 if renting, then the yearly bill on anything owned. Tax is marginal bands for the country, plus that state, plus that city, from `content/economics.json`. Monthly rent is the country base × state × city × lifestyle (0.75 / 0.90 / 1.00 / 1.15 / 1.25). Living each month is 0.40 of that rent, then × 12. Asset prices and their yearly bills live in `content/assets.json`. Smart, Happy, Looks, and Health are re-derived from the character sheet in [CHARACTER.md](CHARACTER.md) when the screen refreshes. Energy is not. This frozen tick still refills Energy and does not fade those skills. Love is dating, sneaking, and a mistress, outside this clock: the birthday does not open a love card. A divorce is a one-time ruling from `content/law.json`, paid when the court card is accepted, not by the year. Engagement, the wedding, kids, and pregnancy are the family pack and are not on this clock.
+- Each adult year pays salary, then tax, then living costs, then rent × 12 if renting, then the yearly bill on anything owned. Tax is marginal bands for the country, plus that state, plus that city, from `content/economics.json`. Monthly rent is the country base × state × city × lifestyle (0.75 / 0.90 / 1.00 / 1.15 / 1.25). Living each month is 0.40 of that rent, then × 12. Asset prices and their yearly bills live in `content/assets.json`. Savvy, Happy, Looks, and Health are re-derived from the character sheet in [CHARACTER.md](CHARACTER.md) when the screen refreshes. Energy refills toward the age cap on the birthday. A school term does not refill Energy. The quiet-year fade is still off. Love is dating, sneaking, and a mistress, outside this clock: the birthday does not open a love card. A divorce is a one-time ruling from `content/law.json`, paid when the court card is accepted, not by the year. Engagement, the wedding, kids, and pregnancy are the family pack and are not on this clock.
 - `ui/locations.js` — new `getActionsForLocation` entries via data later
 - `ui/hooks.js` — extra action menus only
 - `ui/hospital.js` — hospital UI only

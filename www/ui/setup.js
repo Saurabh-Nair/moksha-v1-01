@@ -397,7 +397,8 @@ function startNewCustomLife() {
     state.logs = [{ age: state.age, text: `Started life as ${fullName} (${state.race}, ${sexualityLabel(state.sexuality)}) in ${setupConfig.city}, ${cData.label}.` }];
     if (typeof storyOpenBirth === 'function') storyOpenBirth(state);
     if (typeof ensureCharacter === 'function') ensureCharacter(state);
-    if (typeof applyCharacterBars === 'function') applyCharacterBars(state);
+    if (typeof syncCharacterBars === 'function') syncCharacterBars(state);
+    else if (typeof applyCharacterBars === 'function') applyCharacterBars(state);
 
     document.getElementById('setup-page-2').classList.add('hidden');
     document.getElementById('setup-page-2').classList.remove('flex');

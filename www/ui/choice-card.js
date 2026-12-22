@@ -72,7 +72,7 @@ function openChoiceCard(card) {
     realChoices.forEach((choice, index) => {
         addButton(`${index + 1}. ${choice.label}`, choice.detail || '', choice.run, 'choice');
     });
-    addButton('Randomise', 'Weighted by Smart, Happy, Looks, Health, and Energy', () => {
+    addButton('Randomise', 'Weighted by Savvy, Happy, Looks, Health, and Energy', () => {
         const picked = pickWeightedChoice(realChoices, state);
         if (!picked) return;
         addLog(`Went with the gut read: ${picked.label}.`);

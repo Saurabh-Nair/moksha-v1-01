@@ -18,7 +18,14 @@ const BUCKET_CONFIG = {
     health:       { bucket: 'health',       maxSameActivity: 2, perActionCap: 8,    annualGainCap: 1000, minVal: 0, maxVal: 100, decimals: 0 },
     athletic:     { bucket: 'athletic',     maxSameActivity: 2, perActionCap: 8,    annualGainCap: 1000, minVal: 0, maxVal: 100, decimals: 0 },
     energy:       { bucket: 'energy',       maxSameActivity: 6, perActionCap: 40,   annualGainCap: 1000, minVal: 0, maxVal: 100, decimals: 0 },
-    relationship: { bucket: 'relationship', maxSameActivity: 2, perActionCap: 8,    annualGainCap: 1000, minVal: 0, maxVal: 100, decimals: 0 }
+    relationship: { bucket: 'relationship', maxSameActivity: 2, perActionCap: 8,    annualGainCap: 1000, minVal: 0, maxVal: 100, decimals: 0 },
+    knowledge:    { bucket: 'knowledge',    maxSameActivity: 2, perActionCap: 4,    annualGainCap: 8,    minVal: 0, maxVal: 100, decimals: 0 },
+    street:       { bucket: 'street',       maxSameActivity: 2, perActionCap: 4,    annualGainCap: 8,    minVal: 0, maxVal: 100, decimals: 0 },
+    cheer:        { bucket: 'cheer',        maxSameActivity: 2, perActionCap: 4,    annualGainCap: 8,    minVal: 0, maxVal: 100, decimals: 0 },
+    charm:        { bucket: 'charm',        maxSameActivity: 2, perActionCap: 4,    annualGainCap: 8,    minVal: 0, maxVal: 100, decimals: 0 },
+    fitness:      { bucket: 'fitness',      maxSameActivity: 2, perActionCap: 4,    annualGainCap: 8,    minVal: 0, maxVal: 100, decimals: 0 },
+    constitution: { bucket: 'constitution', maxSameActivity: 2, perActionCap: 4,    annualGainCap: 8,    minVal: 0, maxVal: 100, decimals: 0 },
+    willpower:    { bucket: 'willpower',    maxSameActivity: 2, perActionCap: 4,    annualGainCap: 8,    minVal: 0, maxVal: 100, decimals: 0 }
 };
 
 const ERA_CONFIG = {

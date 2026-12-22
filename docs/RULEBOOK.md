@@ -3,14 +3,14 @@
 Read this file first after any gap. It is the context for how the game works, which files to edit, and which files to leave alone. The loop contract in detail is [CORE-LOOP.md](CORE-LOOP.md). Later work is listed in [ROADMAP.md](ROADMAP.md).
 
 **App version:** `1.0.1` in `www/data/config.js` (`APP_CONFIG`).
-**Core loop version:** `CORE_LOOP_VERSION` `1.1.0` in `www/engine/life-cycle.js`. Frozen. Do not edit `life-cycle.js` or the year door in `time-loop.js` unless the user asks to unfreeze. Unfreezing means a version bump, an update to CORE-LOOP.md, and one full life from birth through death.
+**Core loop version:** `CORE_LOOP_VERSION` `1.2.0` in `www/engine/life-cycle.js`. The KPI rewrite opened the year door for Energy cap refill, derived bars, and illness hits. After this lands, freeze again unless the user asks.
 **Git:** this folder is its own repo. `main` commit history is the backup. Before a risky change, commit the working game. To undo a bad update, check out the earlier commit. Do not edit the old single-file build at `neon-life-simulator/v6.6.1`.
 
 ## What this is
 
 A BitLife-style life sim. One life runs setup → play → age or school terms → death → new life. Vanilla JS, no bundler, no modules. Scripts load in the order listed at the bottom of `www/index.html`. Tailwind, Font Awesome, and fonts come from a CDN. Capacitor `webDir` is `www`. App id `com.moksha.lifesim`.
 
-The five HUD KPIs are Smart, Happy, Looks, Health, and Energy. `athletic` exists in state but is not one of those five. Changes go through `modStat` / `modRelationship` in `www/engine/stats-buckets.js`.
+The five HUD KPIs are Savvy, Happy, Looks, Health, and Energy. Savvy still lives on `stats.smart` in the save. `athletic` exists in state and feeds Fitness. Changes go through `modStat` / `modRelationship` in `www/engine/stats-buckets.js`. Bars are calculated. They are not written by hand.
 
 ## Edit this / leave this
 
@@ -34,7 +34,7 @@ The next queue lives in [ROADMAP.md](ROADMAP.md). Work that list. Do not open th
 
 `ageUpFullYear` in `time-loop.js` is the only full-year door. This order is the freeze:
 
-1. Age goes up by one. Energy refills from the era. Senior decline runs if it applies.
+1. Age goes up by one. Energy cap walks toward the age target by at most 3, then Energy refills toward that cap. Senior decline nudges Fitness and Charisma. Stress walks toward its target.
 2. NPCs age. Relationships drift.
 3. `stepAnnualFinances`: salary if employed, then income tax, then living if 18 or older.
 4. `processYearlyHousing`: a year of rent if renting, or the shelter hit. Then `chargeOwnedAssets` subtracts the yearly bills from `content/assets.json`.
@@ -92,7 +92,7 @@ Do not resume a save with `lifeStarted` false. That flag is what separates a rea
 
 Love is its own pack (`content/love.json`): layered dating. A kiss while you already have someone is a warning, then a chance they find out. A mistress is a separate person and does not take the partner slot. The phone holds Rinder and Messages. The law pack (`content/law.json`) has one ruling so far: divorce is a one-time courthouse payment, and anything unpaid becomes debt. The year does not bill it. Engagement, the wedding, kids, and pregnancy belong to the family pack. Do not put any of these on the birthday card.
 
-The character sheet is [CHARACTER.md](CHARACTER.md). The ten metrics set Smart, Happy, Looks, and Health. Energy is not in that blend. Volume and streak will slow how fast a practiced skill rusts on a quiet year. That fade is not running. Turning it on is an unfreeze.
+The character sheet is [CHARACTER.md](CHARACTER.md). The ten metrics set Savvy, Happy, Looks, and Health. Energy cap follows age, Fitness, Happy, and Health. Volume and streak will slow how fast a practiced skill rusts on a quiet year. That fade is not running.
 
 These stay off the birthday until the roadmap queue reaches them: job promotion, stress, and firing; era bases; rivalry as a mode of one relationship; one action door; split `renderAll`; debounced save; TypeScript; save migration across app versions. Do not fold them into a prompt or a content edit.
 

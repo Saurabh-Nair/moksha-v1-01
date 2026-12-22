@@ -1,20 +1,20 @@
 # Character sheet
 
-The player sees five bars: Smart, Happy, Looks, Health, and Energy. Smart, Happy, Looks, and Health are a blend of the ten metrics and the born body. Energy is not in that blend. It stays the tank the birthday refills. Later, Energy becomes its own composite: all ten metrics, age, and exhaustion.
+The player sees five bars: Savvy, Happy, Looks, Health, and Energy. Savvy, Happy, Looks, and Health are calculated from the sheet. Energy is the tank. Its cap grows with age, peaks around 25–30, then holds or slips with Fitness, Happy, and Health, and falls more each decade after 50.
 
-The fade on a quiet year is still not running. Turning that on is an unfreeze.
+The fade on a quiet year is still not running.
 
 ## Ten metrics
 
 | Metric | Starts | What moves it |
 |---|---|---|
 | Knowledge | Rolled, tugged a little toward a parent | Study, reading, a course, skilled work. Idle years rust it |
-| Street smarts | Rolled apart from Knowledge | The alley, work politics, surviving a con, getting away with a lie. Idle years rust it |
+| Instinct | Rolled apart from Knowledge | The alley, a rumor, a bad deal, the room at work. A book year does not raise it. Idle years rust it |
 | Lust | 50. No parent, no birthday | Lean in, a hookup, a mistress, sneaking, flirt, a night out. Stopping or walking away lowers it |
 | Willpower | Rolled | Finishing a year you started. Quitting, an affair, or breaking your own word lowers it |
 | Generosity | Rolled | Gifts, helping family, time with a child. Insults, cheating, and hoarding lower it |
 | Cheer | Rolled | Friends, a steady home, a win. Grief, debt, shelter, guilt, and illness lower it |
-| Charm | Rolled | Time with people, a flirt that works, a public job. Isolation, insults, and a scandal lower it. Idle years rust it |
+| Charisma | Rolled | Time with people, a flirt that works, a public job. Isolation, insults, and a scandal lower it. Idle years rust it |
 | Ambition | 50. No parent, no birthday | Enroll, take a job, switch jobs. Quitting lowers it. A later business or fame chase will write it the same way |
 | Fitness | The athletic value already stored | Gym, a walk, a jog. Idle years rust it |
 | Notoriety | 0, and a tag | Public work, scandal, or a crime that gets out. A quiet year fades the number. The tag stays until a new cause: respected, mixed, or infamous |
@@ -29,32 +29,30 @@ These are the body the five bars already start from. They are not extra personal
 
 | Anchor | What it is |
 |---|---|
-| Face | The looks rolled at birth. It barely moves |
-| Constitution | The health rolled at birth. Age and illness, when the core is opened for them, hit this |
-| Stamina | The energy tank. On a birthday it refills toward the era recovery. It does not rust like a skill |
+| Face | Hidden. Dating odds may read it. The Looks bar does not |
+| Constitution | Kept on old saves. Health no longer reads it |
+| Stamina | The energy tank. The birthday refills it toward the age cap |
 
 ## How the bars are calculated
 
-Smart, Happy, Looks, and Health are integers from 0 to 100, recalculated from the sheet. Energy is left alone.
+Savvy, Happy, Looks, and Health are integers from 0 to 100, recalculated from the sheet. A choice writes a trait. The bar is never edited on its own.
 
 ```
-Smart  = round(0.60 × Knowledge + 0.40 × Street smarts)
+Savvy = round(0.60 × Knowledge + 0.40 × Instinct)
+Looks = round(0.55 × Fitness + 0.45 × Charisma)
 
-willShown = Willpower − max(0, (Lust − 50) × 0.15)
-notorietyMood = 0
-  respected: + min(8, round(Notoriety × 0.08))
-  mixed:       0
-  infamous:  − min(12, round(Notoriety × 0.12))
-Happy  = round(0.50 × Cheer + 0.25 × willShown + 0.15 × Generosity + 0.10 × Charm + notorietyMood)
+bond = partner, else parents if under 18, else best friend, else parents, else 28
+standing = 62 if age ≤ 4; school GPA; job review; 36 if unemployed adult; 58 if retired
+HappyRaw = 0.40×Cheer + 0.22×Willpower + 0.23×bond + 0.15×standing
+HappyCap = clamp(100 − 0.85 × max(0, Stress − 30), 28, 100)
+Happy = min(HappyRaw, HappyCap)
 
-Looks  = round(0.45 × Face + 0.30 × Charm + 0.25 × Fitness)
-
-Health = round(0.40 × Constitution + 0.40 × Fitness + 0.20 × Cheer)
-
-Energy is not calculated here.
+stressHit = round(max(0, Stress − 40) × 0.15)
+illnessHit = disease damage, treated at half; serious adds 2 per year after the first
+Health = clamp(0.60×Fitness + 0.40×Happy − stressHit − illnessHit)
 ```
 
-Lust at 50 changes nothing. Lust at 90 pulls the Willpower piece of Happy down by 6 before the weight is applied. Ambition does not move Energy. A master of the gym raises Health and Looks through Fitness. The birthday still refills Energy on its own.
+A master of the gym raises Health and Looks through Fitness. The birthday refills Energy toward the age cap. A school term does not refill Energy.
 
 A fast event writes the metric, then the bar is recalculated. A kiss raises Cheer. A degree raises Knowledge. The bar is not edited on its own once this sheet is on.
 
@@ -138,7 +136,7 @@ Lust, Ambition, Willpower, Generosity, and Cheer do not rust because a year was 
 
 ## What the packs read
 
-The packs read the ten metrics. They do not read Smart, Happy, Looks, or Health as inputs, because those four are the output.
+The packs read the ten metrics. They do not read Savvy, Happy, Looks, or Health as inputs, because those four are the output.
 
 | Pack | Reads |
 |---|---|

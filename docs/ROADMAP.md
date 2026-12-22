@@ -1,8 +1,8 @@
 # After the freeze — what to work next
 
-The core is frozen at `1.1.0`. See [CORE-LOOP.md](CORE-LOOP.md). Do not open `life-cycle.js` or the year door in `time-loop.js` for any item below.
+The KPI rewrite is on `1.2.0`. See [CORE-LOOP.md](CORE-LOOP.md). After that playthrough, freeze again. Do not open `life-cycle.js` or the year door in `time-loop.js` for any item below.
 
-The character sheet is locked in [CHARACTER.md](CHARACTER.md). Do not build it inside the birthday. The fade, and deriving the five bars from that sheet, wait for an unfreeze. Sexuality is separate from those ten metrics: a 0–100 spectrum set at birth. 0–40 is straight, 41–70 is bisexual, 71–100 is gay. From 18 it can move between those three bands. The band decides who a flirt and the love pack will approach. Play setup starts at birth with a random family. Starting age and family background stay on the testing setup.
+The character sheet is locked in [CHARACTER.md](CHARACTER.md). Savvy, Happy, Looks, and Health are derived from that sheet. The quiet-year fade is still off. Sexuality is separate from those ten metrics: a 0–100 spectrum set at birth. 0–40 is straight, 41–70 is bisexual, 71–100 is gay. From 18 it can move between those three bands. The band decides who a flirt and the love pack will approach. Play setup starts at birth with a random family. Starting age and family background stay on the testing setup.
 
 Love is the pack in progress. Family is a separate pack and stays later. The other items wait their turn.
 

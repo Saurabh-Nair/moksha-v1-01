@@ -95,7 +95,6 @@ function schoolPractice(s = state) {
     }
     life.practice += 1;
     schoolNudge(act.stat, 2, s);
-    if (act.stat === 'fitness' && typeof modStat === 'function') modStat('health', 2);
     addLog(`Practiced ${act.name}. ${life.practice} this year.`, 'The streak is the only way up.');
     showToast(`${act.name} practice`);
     if (typeof renderAll === 'function') renderAll();
