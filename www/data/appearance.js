@@ -28,8 +28,26 @@ const APPEARANCE_OPTIONS = {
     facialHair: ['Clean', 'Stubble', 'Goatee', 'Full Beard', 'Mustache', 'Van Dyke', 'Chinstrap', 'Mutton Chops', 'Circle Beard', 'Heavy Stubble', 'Anchor'],
     mouth: ['Smile', 'Smirk', 'Neutral', 'Grin', 'Soft Smile', 'Closed'],
     glasses: ['None', 'Rectangular', 'Round', 'Aviators', 'Cyber Shades', 'Thin Metal', 'Cat Eye'],
-    hat: ['None', 'Cap', 'Beanie', 'Crown', 'Headscarf']
+    hat: ['None', 'Cap', 'Beanie', 'Crown', 'Headscarf'],
+    portraitBg: [
+        { name: 'Night', top: '#2c3b56', bottom: '#1c273b' },
+        { name: 'Ivory', top: '#f4efe6', bottom: '#e4d8c8' },
+        { name: 'Sand', top: '#e8c9a0', bottom: '#d4ae7e' },
+        { name: 'Sky', top: '#9ec9e8', bottom: '#6fa4cc' },
+        { name: 'Sage', top: '#b7c9b0', bottom: '#8eaa86' },
+        { name: 'Clay', top: '#d7a48a', bottom: '#b87d64' },
+        { name: 'Lilac', top: '#c9b6e4', bottom: '#a48cc8' },
+        { name: 'Rose', top: '#e8b4c0', bottom: '#d08a9a' },
+        { name: 'Teal', top: '#1f6f78', bottom: '#134850' },
+        { name: 'Charcoal', top: '#3a3f4a', bottom: '#23262e' }
+    ]
 };
+
+function portraitBgChoice(app) {
+    const list = APPEARANCE_OPTIONS.portraitBg;
+    const idx = app && Number.isInteger(app.bgIdx) ? app.bgIdx : 0;
+    return list[idx] || list[0];
+}
 
 const RACE_RULES = {
     'South Asian': {

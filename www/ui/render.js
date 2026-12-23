@@ -50,6 +50,22 @@ function renderAll() {
     }
 
     document.getElementById('footer-rel-count').textContent = getTotalRelationshipsCount(state);
+    const phoneBtn = document.getElementById('btn-phone');
+    const phoneIcon = document.getElementById('btn-phone-icon');
+    const phoneLabel = document.getElementById('btn-phone-label');
+    const phoneOpen = typeof phoneUnlocked === 'function' ? phoneUnlocked(state) : (state.age || 0) >= 10;
+    if (phoneBtn) {
+        phoneBtn.title = phoneOpen ? 'Phone' : 'Phone unlocks at age 10';
+        phoneBtn.className = phoneOpen
+            ? 'absolute right-2.5 bg-appbg/95 hover:bg-surface border border-neonpink/45 hover:border-neonpink rounded-2xl px-2.5 py-1.5 flex flex-col items-center justify-center transition group'
+            : 'absolute right-2.5 bg-appbg/70 border border-slate-700 rounded-2xl px-2.5 py-1.5 flex flex-col items-center justify-center transition opacity-60';
+    }
+    if (phoneIcon) {
+        phoneIcon.className = phoneOpen
+            ? 'fa-solid fa-mobile-screen text-neonpink text-sm group-hover:scale-110 transition'
+            : 'fa-solid fa-lock text-slate-400 text-sm';
+    }
+    if (phoneLabel) phoneLabel.textContent = phoneOpen ? 'Phone' : 'Age 10';
     renderLifeFeed();
     if (!document.getElementById('relationships-drawer').classList.contains('hidden')) {
         renderRelationshipsDrawer();

@@ -407,6 +407,10 @@ function renderCareerPage() {
 
 function openJobsApp() {
     if (state.isDead) { showToast('This life has ended.'); return; }
+    if (typeof phoneUnlocked === 'function' && !phoneUnlocked(state)) {
+        showToast('Phone unlocks at age 10');
+        return;
+    }
     if (typeof openPhone === 'function') openPhone();
     jobBoardDomain = null;
     if (typeof phoneShow === 'function') phoneShow('jobs');

@@ -449,14 +449,23 @@ function closePhone() {
     if (modal) modal.classList.add('hidden');
 }
 
+function phoneUnlocked(s = state) {
+    return Boolean(s && (s.age || 0) >= 10);
+}
+
 function openPhone() {
     if (state.isDead) { showToast('This life has ended.'); return; }
+    if (!phoneUnlocked(state)) {
+        showToast('Phone unlocks at age 10');
+        return;
+    }
     phoneShow('home');
     document.getElementById('phone-modal').classList.remove('hidden');
 }
 
 function openPhoneApp(app) {
     openPhone();
+    if (!phoneUnlocked(state) || state.isDead) return;
     if (app === 'rinder') openRinder();
     if (app === 'messages') openPhoneMessages();
 }

@@ -14,7 +14,7 @@ let setupConfig = {
     previewHealth: 95,
     appearance: {
         skinIdx: 4, hairStyleIdx: 3, hairColorIdx: 0, eyeColorIdx: 0,
-        eyebrowsIdx: 1, facialHairIdx: 0, mouthIdx: 0, glassesIdx: 0, hatIdx: 0
+        eyebrowsIdx: 1, facialHairIdx: 0, mouthIdx: 0, glassesIdx: 0, hatIdx: 0, bgIdx: 0
     }
 };
 

@@ -252,6 +252,21 @@ function renderAppearanceSwatches() {
         skinBox.appendChild(btn);
     });
 
+    const bgBox = document.getElementById('swatches-bg');
+    if (bgBox) {
+        bgBox.innerHTML = '';
+        if (setupConfig.appearance.bgIdx == null) setupConfig.appearance.bgIdx = 0;
+        APPEARANCE_OPTIONS.portraitBg.forEach((bg, idx) => {
+            const btn = document.createElement('button');
+            btn.type = "button";
+            btn.title = bg.name;
+            btn.className = `h-7 rounded-lg border-2 transition ${setupConfig.appearance.bgIdx === idx ? 'border-neoncyan scale-110' : 'border-slate-700'}`;
+            btn.style.background = `linear-gradient(to bottom, ${bg.top}, ${bg.bottom})`;
+            btn.onclick = () => { setupConfig.appearance.bgIdx = idx; renderAppearanceSwatches(); updateAppearancePreview(); };
+            bgBox.appendChild(btn);
+        });
+    }
+
     const hcBox = document.getElementById('swatches-hairColor');
     hcBox.innerHTML = '';
     APPEARANCE_OPTIONS.hairColor.forEach((h, idx) => {
@@ -297,6 +312,7 @@ function randomizeAppearance() {
     a.mouthIdx = randInt(0, APPEARANCE_OPTIONS.mouth.length - 1);
     a.glassesIdx = Math.random() < 0.3 ? randInt(1, APPEARANCE_OPTIONS.glasses.length - 1) : 0;
     a.hatIdx = Math.random() < 0.2 ? randInt(1, APPEARANCE_OPTIONS.hat.length - 1) : 0;
+    a.bgIdx = randInt(0, APPEARANCE_OPTIONS.portraitBg.length - 1);
     renderAppearanceSwatches();
     updateAppearancePreview();
 }
@@ -304,6 +320,9 @@ function randomizeAppearance() {
 function updateAppearancePreview() {
     const a = setupConfig.appearance;
     document.getElementById('lbl-skin').textContent = APPEARANCE_OPTIONS.skin[a.skinIdx].name;
+    const bgChoice = typeof portraitBgChoice === 'function' ? portraitBgChoice(a) : APPEARANCE_OPTIONS.portraitBg[0];
+    const bgLabel = document.getElementById('lbl-bg');
+    if (bgLabel) bgLabel.textContent = bgChoice.name;
     document.getElementById('lbl-hairStyle').textContent = APPEARANCE_OPTIONS.hairStyle[a.hairStyleIdx];
     document.getElementById('box-hairStyle').textContent = APPEARANCE_OPTIONS.hairStyle[a.hairStyleIdx];
     document.getElementById('lbl-hairColor').textContent = APPEARANCE_OPTIONS.hairColor[a.hairColorIdx].name;
@@ -333,7 +352,8 @@ function updateAppearancePreview() {
 
     const svg = buildCharacterSVG(a, pAge, pLooks, pHealth, setupConfig.gender, setupConfig.race);
     const pBox = document.getElementById('preview-portrait-box');
-    pBox.className = `w-20 h-20 rounded-2xl bg-gradient-to-b from-slate-800 to-slate-900 border-2 flex items-center justify-center overflow-hidden shrink-0 transition-all duration-200 ${prof.ringBorder}`;
+    pBox.className = `w-20 h-20 rounded-2xl border-2 flex items-center justify-center overflow-hidden shrink-0 transition-all duration-200 ${prof.ringBorder}`;
+    pBox.style.background = `linear-gradient(to bottom, ${bgChoice.top}, ${bgChoice.bottom})`;
     pBox.innerHTML = svg;
     document.getElementById('setup-p1-avatar').innerHTML = buildCharacterSVG(a, 25, 75, 95, setupConfig.gender, setupConfig.race);
     const beardWrap = document.getElementById('setup-facial-hair-wrap');

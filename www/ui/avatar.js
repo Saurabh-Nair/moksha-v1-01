@@ -269,6 +269,7 @@ function buildCharacterSVG(app, age = 18, looks = 75, health = 95, gender, race)
     const mouth = APPEARANCE_OPTIONS.mouth[safeApp.mouthIdx] || 'Smile';
     const glasses = APPEARANCE_OPTIONS.glasses[safeApp.glassesIdx] || 'None';
     const hat = APPEARANCE_OPTIONS.hat[safeApp.hatIdx] || 'None';
+    const bg = typeof portraitBgChoice === 'function' ? portraitBgChoice(safeApp) : { top: '#2c3b56', bottom: '#1c273b' };
     const L = clamp(looks) / 100;
     const H = clamp(health) / 100;
 
@@ -317,8 +318,8 @@ function buildCharacterSVG(app, age = 18, looks = 75, health = 95, gender, race)
         <svg viewBox="0 0 100 100" class="w-full h-full">
             <defs>
                 <linearGradient id="${uid}-bg" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stop-color="#2c3b56"/>
-                    <stop offset="100%" stop-color="#1c273b"/>
+                    <stop offset="0%" stop-color="${bg.top}"/>
+                    <stop offset="100%" stop-color="${bg.bottom}"/>
                 </linearGradient>
                 <linearGradient id="${uid}-skin" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stop-color="${skinLight}"/>

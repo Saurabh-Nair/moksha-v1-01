@@ -250,6 +250,14 @@
                     <div id="swatches-skin" class="grid grid-cols-8 gap-2"></div>
                 </div>
 
+                <div class="bg-cardbg/70 p-3 rounded-2xl border border-slate-800/80">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Background</span>
+                        <span id="lbl-bg" class="text-[11px] font-semibold text-slate-300">Night</span>
+                    </div>
+                    <div id="swatches-bg" class="grid grid-cols-5 gap-2"></div>
+                </div>
+
                 <div class="bg-cardbg/70 p-3 rounded-2xl border border-slate-800/80 space-y-3">
                     <div>
                         <div class="flex justify-between items-center mb-1.5">
@@ -488,9 +496,9 @@
                 </button>
             </div>
 
-            <button type="button" onclick="openPhone()" title="Phone" class="absolute right-2.5 bg-appbg/95 hover:bg-surface border border-neonpink/45 hover:border-neonpink rounded-2xl px-2.5 py-1.5 flex flex-col items-center justify-center transition group">
-                <i class="fa-solid fa-mobile-screen text-neonpink text-sm group-hover:scale-110 transition"></i>
-                <span class="text-[9px] font-bold text-slate-300 mt-0.5 tracking-tight">Phone</span>
+            <button type="button" id="btn-phone" onclick="openPhone()" title="Phone" class="absolute right-2.5 bg-appbg/95 hover:bg-surface border border-neonpink/45 hover:border-neonpink rounded-2xl px-2.5 py-1.5 flex flex-col items-center justify-center transition group">
+                <i id="btn-phone-icon" class="fa-solid fa-mobile-screen text-neonpink text-sm group-hover:scale-110 transition"></i>
+                <span id="btn-phone-label" class="text-[9px] font-bold text-slate-300 mt-0.5 tracking-tight">Phone</span>
             </button>
         </footer>
 
@@ -896,7 +904,7 @@
     </div>
 
     <script src="data/config.js?v=kpi1"></script>
-    <script src="data/appearance.js?v=race2"></script>
+    <script src="data/appearance.js?v=bg1"></script>
     <script src="data/countries.js?v=hud1"></script>
     <script src="data/jobs.js?v=interact1"></script>
     <script src="data/career.js?v=kpi1"></script>
@@ -915,7 +923,7 @@
     <script src="data/content-fallback.js"></script>
     <script src="engine/utils.js?v=clean1"></script>
     <script src="engine/life-meta.js"></script>
-    <script src="engine/state.js?v=story1"></script>
+    <script src="engine/state.js?v=bg1"></script>
     <script src="engine/life-library.js?v=race2"></script>
     <script src="engine/stats-buckets.js?v=kpi2"></script>
     <script src="engine/family-and-npcs.js?v=race2"></script>
@@ -928,21 +936,21 @@
     <script src="engine/character.js?v=kpi2"></script>
     <script src="engine/story.js?v=feed2"></script>
     <script src="engine/life-cycle.js?v=kpi1"></script>
-    <script src="ui/avatar.js?v=look7"></script>
+    <script src="ui/avatar.js?v=bg1"></script>
     <script src="ui/map.js?v=layout2"></script>
-    <script src="ui/setup.js?v=race2"></script>
+    <script src="ui/setup.js?v=bg1"></script>
     <script src="ui/relationships.js?v=look2"></script>
     <script src="ui/locations.js?v=hud1"></script>
     <script src="ui/modals.js?v=feed1"></script>
     <script src="ui/choice-card.js?v=kpi1"></script>
-    <script src="ui/render.js?v=feed1"></script>
+    <script src="ui/render.js?v=phone1"></script>
     <script src="ui/character-ui.js?v=hud1"></script>
     <script src="ui/life-files.js"></script>
     <script src="ui/hooks.js?v=look2"></script>
-    <script src="ui/love-ui.js?v=look2"></script>
+    <script src="ui/love-ui.js?v=phone1"></script>
     <script src="ui/hospital.js?v=kpi2"></script>
     <script src="ui/butterfly-ui.js?v=clean1"></script>
-    <script src="ui/career-ui.js?v=clean1"></script>
+    <script src="ui/career-ui.js?v=phone1"></script>
     <script src="ui/interact-ui.js?v=clean1"></script>
     <script src="ui/school-ui.js?v=kpi1"></script>
     <script src="ui/year-card.js?v=story2"></script>
