@@ -716,12 +716,6 @@ function interactFrame(person) {
 }
 
 function interactTutor(person) {
-    const cost = typeof getScaledEnergyCost === 'function' ? getScaledEnergyCost(12, state) : 12;
-    if ((state.stats.energy || 0) < cost) {
-        showToast(`Need ${cost} Energy`);
-        return;
-    }
-    modStat('energy', -cost);
     interactNudge('knowledge', 4);
     if (typeof modGPA === 'function') modGPA(0.14);
     const res = modRelationship(person, 4, state, { activityKey: 'rel_extra_tutoring' });
@@ -734,12 +728,6 @@ function interactTutor(person) {
 }
 
 function interactMentor(person) {
-    const cost = typeof getScaledEnergyCost === 'function' ? getScaledEnergyCost(12, state) : 12;
-    if ((state.stats.energy || 0) < cost) {
-        showToast(`Need ${cost} Energy`);
-        return;
-    }
-    modStat('energy', -cost);
     interactNudge('knowledge', 4);
     const res = modRelationship(person, 5, state, { activityKey: 'rel_career_mentoring' });
     person.interactionsThisYear = (person.interactionsThisYear || 0) + 1;

@@ -22,8 +22,8 @@ function getActionsForLocation(locKey) {
         if (state.movedOut) {
             acts.push({ title: "Homes", desc: "Stay, shelter, rent listings, and buy listings", cost: 0, energy: 5, badge: "Homes", run: () => { closeLocationModal(); openHousingModal("Homes", "Lifestyle lives in Bank. This screen only picks the place."); } });
         }
-        acts.push({ title: "Rest & Recharge", desc: "Recover energy and mood", cost: 0, energy: -35, badge: "+35 Energy", run: () => { modStat('happy', 6); addLog("Rested and recharged energy."); showToast("+35 Energy!"); } });
-        acts.push({ title: "Self-Study", desc: "Boost Savvy", cost: 0, energy: 15, badge: "+Savvy", run: () => { modStat('smart', 8); addLog("Spent time studying."); showToast("+Savvy!"); } });
+        acts.push({ title: "Rest", desc: "Settle the mood and take some load off", cost: 0, energy: 0, badge: "+Happy", run: () => { modStat('happy', 4); if (typeof writeStress === 'function') writeStress(-5); addLog("Rested and felt lighter."); showToast("+Happy, Stress down"); } });
+        acts.push({ title: "Self-Study", desc: "Boost Savvy", cost: 0, energy: 0, badge: "+Savvy", run: () => { modStat('smart', 6); if (typeof writeStress === 'function') writeStress(1); if (typeof markKpiStreak === 'function') markKpiStreak('study'); addLog("Spent time studying."); showToast("+Savvy!"); } });
         return acts;
     }
     if (locKey === 'parentsHouse') {
@@ -39,7 +39,10 @@ function getActionsForLocation(locKey) {
                     modRelationship(state.familyTree.dad, 7);
                     state.familyTree.siblings.forEach(s => modRelationship(s, 7));
                 }
-                modStat('happy', 12);
+                modStat('happy', 6);
+                if (typeof writeProfile === 'function') writeProfile('charm', 3);
+                if (typeof writeStress === 'function') writeStress(-2);
+                if (typeof markKpiStreak === 'function') markKpiStreak('people');
                 if (typeof nudgeCharacter === 'function') nudgeCharacter('generosity', 4);
                 addLog("Visited your parents and siblings.");
                 showToast("Visited parents & siblings!");
@@ -66,7 +69,8 @@ function getActionsForLocation(locKey) {
         const sideLabel = locKey === 'maternalGPHouse' ? 'Maternal' : 'Paternal';
         return [{ title: `Visit ${sideLabel} Grandparents`, desc: `Spend quality time with your ${sideLabel.toLowerCase()} grandparents`, cost: 0, energy: 10, badge: "+Savvy +Happy", run: () => {
             getPeopleForLocation(locKey).forEach(g => modRelationship(g, 9));
-            modStat('smart', 6); modStat('happy', 12);
+            modStat('smart', 3); modStat('happy', 6);
+            if (typeof markKpiStreak === 'function') markKpiStreak('people');
             if (typeof nudgeCharacter === 'function') nudgeCharacter('generosity', 4);
             addLog(`Visited your ${sideLabel.toLowerCase()} grandparents.`); showToast(`Great visit with ${sideLabel} GP!`);
             if (typeof renderAll === 'function') renderAll();
@@ -76,7 +80,8 @@ function getActionsForLocation(locKey) {
         const h = (state.familyTree?.auntUncleHouseholds || []).find(item => item.id === locKey);
         return [{ title: `Visit ${h ? h.head.name : 'Family'}`, desc: "Spend time with your aunt/uncle, spouse & cousins", cost: 0, energy: 12, badge: "+Happy +Rel", run: () => {
             getPeopleForLocation(locKey).forEach(p => modRelationship(p, 8));
-            modStat('happy', 13);
+            modStat('happy', 6);
+            if (typeof markKpiStreak === 'function') markKpiStreak('people');
             if (typeof nudgeCharacter === 'function') nudgeCharacter('generosity', 4);
             addLog(`Visited ${h ? h.head.name : 'extended family'}.`); showToast("Fun family visit!");
             if (typeof renderAll === 'function') renderAll();
@@ -85,7 +90,9 @@ function getActionsForLocation(locKey) {
     if (locKey === 'park') {
         return [
             { title: "Walk & Jog in Park", desc: "Boost Happy, Health & Athletics", cost: 0, energy: 10, badge: "+Happy +Fit", run: () => {
-                modStat('happy', 8); modStat('athletic', 5);
+                modStat('happy', 3); modStat('health', 3); modStat('athletic', 3);
+                if (typeof writeStress === 'function') writeStress(-3);
+                if (typeof markKpiStreak === 'function') markKpiStreak('workout');
                 addLog("Spent time outdoors at the park."); showToast("Refreshed at the park!");
             } },
             { title: "See who's at the park", desc: "You might meet someone. They can still say no.", cost: 0, energy: 6, minAge: 16, badge: "Meet", run: () => { if (typeof loveMeetSomeone === 'function') loveMeetSomeone('park', 'park'); } },
@@ -111,8 +118,10 @@ function getActionsForLocation(locKey) {
                 energy: 15,
                 badge: "+Savvy +GPA",
                 run: () => {
-                    modStat('smart', 7);
+                    modStat('smart', 6);
                     modStat('happy', -2);
+                    if (typeof writeStress === 'function') writeStress(2);
+                    if (typeof markKpiStreak === 'function') markKpiStreak('study');
                     modGPA(0.18);
                     const g = getFormattedGradeInfo(state);
                     addLog(`Studied harder at ${state.schoolName || state.courseName || 'School'} • Standing: ${g.text}.`);
@@ -127,10 +136,11 @@ function getActionsForLocation(locKey) {
                 energy: -20,
                 badge: "+Health +20⚡",
                 run: () => {
-                    modStat('health', 12);
+                    modStat('health', 8);
                     modStat('happy', 4);
+                    if (typeof writeStress === 'function') writeStress(-4);
                     addLog("Visited the school nurse's room for rest and care.");
-                    showToast("+12 Health • +20 Energy");
+                    showToast("+Health");
                 }
             });
             schoolActs.push({
@@ -149,7 +159,9 @@ function getActionsForLocation(locKey) {
                         pick.interactionsThisYear = (pick.interactionsThisYear || 0) + 1;
                         pick.drifted = false;
                         evaluateFriendTier(pick);
-                        modStat('happy', 7);
+                        modStat('happy', 5);
+                        if (typeof writeProfile === 'function') writeProfile('charm', 3);
+                        if (typeof markKpiStreak === 'function') markKpiStreak('people');
                         addLog(`Hung out between classes with ${pick.name} (+${res.applied}% rel, now ${pick.rel}%).`);
                         showToast(res.applied > 0 ? `Hung out with ${pick.name} (+${res.applied}%)` : `${pick.name} at yearly rel cap`);
                     } else {
@@ -183,15 +195,15 @@ function getActionsForLocation(locKey) {
     }
     if (locKey === 'work') return [];
     if (locKey === 'gym') return [
-        { title: "Workout Session", desc: "Boost Health, Athletics & Looks (16+)", cost: localCost(25), energy: 20, minAge: 16, badge: "+Fit +Looks", run: () => { modStat('athletic', 8); addLog("Completed a workout session."); showToast("+Fit +Looks!"); } },
+        { title: "Workout Session", desc: "Boost Fitness, Health, and Looks (16+)", cost: localCost(25), energy: 0, minAge: 16, badge: "+Fit +Looks", run: () => { modStat('athletic', 6); modStat('health', 4); modStat('looks', 3); if (typeof writeStress === 'function') writeStress(-2); if (typeof markKpiStreak === 'function') markKpiStreak('workout'); addLog("Completed a workout session."); showToast("+Fit +Looks +Health"); } },
         { title: "See who's at the gym", desc: "You might meet someone. They can still say no.", cost: 0, energy: 6, minAge: 16, badge: "Meet", run: () => { if (typeof loveMeetSomeone === 'function') loveMeetSomeone('gym', 'gym'); } }
     ];
     if (locKey === 'library') return [
-        { title: "Read", desc: "Quiet time with a book", cost: 0, energy: 8, badge: "+Savvy", run: () => { modStat('smart', 5); addLog("Read at the library."); showToast("+Savvy"); } },
+        { title: "Read", desc: "Quiet time with a book", cost: 0, energy: 0, badge: "+Savvy", run: () => { modStat('smart', 4); if (typeof markKpiStreak === 'function') markKpiStreak('study'); addLog("Read at the library."); showToast("+Savvy"); } },
         { title: "See who's at the library", desc: "You might meet someone. They can still say no.", cost: 0, energy: 6, minAge: 16, badge: "Meet", run: () => { if (typeof loveMeetSomeone === 'function') loveMeetSomeone('library', 'library'); } }
     ];
-    if (locKey === 'club') return [{ title: "Night Out", desc: "Boost Happy (18+)", cost: localCost(90), energy: 20, minAge: 18, badge: "+Happy", run: () => { modStat('happy', 18); if (typeof nudgeCharacter === 'function') nudgeCharacter('lust', 2); addLog("Had a night out at the club."); showToast("+Happy!"); if (typeof renderAll === 'function') renderAll(); } }];
-    if (locKey === 'hospital') return [{ title: "Medical Checkup", desc: "Restore Health", cost: localCost(120), energy: 10, badge: "+Health", run: () => { modStat('health', 25); addLog("Completed a medical checkup."); showToast("+Health!"); } }];
+    if (locKey === 'club') return [{ title: "Night Out", desc: "Boost Happy (18+)", cost: localCost(90), energy: 0, minAge: 18, badge: "+Happy", run: () => { modStat('happy', 6); if (typeof writeProfile === 'function') writeProfile('charm', 3); if (typeof writeStress === 'function') writeStress(-2); if (typeof nudgeCharacter === 'function') nudgeCharacter('lust', 2); addLog("Had a night out at the club."); showToast("+Happy!"); if (typeof renderAll === 'function') renderAll(); } }];
+    if (locKey === 'hospital') return [{ title: "Medical Checkup", desc: "Restore Health", cost: localCost(120), energy: 0, badge: "+Health", run: () => { modStat('health', 8); addLog("Completed a medical checkup."); showToast("+Health!"); } }];
     if (locKey === 'bank') {
         const acts = [];
         if (typeof bankOpen === 'function' && bankOpen(state)) {
@@ -204,7 +216,7 @@ function getActionsForLocation(locKey) {
         }
         return acts;
     }
-    if (locKey === 'alley') return [{ title: "Risky Side Hustle", desc: "High-risk quick cash (14+)", cost: 0, energy: 20, minAge: 14, badge: "Risky", run: () => { if (Math.random() < 0.55) { const gain = localCost(450); state.cash += gain; if (typeof nudgeCharacter === 'function') nudgeCharacter('street', 4); addLog(`Side hustle paid off (+${fmtMoney(gain)}).`); showToast(`+${fmtMoney(gain)}!`); } else { modStat('health', -12); modStat('happy', -8); addLog("Side hustle went wrong."); showToast("Hustle went sideways!"); } if (typeof renderAll === 'function') renderAll(); } }];
+    if (locKey === 'alley') return [{ title: "Risky Side Hustle", desc: "High-risk quick cash (14+)", cost: 0, energy: 0, minAge: 14, badge: "Risky", run: () => { const paid = typeof karmaSucceeds === 'function' ? karmaSucceeds(55) : Math.random() < 0.55; if (paid) { const gain = localCost(450); state.cash += gain; if (typeof writeCrime === 'function') writeCrime(2); if (typeof writeStress === 'function') writeStress(4); addLog(`Side hustle paid off (+${fmtMoney(gain)}).`); showToast(`+${fmtMoney(gain)}!`); } else { modStat('health', -10); modStat('happy', -8); if (typeof writeStress === 'function') writeStress(6); addLog("Side hustle went wrong."); showToast("Hustle went sideways!"); } if (typeof renderAll === 'function') renderAll(); } }];
     return [];
 }
 
@@ -336,28 +348,24 @@ function renderActionsTab() {
     }
 
     acts.forEach(act => {
-        const scaledEnergy = act.energy > 0 ? getScaledEnergyCost(act.energy, state) : act.energy;
+        const scaledEnergy = 0;
         const ageLocked = act.minAge && state.age < act.minAge;
         const cashLocked = act.cost > 0 && state.cash < act.cost;
-        const energyLocked = scaledEnergy > 0 && state.stats.energy < scaledEnergy;
-        const locked = ageLocked || cashLocked || energyLocked;
+        const energyLocked = false;
+        const locked = ageLocked || cashLocked;
 
         const row = document.createElement('button');
         row.type = "button";
         row.className = `w-full p-3 rounded-2xl border text-left transition flex items-center justify-between gap-3 ${locked ? 'bg-appbg/50 border-slate-800/70 opacity-60 cursor-not-allowed' : 'bg-appbg hover:bg-surface border-slate-800 hover:border-neoncyan/40'}`;
         const metaBits = [];
         if (act.cost > 0) metaBits.push(`Cost: ${fmtMoney(act.cost)}`);
-        if (scaledEnergy > 0) metaBits.push(`Energy: -${scaledEnergy}`);
-        if (scaledEnergy < 0) metaBits.push(`Energy: +${Math.abs(scaledEnergy)}`);
         if (act.minAge) metaBits.push(`Age ${act.minAge}+`);
 
         row.innerHTML = `<div class="min-w-0"><div class="font-bold text-xs text-white truncate">${act.title}</div><p class="text-[11px] text-slate-400 mt-0.5">${act.desc}</p>${metaBits.length ? `<div class="text-[10px] font-mono-num text-slate-400 mt-1">${metaBits.join(' • ')}</div>` : ''}</div><span class="px-2 py-1 rounded-lg bg-surface border border-slate-700 text-[10px] font-bold text-neoncyan shrink-0">${ageLocked ? `Age ${act.minAge}+` : act.badge}</span>`;
         row.onclick = () => {
             if (ageLocked) { showToast(`Available at Age ${act.minAge}+`); return; }
             if (cashLocked) { showToast(`Need ${fmtMoney(act.cost)}`); return; }
-            if (energyLocked) { showToast(`Need ${scaledEnergy} Energy`); return; }
             if (act.cost > 0) state.cash -= act.cost;
-            if (scaledEnergy !== 0) modStat('energy', -scaledEnergy);
             const keepSubmenu = Boolean(act.isSubmenu);
             const prevActKey = _activeActivityKey;
             _activeActivityKey = `loc_${activeLocationKey}_${act.activityId || act.title}`;

@@ -1,5 +1,5 @@
 // Frozen orchestrator — see docs/CORE-LOOP.md. Bump CORE_LOOP_VERSION when this contract changes.
-const CORE_LOOP_VERSION = '1.3.0';
+const CORE_LOOP_VERSION = '1.4.0';
 
 function beginNewLifeSession(s = state) {
     ensureButterflyState(s);
@@ -34,13 +34,14 @@ function applySeniorYearDecline(s = state) {
     const healthLoss = Math.max(1, Math.round(healthRaw * (mods.post65HealthDeclineMult || 1)));
     const looksLoss = Math.max(0, Math.round(looksRaw * (mods.post65LooksDeclineMult || 1)));
 
-    if (typeof nudgeCharacter === 'function') {
-        nudgeCharacter('fitness', -Math.min(3, healthLoss), s);
-        if (looksLoss > 0) nudgeCharacter('charm', -Math.min(2, looksLoss), s);
+    if (typeof writeHud === 'function') {
+        writeHud('health', -healthLoss, s);
+        if (looksLoss > 0) writeHud('looks', -looksLoss, s);
     } else {
         modStat('health', -healthLoss, { silentToast: true });
         if (looksLoss > 0) modStat('looks', -looksLoss, { silentToast: true });
     }
+    if (typeof writeProfile === 'function') writeProfile('fitness', -Math.min(3, healthLoss), s);
 }
 
 const SUDDEN_FATAL_EVENTS = [
@@ -135,7 +136,11 @@ function processHospitalAnnualTick(s = state) {
         const chronicYears = (s.character && s.character.chronicStressYears) || 0;
         if (fitness < 40) baseRisk *= 1.35;
         if (chronicYears >= 2) baseRisk *= 1.40;
-        if (Math.random() < baseRisk * longevityMult) {
+        const illnessChance = Math.round(baseRisk * longevityMult * 100);
+        const caughtIll = typeof karmaSucceeds === 'function'
+            ? !karmaSucceeds(100 - illnessChance, s)
+            : Math.random() < baseRisk * longevityMult;
+        if (caughtIll) {
             const existingIds = new Set(hs.diseases.map(d => d.id));
             const pool = catalog.filter(d => !existingIds.has(d.id) && s.age >= (d.minAge || 0));
             if (pool.length) {

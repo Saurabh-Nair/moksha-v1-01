@@ -155,7 +155,8 @@ function loveAskChance(person, s = state) {
     const face = sheetValue(s, 'face');
     const charm = sheetValue(s, 'charm');
     const chance = 38 + (face - 50) * 0.25 + (charm - 50) * 0.25 + ((person.rel || 20) - 25) * 0.5 - (person.craziness - 40) * 0.2;
-    return Math.max(8, Math.min(90, Math.round(chance)));
+    const raw = Math.max(8, Math.min(90, Math.round(chance)));
+    return typeof karmaChance === 'function' ? karmaChance(raw, s) : raw;
 }
 
 function loveTouch(person, delta, key) {
@@ -173,10 +174,7 @@ function lovePay(usd) {
 }
 
 function loveEnergy(base) {
-    const cost = typeof getScaledEnergyCost === 'function' ? getScaledEnergyCost(base, state) : base;
-    if ((state.stats.energy || 0) < cost) return null;
-    modStat('energy', -cost);
-    return cost;
+    return 0;
 }
 
 function loveSetStatus(person, status) {
@@ -371,7 +369,7 @@ function loveLeanChance(person, s = state) {
     if (person.scorn) chance -= person.scorn;
     chance = Math.max(rules.leanFloor || 6, Math.min(rules.leanCeil || 84, Math.round(chance)));
     if (person.scorn) chance = Math.min(chance, rules.scornCeil || 14);
-    return chance;
+    return typeof karmaChance === 'function' ? karmaChance(chance, s) : chance;
 }
 
 function loveClampPct(n, lo, hi) {
@@ -429,7 +427,8 @@ function loveCatchChance(other, s = state) {
         - Math.max(0, will - 50) * (rules.catchWill || 0.04)
         + pressure;
     if (partner.loveKnows) chance *= (rules.catchKnows || 2);
-    return loveClampPct(chance, rules.catchFloor || 2, rules.catchCeil || 85);
+    const raw = loveClampPct(chance, rules.catchFloor || 2, rules.catchCeil || 85);
+    return typeof karmaChance === 'function' ? karmaChance(raw, s) : raw;
 }
 
 function loveMistressAccept(person, s = state) {

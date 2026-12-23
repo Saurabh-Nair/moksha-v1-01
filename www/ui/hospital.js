@@ -44,9 +44,9 @@ body.querySelector('#hosp-back-btn').onclick = () => renderActionsTab();
 const scaledEnergy = opts.energy > 0 ? getScaledEnergyCost(opts.energy, state) : (opts.energy || 0);
 const ageLocked = opts.minAge && state.age < opts.minAge;
 const cashLocked = opts.cost > 0 && state.cash < opts.cost;
-const energyLocked = scaledEnergy > 0 && state.stats.energy < scaledEnergy;
+const energyLocked = false;
 const customLocked = Boolean(opts.disabled);
-const locked = ageLocked || cashLocked || energyLocked || customLocked;
+const locked = ageLocked || cashLocked || customLocked;
 
 const row = document.createElement('button');
 row.type = 'button';
@@ -54,7 +54,6 @@ row.className = `w-full p-3 rounded-2xl border text-left transition flex items-c
 const metaBits = [];
 if (opts.cost > 0) metaBits.push(`Cost: ${fmtMoney(opts.cost)}`);
 else if (opts.freeLabel) metaBits.push(opts.freeLabel);
-if (scaledEnergy > 0) metaBits.push(`Energy: -${scaledEnergy}`);
 if (opts.minAge) metaBits.push(`Age ${opts.minAge}+`);
 if (opts.extraMeta) metaBits.push(opts.extraMeta);
 
@@ -70,9 +69,7 @@ row.onclick = () => {
     if (customLocked) { showToast(opts.disabledReason || 'Unavailable right now'); return; }
     if (ageLocked) { showToast(`Available at Age ${opts.minAge}+`); return; }
     if (cashLocked) { showToast(`Need ${fmtMoney(opts.cost)}`); return; }
-    if (energyLocked) { showToast(`Need ${scaledEnergy} Energy`); return; }
     if (opts.cost > 0) state.cash -= opts.cost;
-    if (scaledEnergy !== 0) modStat('energy', -scaledEnergy);
     const prevActKey = _activeActivityKey;
     _activeActivityKey = `hosp_${opts.activityId || opts.title}`;
     try {
@@ -568,15 +565,12 @@ appendHospitalSubmenuButton(body, {
     function runWitchcraftRite(rite) {
         const hs = ensureHospitalState(state);
         const illness = knownLethalIllness(hs);
-        const energy = typeof getScaledEnergyCost === 'function' ? getScaledEnergyCost(rite.energy, state) : rite.energy;
         if ((state.cash || 0) < rite.cost) { showToast(`Need ${fmtMoney(rite.cost)}`); return; }
-        if ((state.stats.energy || 0) < energy) { showToast(`Need ${energy} Energy`); return; }
         state.cash -= rite.cost;
-        modStat('energy', -energy);
         hs.lastWitchcraftYear = state.age;
         const hDmg = randInt(rite.healthDmg[0], rite.healthDmg[1]);
         modStat('health', -hDmg, { bypassCap: true });
-        const cured = Boolean(illness) && Math.random() < rite.cureChance;
+        const cured = Boolean(illness) && (typeof karmaSucceeds === 'function' ? karmaSucceeds(Math.round((rite.cureChance || 0) * 100)) : Math.random() < rite.cureChance);
         if (cured) {
             hs.diseases = hs.diseases.filter(d => d.id !== illness.id);
             addLog(`The ${rite.title} lifted ${illness.name}. Health fell by ${hDmg}. The rite kept its price.`);

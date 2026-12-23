@@ -37,16 +37,15 @@ function renderAll() {
     document.getElementById('hud-avatar').className = `h-full w-full rounded-xl bg-gradient-to-br from-neoncyan/20 to-neonpurple/30 border-2 flex items-center justify-center overflow-hidden transition-all duration-300 ${prof.ringBorder}`;
     document.getElementById('pin-avatar-box').innerHTML = charSVG;
 
-    ['smart', 'happy', 'looks', 'health', 'energy'].forEach(k => {
-        let v = clamp(state.stats[k] ?? 0);
-        if (k === 'energy' && typeof currentEnergyCap === 'function') {
-            const cap = currentEnergyCap(state);
-            v = cap > 0 ? clamp(Math.round(((state.stats.energy || 0) / cap) * 100)) : 0;
-            document.getElementById(`val-${k}`).textContent = `${state.stats.energy || 0}`;
-        } else {
-            document.getElementById(`val-${k}`).textContent = `${v}%`;
-        }
-        document.getElementById(`bar-${k}`).style.width = `${v}%`;
+    ['smart', 'happy', 'looks', 'health', 'stress'].forEach(k => {
+        const raw = k === 'stress'
+            ? ((state.character && state.character.stress) ?? state.stats.stress ?? 0)
+            : (state.stats[k] ?? 0);
+        const v = clamp(raw);
+        const valEl = document.getElementById(`val-${k}`);
+        const barEl = document.getElementById(`bar-${k}`);
+        if (valEl) valEl.textContent = `${v}%`;
+        if (barEl) barEl.style.width = `${v}%`;
     });
 
     const characterModal = document.getElementById('character-modal');

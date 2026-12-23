@@ -166,14 +166,6 @@ function openYearFallbackCard(s = state) {
 
 function resolveYearCard(choice, s = state) {
     if (!choice) return;
-    if (choice.energy) {
-        const cost = typeof getScaledEnergyCost === 'function' ? getScaledEnergyCost(choice.energy, s) : choice.energy;
-        if ((s.stats.energy || 0) < cost) {
-            addLog('You meant to do the harder thing. Energy said no.', 'The year still happened. The better version did not.');
-            return;
-        }
-        modStat('energy', -cost);
-    }
     if (choice.cash) {
         const amount = typeof localCost === 'function' ? localCost(40) : 40;
         if (choice.cash < 0) {

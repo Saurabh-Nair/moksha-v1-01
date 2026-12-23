@@ -47,13 +47,10 @@ function primaryAdvanceAction() {
     const tIdx = state.termIndex || 0;
     const tName = getCurrentTermName();
     state.termsCompleted = (state.termsCompleted || 0) + 1;
-    if (typeof nudgeCharacter === 'function') {
-        nudgeCharacter('knowledge', tIdx === 3 ? 1 : 2);
-        nudgeCharacter('cheer', tIdx === 3 ? 2 : 1);
-    } else {
-        modStat('smart', tIdx === 3 ? 1 : 2);
-        modStat('happy', tIdx === 3 ? 2 : 1);
-    }
+    if (typeof markKpiStreak === 'function') markKpiStreak('study', state);
+    modStat('smart', tIdx === 3 ? 3 : 4);
+    modStat('happy', tIdx === 3 ? 3 : 2);
+    if (typeof writeStress === 'function') writeStress(tIdx === 3 ? 1 : 2, state);
     if (typeof tickStress === 'function') tickStress(state, 2);
     updateGPAForTerm();
     const gradeInfo = getFormattedGradeInfo(state);
@@ -195,12 +192,10 @@ function ageUpFullYear() {
     }
 
     const era = resolveLifeEra(state);
-    if (typeof refillEnergyForYear === 'function') refillEnergyForYear(state);
-    else state.stats.energy = era.energyRecovery;
-    if (typeof tickStress === 'function') tickStress(state, 3);
-    if (typeof tickChronicStressYears === 'function') tickChronicStressYears(state);
-    if (era.fameDecay > 0 || era.fameFloor > 0) {
-        state.fame = Math.max(era.fameFloor || 0, (state.fame || 0) - (era.fameDecay || 0));
+    if (typeof tickYearKpis === 'function') tickYearKpis(state);
+    else {
+        if (typeof tickStress === 'function') tickStress(state, 3);
+        if (typeof tickChronicStressYears === 'function') tickChronicStressYears(state);
     }
     if (typeof applySeniorYearDecline === 'function') applySeniorYearDecline(state);
 

@@ -130,6 +130,7 @@ function adoptSavedLife(saved) {
     if (typeof beginNewLifeSession === 'function') beginNewLifeSession(state);
     if (typeof adoptWageScale === 'function') adoptWageScale(state);
     if (typeof ensureMoneyState === 'function') ensureMoneyState(state);
+    if (typeof ensureCharacter === 'function') ensureCharacter(state);
     currentMapLocKey = 'home';
     if (typeof resetMapCamera === 'function') resetMapCamera();
     hideSetupScreens();

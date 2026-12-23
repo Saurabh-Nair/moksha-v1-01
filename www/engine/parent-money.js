@@ -85,7 +85,7 @@ function askParentsForMoney(specificParent = null) {
     pa.askedThisYear = true;
 
     const askerLabel = specificParent ? specificParent.name : "your parents";
-    const success = Math.random() * 100 <= st.odds;
+    const success = typeof karmaSucceeds === 'function' ? karmaSucceeds(st.odds) : Math.random() * 100 <= st.odds;
 
     if (success) {
         state.cash += st.amount;

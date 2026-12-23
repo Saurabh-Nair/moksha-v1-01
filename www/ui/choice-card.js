@@ -20,7 +20,8 @@ function kpiStats(s = state) {
         happy: st.happy || 0,
         looks: st.looks || 0,
         health: st.health || 0,
-        energy: st.energy || 0
+        energy: 100,
+        stress: (s.character && s.character.stress) || st.stress || 0
     };
 }
 
@@ -31,7 +32,8 @@ function pickWeightedChoice(choices, s = state) {
         weight: Math.max(1, Math.round(typeof choice.weight === 'function' ? choice.weight(stats) : (choice.weight || 1)))
     }));
     const total = weighted.reduce((sum, row) => sum + row.weight, 0);
-    let roll = Math.random() * total;
+    const luck = typeof karmaLuckSwing === 'function' ? karmaLuckSwing(s) : 0;
+    let roll = Math.random() * total + luck * 0.15;
     for (const row of weighted) {
         roll -= row.weight;
         if (roll <= 0) return row.choice;
@@ -72,7 +74,7 @@ function openChoiceCard(card) {
     realChoices.forEach((choice, index) => {
         addButton(`${index + 1}. ${choice.label}`, choice.detail || '', choice.run, 'choice');
     });
-    addButton('Randomise', 'Weighted by Savvy, Happy, Looks, Health, and Energy', () => {
+    addButton('Randomise', 'Weighted by Savvy, Happy, Looks, Health, and luck', () => {
         const picked = pickWeightedChoice(realChoices, state);
         if (!picked) return;
         addLog(`Went with the gut read: ${picked.label}.`);

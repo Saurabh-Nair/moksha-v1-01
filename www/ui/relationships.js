@@ -15,13 +15,10 @@ function setRelFilter(key) {
 
 function spendTimeWithAll() {
     if (state.isDead) { showToast("This life has ended."); return; }
-    const costEnergy = getScaledEnergyCost(15, state);
-    if (state.stats.energy < costEnergy) {
-        showToast(`Need ${costEnergy}⚡ Energy to spend time with everyone!`);
-        return;
-    }
-    modStat('energy', -costEnergy);
-    modStat('happy', 10);
+    modStat('happy', 6);
+    if (typeof writeProfile === 'function') writeProfile('charm', 3);
+    if (typeof writeStress === 'function') writeStress(-2);
+    if (typeof markKpiStreak === 'function') markKpiStreak('people');
 
     let bumpedCount = 0;
     let totalRelGain = 0;
@@ -64,10 +61,10 @@ function renderRelationshipsDrawer() {
 
     document.getElementById('rd-total-badge').textContent = totalCount;
     document.getElementById('rd-cap-subtitle').textContent = `Friend Cap: ${friendCount} / ${friendCap} • Vibe: ${getDominantPlayerVibe(state)}`;
-    document.getElementById('rd-spend-all-cost').textContent = `(-${spendCost}⚡)`;
+    document.getElementById('rd-spend-all-cost').textContent = '';
 
     const spendBtn = document.getElementById('btn-spend-time-all');
-    spendBtn.disabled = state.stats.energy < spendCost || state.isDead;
+    spendBtn.disabled = state.isDead;
     spendBtn.className = spendBtn.disabled
         ? "flex-1 py-2 px-3 rounded-xl bg-slate-800 border border-slate-700 text-slate-500 font-extrabold text-xs cursor-not-allowed flex items-center justify-center gap-1.5"
         : "flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-neonpurple to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-extrabold text-xs shadow-md transition flex items-center justify-center gap-1.5";

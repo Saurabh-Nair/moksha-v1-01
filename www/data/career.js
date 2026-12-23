@@ -647,8 +647,7 @@ function careerExtraWork(s = state) {
     post.streak = post.lastWorkAge === (s.age || 0) - 1 ? (post.streak || 0) + 1 : 1;
     post.lastWorkAge = s.age;
     post.stress = clamp((post.stress || 0) + 6);
-    if (typeof modStat === 'function') modStat('energy', -12);
-    else if (s.stats) s.stats.energy = clamp((s.stats.energy || 0) - 12);
+    if (typeof writeStress === 'function') writeStress(6, s);
     const sore = careerNoteEnmity(post, 'work');
     addLog(`Put in extra work. The review will see it. ${sore}`);
     showToast('Extra work is on the year');
@@ -671,7 +670,7 @@ function careerStepUp(s = state) {
     if (post.rung >= 11) {
         const cap = CAREER_ROLL_CAP[post.rung] || 15;
         const chance = Math.min(cap, Math.max(4, scored.score - bar + 8));
-        if (Math.random() * 100 >= chance) {
+        if (!(typeof karmaSucceeds === 'function' ? karmaSucceeds(chance, s) : Math.random() * 100 < chance)) {
             post.stress = clamp((post.stress || 0) + 4);
             addLog(`The step to ${careerTitle(domain, nextRung)} was a ${chance}% roll. It missed.`);
             return { ok: false, reason: `The roll was ${chance}%. It missed.` };
@@ -687,7 +686,8 @@ function careerStepUp(s = state) {
     post.roster = careerBuildRoster(domain, post.rung, careerHash(`${s.lifeId || ''}:${company.id}:${s.age}:up`));
     post.enmityReady = true;
     const sore = careerNoteEnmity(post, 'step');
-    if (typeof nudgeCharacter === 'function') nudgeCharacter('ambition', 4, s);
+    if (typeof writeProfile === 'function') writeProfile('reputation', post.rung >= 11 ? 8 : 5, s);
+    else if (typeof nudgeCharacter === 'function') nudgeCharacter('ambition', 4, s);
     addLog(`Stepped up at ${company.name} to ${s.jobTitle} (${fmtMoney(s.salary)}/yr). ${sore}`);
     showToast(s.jobTitle);
     return { ok: true };
@@ -705,6 +705,9 @@ function careerLetGo(s = state, reason) {
     s.jobLadderIndex = 0;
     s.salary = 0;
     s.jobInterview = null;
+    if (typeof writeProfile === 'function') writeProfile('reputation', -16, s);
+    if (typeof writeHud === 'function') writeHud('happy', -8, s);
+    if (typeof writeStress === 'function') writeStress(10, s);
     if (typeof nudgeCharacter === 'function') nudgeCharacter('ambition', -4, s);
     addLog(`${reason} ${company ? company.name + ' let you go from' : 'You lost'} ${title}.`);
     showToast('Let go');
@@ -1133,6 +1136,8 @@ function careerQuit(s = state) {
     s.jobLadderIndex = 0;
     s.salary = 0;
     s.jobInterview = null;
+    if (typeof writeProfile === 'function') writeProfile('reputation', -4, s);
+    if (typeof writeStress === 'function') writeStress(-4, s);
     if (typeof nudgeCharacter === 'function') nudgeCharacter('ambition', -4, s);
     addLog(`Quit ${title}${company ? ` at ${company.name}` : ''}.`);
     showToast('Quit');

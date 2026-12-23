@@ -1,8 +1,8 @@
 # After the freeze — what to work next
 
-The money rewrite is on `1.3.0`. See [CORE-LOOP.md](CORE-LOOP.md). After that playthrough, freeze again. Do not open `life-cycle.js`, the year door in `time-loop.js`, or `money.js` for any item below.
+The KPI rewrite is on `1.4.0`. See [CORE-LOOP.md](CORE-LOOP.md). After that playthrough, freeze again. Do not open `life-cycle.js`, the year door in `time-loop.js`, or `money.js` for any item below.
 
-The character sheet is locked in [CHARACTER.md](CHARACTER.md). Savvy, Happy, Looks, and Health are derived from that sheet. The quiet-year fade is still off. Sexuality is separate from those ten metrics: a 0–100 spectrum set at birth. 0–40 is straight, 41–70 is bisexual, 71–100 is gay. From 18 it can move between those three bands. The band decides who a flirt and the love pack will approach. Play setup starts at birth with a random family. Starting age and family background stay on the testing setup.
+The character sheet is locked in [CHARACTER.md](CHARACTER.md). Savvy, Happy, Looks, Health, and Stress are written directly. Fitness, Charisma, and Reputation sit on the profile. The quiet-year fade is still off. Sexuality is separate from those ten metrics: a 0–100 spectrum set at birth. 0–40 is straight, 41–70 is bisexual, 71–100 is gay. From 18 it can move between those three bands. The band decides who a flirt and the love pack will approach. Play setup starts at birth with a random family. Starting age and family background stay on the testing setup.
 
 Love is the pack in progress. Family is a separate pack and stays later. Inflation stays off until a later yes or no. The other items wait their turn.
 
@@ -14,7 +14,7 @@ These menus still skip the frozen clock or print cash. Leave the year door as it
 - Career Mentoring stays, for Smart and the bond. The raise on that button comes off. Ask for a raise stays on the career page, once a year.
 - Donation stays. Blood, plasma, and sperm pay a small amount, once a year. A kidney pays once a life. A later health pass can decide if that kidney comes back as trouble.
 - Witchcraft stays on a choice card: try a rite, or walk away. Anyone who wants the rite can take it. Health drops either way. A known lethal illness can rarely lift. With nothing to cure, the rite cures nothing and can still leave a later sickness. It never raises a stat.
-- The same button can still raise a metric twice in a year or a school term, then it stops.
+- The same button can raise a metric three times in a year or a school term, then it stops.
 
 Age −1 steps back one year. The copy for each age is the life at the moment that age's age-up was pressed, and the steps continue to age 0. A school term is not its own step. The year door is unchanged.
 

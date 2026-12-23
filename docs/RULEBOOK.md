@@ -3,14 +3,14 @@
 Read this file first after any gap. It is the context for how the game works, which files to edit, and which files to leave alone. The loop contract in detail is [CORE-LOOP.md](CORE-LOOP.md). Later work is listed in [ROADMAP.md](ROADMAP.md).
 
 **App version:** `1.0.1` in `www/data/config.js` (`APP_CONFIG`).
-**Core loop version:** `CORE_LOOP_VERSION` `1.3.0` in `www/engine/life-cycle.js`. The money rewrite opened the year door for wallet, Bank, Invest, Homes, college loans, mortgage, pension, and the debt floor. Inflation stays off. After this lands, freeze again unless the user asks.
+**Core loop version:** `CORE_LOOP_VERSION` `1.4.0` in `www/engine/life-cycle.js`. The KPI rewrite opened the year door so the birthday can settle Stress, streaks, Fame, and Crime. The five HUD bars are Savvy, Happy, Looks, Health, and Stress. Inflation stays off. After this lands, freeze again unless the user asks.
 **Git:** this folder is its own repo. `main` commit history is the backup. Before a risky change, commit the working game. To undo a bad update, check out the earlier commit. Do not edit the old single-file build at `neon-life-simulator/v6.6.1`.
 
 ## What this is
 
 A BitLife-style life sim. One life runs setup → play → age or school terms → death → new life. Vanilla JS, no bundler, no modules. Scripts load in the order listed at the bottom of `www/index.html`. Tailwind, Font Awesome, and fonts come from a CDN. Capacitor `webDir` is `www`. App id `com.moksha.lifesim`.
 
-The five HUD KPIs are Savvy, Happy, Looks, Health, and Energy. Savvy still lives on `stats.smart` in the save. `athletic` exists in state and feeds Fitness. Changes go through `modStat` / `modRelationship` in `www/engine/stats-buckets.js`. Bars are calculated. They are not written by hand.
+The five HUD KPIs are Savvy, Happy, Looks, Health, and Stress. Savvy still lives on `stats.smart` in the save. Fitness, Charisma, and Reputation live on the profile. Changes go through `modStat` / `nudgeCharacter` / `applyKpiWrites` and land on the meter itself. Bars are written by hand. They are not calculated from other meters. Energy no longer locks an action.
 
 ## Edit this / leave this
 
@@ -34,7 +34,7 @@ The next queue lives in [ROADMAP.md](ROADMAP.md). Work that list. Do not open th
 
 `ageUpFullYear` in `time-loop.js` is the only full-year door. This order is the freeze:
 
-1. Age goes up by one. Energy cap walks toward the age target by at most 3, then Energy refills toward that cap. Senior decline nudges Fitness and Charisma. Stress walks toward its target.
+1. Age goes up by one. `tickYearKpis` walks Stress, pays streaks, cools Fame and Heat, and can open a stress crisis. Senior decline writes Health, Looks, and Fitness.
 2. NPCs age. Relationships drift.
 3. `stepMoneyYear`: income, tax, living, housing, college, loans, owned things, Bank growth, and investments. Inflation stays off.
 4. Cash stops at 0. A missed bill becomes debt, except shelter. Three missed rent years open shelter.
@@ -57,7 +57,7 @@ Every core prompt uses the same card:
 1. **NPC line.** Who is talking. A parent, a friend, or the body.
 2. **Monologue.** What the character thinks.
 3. **Numbered options.** A pick may open an existing pack screen (courses, jobs, doctor, housing) or do a small thing and close.
-4. **Randomise.** Always last. `pickWeightedChoice` weights the real options by the five HUD KPIs. It never invents a fourth outcome.
+4. **Randomise.** Always last. `pickWeightedChoice` weights the real options by Savvy, Happy, Looks, Health, and a luck swing. It never invents a fourth outcome.
 
 After high school, once: dad or a friend. Options are further studies (course list), a year off (no screen, sets the break), or find a job (work list). Starting at age 18 from setup uses this same card.
 
@@ -92,7 +92,7 @@ Do not resume a save with `lifeStarted` false. That flag is what separates a rea
 
 Love is its own pack (`content/love.json`): layered dating. A kiss while you already have someone is a warning, then a chance they find out. A mistress is a separate person and does not take the partner slot. The phone holds Rinder, Messages, Jobs, Bank from 16, and Invest and Homes from 18. The law pack (`content/law.json`) has one ruling so far: divorce is a one-time courthouse payment, and anything unpaid becomes debt. The year does not bill it. Engagement, the wedding, kids, and pregnancy belong to the family pack. Do not put any of these on the birthday card. Inflation stays off.
 
-The character sheet is [CHARACTER.md](CHARACTER.md). The ten metrics set Savvy, Happy, Looks, and Health. Energy cap follows age, Fitness, Happy, and Health. Volume and streak will slow how fast a practiced skill rusts on a quiet year. That fade is not running.
+The character sheet is [CHARACTER.md](CHARACTER.md). Savvy, Happy, Looks, Health, and Stress are written directly. Fitness, Charisma, and Reputation sit on the profile. Karma is hidden. The quiet-year fade is not running.
 
 These stay off the birthday until the roadmap queue reaches them: job promotion, stress, and firing; era bases; rivalry as a mode of one relationship; one action door; split `renderAll`; debounced save; TypeScript; save migration across app versions. Do not fold them into a prompt or a content edit.
 

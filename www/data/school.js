@@ -348,7 +348,7 @@ function schoolJobBook(s) {
 }
 
 function schoolKnowledge(s) {
-    if (typeof sheetValue === 'function') return sheetValue(s, 'knowledge');
+    if (typeof sheetValue === 'function') return sheetValue(s, 'smart');
     return (s && s.stats && s.stats.smart) || 0;
 }
 

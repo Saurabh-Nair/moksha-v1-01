@@ -11,21 +11,21 @@ const MAX_AGE_CAP = 125;
 // year, school semester, or future half-year. Global annualGainCap is kept high
 // so players are never blocked across distinct activities.
 const BUCKET_CONFIG = {
-    smart:        { bucket: 'smart',        maxSameActivity: 2, perActionCap: 8,    annualGainCap: 1000, minVal: 0, maxVal: 100, decimals: 0 },
-    gpa:          { bucket: 'gpa',          maxSameActivity: 2, perActionCap: 0.25, annualGainCap: 4.0,  minVal: 0, maxVal: 4.0, decimals: 2 },
-    happy:        { bucket: 'happy',        maxSameActivity: 2, perActionCap: 9,    annualGainCap: 1000, minVal: 0, maxVal: 100, decimals: 0 },
-    looks:        { bucket: 'looks',        maxSameActivity: 2, perActionCap: 7,    annualGainCap: 1000, minVal: 0, maxVal: 100, decimals: 0 },
-    health:       { bucket: 'health',       maxSameActivity: 2, perActionCap: 8,    annualGainCap: 1000, minVal: 0, maxVal: 100, decimals: 0 },
-    athletic:     { bucket: 'athletic',     maxSameActivity: 2, perActionCap: 8,    annualGainCap: 1000, minVal: 0, maxVal: 100, decimals: 0 },
+    smart:        { bucket: 'smart',        maxSameActivity: 3, perActionCap: 8,    annualGainCap: 1000, minVal: 0, maxVal: 100, decimals: 0 },
+    gpa:          { bucket: 'gpa',          maxSameActivity: 3, perActionCap: 0.25, annualGainCap: 4.0,  minVal: 0, maxVal: 4.0, decimals: 2 },
+    happy:        { bucket: 'happy',        maxSameActivity: 3, perActionCap: 9,    annualGainCap: 1000, minVal: 0, maxVal: 100, decimals: 0 },
+    looks:        { bucket: 'looks',        maxSameActivity: 3, perActionCap: 8,    annualGainCap: 1000, minVal: 0, maxVal: 100, decimals: 0 },
+    health:       { bucket: 'health',       maxSameActivity: 3, perActionCap: 8,    annualGainCap: 1000, minVal: 0, maxVal: 100, decimals: 0 },
+    athletic:     { bucket: 'athletic',     maxSameActivity: 3, perActionCap: 8,    annualGainCap: 1000, minVal: 0, maxVal: 100, decimals: 0 },
     energy:       { bucket: 'energy',       maxSameActivity: 6, perActionCap: 40,   annualGainCap: 1000, minVal: 0, maxVal: 100, decimals: 0 },
-    relationship: { bucket: 'relationship', maxSameActivity: 2, perActionCap: 8,    annualGainCap: 1000, minVal: 0, maxVal: 100, decimals: 0 },
-    knowledge:    { bucket: 'knowledge',    maxSameActivity: 2, perActionCap: 4,    annualGainCap: 8,    minVal: 0, maxVal: 100, decimals: 0 },
-    street:       { bucket: 'street',       maxSameActivity: 2, perActionCap: 4,    annualGainCap: 8,    minVal: 0, maxVal: 100, decimals: 0 },
-    cheer:        { bucket: 'cheer',        maxSameActivity: 2, perActionCap: 4,    annualGainCap: 8,    minVal: 0, maxVal: 100, decimals: 0 },
-    charm:        { bucket: 'charm',        maxSameActivity: 2, perActionCap: 4,    annualGainCap: 8,    minVal: 0, maxVal: 100, decimals: 0 },
-    fitness:      { bucket: 'fitness',      maxSameActivity: 2, perActionCap: 4,    annualGainCap: 8,    minVal: 0, maxVal: 100, decimals: 0 },
-    constitution: { bucket: 'constitution', maxSameActivity: 2, perActionCap: 4,    annualGainCap: 8,    minVal: 0, maxVal: 100, decimals: 0 },
-    willpower:    { bucket: 'willpower',    maxSameActivity: 2, perActionCap: 4,    annualGainCap: 8,    minVal: 0, maxVal: 100, decimals: 0 }
+    relationship: { bucket: 'relationship', maxSameActivity: 3, perActionCap: 8,    annualGainCap: 1000, minVal: 0, maxVal: 100, decimals: 0 },
+    knowledge:    { bucket: 'knowledge',    maxSameActivity: 3, perActionCap: 8,    annualGainCap: 24,   minVal: 0, maxVal: 100, decimals: 0 },
+    street:       { bucket: 'street',       maxSameActivity: 3, perActionCap: 8,    annualGainCap: 24,   minVal: 0, maxVal: 100, decimals: 0 },
+    cheer:        { bucket: 'cheer',        maxSameActivity: 3, perActionCap: 8,    annualGainCap: 24,   minVal: 0, maxVal: 100, decimals: 0 },
+    charm:        { bucket: 'charm',        maxSameActivity: 3, perActionCap: 8,    annualGainCap: 24,   minVal: 0, maxVal: 100, decimals: 0 },
+    fitness:      { bucket: 'fitness',      maxSameActivity: 3, perActionCap: 8,    annualGainCap: 24,   minVal: 0, maxVal: 100, decimals: 0 },
+    constitution: { bucket: 'constitution', maxSameActivity: 3, perActionCap: 8,    annualGainCap: 24,   minVal: 0, maxVal: 100, decimals: 0 },
+    willpower:    { bucket: 'willpower',    maxSameActivity: 3, perActionCap: 8,    annualGainCap: 24,   minVal: 0, maxVal: 100, decimals: 0 }
 };
 
 const ERA_CONFIG = {

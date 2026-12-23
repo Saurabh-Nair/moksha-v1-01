@@ -1,8 +1,8 @@
 # MOKSHA — Core loop (frozen)
 
-**Version:** `1.3.0` (`CORE_LOOP_VERSION` in `www/engine/life-cycle.js`)
+**Version:** `1.4.0` (`CORE_LOOP_VERSION` in `www/engine/life-cycle.js`)
 
-The money rewrite opened this loop. Wallet, Bank, Invest, and Homes now sit on the year door. Inflation stays off. Prices, wages, and tax brackets stay still. After the playthrough for this version, freeze again.
+The KPI rewrite opened this loop. The birthday settles Stress, streaks, Fame, and Crime. The HUD bars are Savvy, Happy, Looks, Health, and Stress. Money stays on `1.3.0` rules. Inflation stays off. After the playthrough for this version, freeze again.
 
 ## Player journey (one loop)
 
@@ -32,7 +32,7 @@ UI files may **add menus** (hospital submenus, class rosters, phone money apps) 
 - Each adult year walks `stepMoneyYear`: income (job, teen job, or pension), tax, living, housing, college tuition if due, student loan, owned things, savings and deposit growth, then investments. Cash never goes below zero. A missed bill becomes debt, except shelter. Three missed rent years open shelter. Debt caps at two years of pay. One bankruptcy a life.
 - Tax is marginal bands for the country, plus that state, plus that city, from `content/economics.json`. Monthly 1b1b rent is the country base × state × city. Other units scale from that: room in a 2b2b 0.48, studio 0.82, 1b1b 1.00, 2b2b 1.42. Living follows the Bank lifestyle, with a mild city mix. Stay-home board is 45% of modest living. College at home: parents cover board. A lease needs a two-month deposit. Adult start cash is three months of that city's room. A home is `$250,000 × wage scale × place`, then condo 0.72 / townhome 0.88 / single family 1.00, with 20% down, a 25-year mortgage, and 1% upkeep. Pay, shop prices, tuition, and start cash follow one wage scale. Inflation stays off.
 - Bank opens at 16. Invest and Homes open at 18. Until 16, pocket money stays in the wallet. Lifestyle lives in Bank. Homes shows every listing and locks Sign or Buy until cash and the year can carry it.
-- Savvy, Happy, Looks, and Health are re-derived from the character sheet in [CHARACTER.md](CHARACTER.md) when the screen refreshes. Energy refills toward the age cap on the birthday. A school term does not refill Energy. The quiet-year fade is still off. Love is dating, sneaking, and a mistress, outside this clock: the birthday does not open a love card. A divorce is a one-time ruling from `content/law.json`, paid when the court card is accepted, not by the year. Engagement, the wedding, kids, and pregnancy are the family pack and are not on this clock.
+- Savvy, Happy, Looks, Health, and Stress are written directly. Fitness, Charisma, and Reputation sit on the profile. See [CHARACTER.md](CHARACTER.md). The birthday runs `tickYearKpis`. Energy does not lock an action. The quiet-year fade is still off. Love is dating, sneaking, and a mistress, outside this clock: the birthday does not open a love card. A divorce is a one-time ruling from `content/law.json`, paid when the court card is accepted, not by the year. Engagement, the wedding, kids, and pregnancy are the family pack and are not on this clock.
 - `ui/locations.js` — new `getActionsForLocation` entries via data later
 - `ui/hooks.js` — extra action menus only
 - `ui/hospital.js` — hospital UI only

@@ -36,7 +36,7 @@ function checkFriendGel(candidateVibe, s = state) {
         : 50;
     const gelChance = clamp((isMatch ? 72 : 42) + Math.round((socialAvg - 50) * 0.45), 25, 96);
     return {
-        passed: Math.random() * 100 <= gelChance,
+        passed: typeof karmaSucceeds === 'function' ? karmaSucceeds(gelChance) : Math.random() * 100 <= gelChance,
         gelChance,
         playerVibe,
         isMatch

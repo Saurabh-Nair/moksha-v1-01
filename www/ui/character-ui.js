@@ -54,26 +54,33 @@ function renderCharacterSheet() {
         const value = clamp(sheet[row.id] || 0);
         const line = document.createElement('div');
         line.className = 'space-y-1';
-        const tag = row.id === 'notoriety' ? `<span class="text-[10px] font-bold text-slate-400">${characterTagLabel(sheet.notorietyTag)}</span>` : '';
         line.innerHTML = `
             <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-bold text-slate-200">${row.label}</span>
-                <span class="flex items-center gap-2">
-                    ${tag}
-                    <span class="text-[11px] font-mono-num font-extrabold text-neoncyan">${value}</span>
-                </span>
+                <span class="text-[11px] font-mono-num font-extrabold text-neoncyan">${value}</span>
             </div>
             <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden">
                 <div class="h-full rounded-full bg-neoncyan" style="width:${value}%"></div>
             </div>`;
         box.appendChild(line);
     });
-    const bars = typeof characterBarValues === 'function' ? characterBarValues(state) : null;
-    if (bars) {
-        const note = document.createElement('p');
-        note.className = 'text-[10px] text-slate-400 pt-1';
-        note.textContent = `Sets Savvy ${bars.smart}, Happy ${bars.happy}, Looks ${bars.looks}, Health ${bars.health}. Energy cap ${typeof currentEnergyCap === 'function' ? currentEnergyCap(state) : 100}.`;
-        box.appendChild(note);
+    const fame = clamp(state.fame || 0);
+    const crime = clamp(sheet.crime || 0);
+    if (fame > 0 || crime > 0) {
+        [['Fame', fame], ['Crime', crime]].forEach(([label, value]) => {
+            if (value <= 0) return;
+            const line = document.createElement('div');
+            line.className = 'space-y-1';
+            line.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold text-slate-200">${label}</span>
+                    <span class="text-[11px] font-mono-num font-extrabold text-neoncyan">${value}</span>
+                </div>
+                <div class="h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                    <div class="h-full rounded-full bg-neonpink" style="width:${value}%"></div>
+                </div>`;
+            box.appendChild(line);
+        });
     }
     renderSexualityControls(box, state);
 }

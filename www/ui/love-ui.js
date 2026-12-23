@@ -524,7 +524,7 @@ function renderRinder(person, mode) {
             const roll = rinderHookupChance(person, state);
             person.rinderDone = true;
             state.rinderProfile = null;
-            if (Math.random() * 100 < roll) {
+            if ((typeof karmaSucceeds === 'function' ? karmaSucceeds(roll) : Math.random() * 100 < roll)) {
                 const result = loveStartHookup(person, state);
                 closePhone();
                 if (result && result.affair === 'offer') loveOpenSneakChoice(person);
@@ -543,7 +543,7 @@ function renderRinder(person, mode) {
         return;
     }
     actions.appendChild(lovePhoneButton('Select', `${chance}% they match, from your looks and money.`, () => {
-        if (Math.random() * 100 < chance) renderRinder(person, 'match');
+        if ((typeof karmaSucceeds === 'function' ? karmaSucceeds(chance) : Math.random() * 100 < chance)) renderRinder(person, 'match');
         else {
             addLog(`${person.name} passed on Rinder.`);
             showToast('No match');

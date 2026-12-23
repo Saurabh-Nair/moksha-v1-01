@@ -169,42 +169,30 @@ function applyBucketBoundedChange(container, field, rawDelta, periodKeyOrYear, r
     };
 }
 
-const CHARACTER_FEED = { smart: 'knowledge', happy: 'cheer', looks: 'charm', health: 'fitness' };
-
 function modStat(stat, rawDelta, opts = {}) {
-    if (!state.stats || typeof state.stats[stat] !== 'number') return 0;
-    if (CHARACTER_FEED[stat] && typeof ensureCharacter === 'function' && typeof applyCharacterBars === 'function') {
-        const before = state.stats[stat];
-        const sheet = ensureCharacter(state);
-        const feed = CHARACTER_FEED[stat];
-        let delta = rawDelta;
-        if (delta > 0 && typeof yearGainRoom === 'function') {
-            delta = Math.min(delta, yearGainRoom(sheet, feed));
-            if (delta <= 0) return 0;
-        }
-        const beforeTrait = sheet[feed];
-        const res = applyBucketBoundedChange(sheet, feed, delta, getTimePeriodInfo().key, feed, opts);
-        const moved = (sheet[feed] || 0) - (beforeTrait || 0);
-        if (moved > 0) sheet._yearGain[feed] = (sheet._yearGain[feed] || 0) + moved;
-        if (feed === 'fitness') state.stats.athletic = clamp(sheet.fitness);
-        applyCharacterBars(state);
+    if (!state.stats) return 0;
+    if (stat === 'energy') {
+        state.stats.energy = 100;
+        return 0;
+    }
+    if (stat === 'stress' && typeof writeStress === 'function') {
+        return writeStress(rawDelta, state);
+    }
+    if ((stat === 'smart' || stat === 'happy' || stat === 'looks' || stat === 'health') && typeof state.stats[stat] === 'number') {
+        const scaled = typeof kpiAgeScale === 'function' ? kpiAgeScale(rawDelta, state) : rawDelta;
+        const res = applyBucketBoundedChange(state.stats, stat, scaled, getTimePeriodInfo().key, stat, opts);
+        if (stat === 'smart' && res.applied > 0 && typeof markKpiStreak === 'function') markKpiStreak('study', state);
         if (!opts?.silentToast && res.blocked && res.reason === 'same_activity_redundant' && typeof showToast === 'function') {
             showToast(`No more ${stat} gain from this activity ${res.periodLabel || 'this period'} — try something else!`);
         }
-        return (state.stats[stat] || 0) - before;
+        return res.applied;
     }
-    if (stat === 'energy' && typeof currentEnergyCap === 'function') {
-        const cap = currentEnergyCap(state);
-        const before = state.stats.energy || 0;
-        const next = Math.max(0, Math.min(cap, Math.round(before + rawDelta)));
-        state.stats.energy = next;
-        return next - before;
-    }
-    const res = applyBucketBoundedChange(state.stats, stat, rawDelta, getTimePeriodInfo().key, stat, opts);
-    if (stat === 'athletic' && state.character && typeof applyCharacterBars === 'function') {
+    if (typeof state.stats[stat] !== 'number' && stat !== 'athletic') return 0;
+    const res = applyBucketBoundedChange(state.stats, stat === 'athletic' ? 'athletic' : stat, rawDelta, getTimePeriodInfo().key, stat, opts);
+    if (stat === 'athletic' && state.character) {
         ensureCharacter(state);
         state.character.fitness = clamp(state.stats.athletic);
-        applyCharacterBars(state);
+        if (res.applied > 0 && typeof markKpiStreak === 'function') markKpiStreak('workout', state);
     }
     if (!opts?.silentToast && res.blocked && res.reason === 'same_activity_redundant' && typeof showToast === 'function') {
         showToast(`No more ${stat} gain from this activity ${res.periodLabel || 'this period'} — try something else!`);
@@ -257,7 +245,7 @@ function modGPA(rawDelta, opts = {}) {
 }
 
 function updateGPAForTerm(bonus = 0) {
-    const knowledge = typeof sheetValue === 'function' ? sheetValue(state, 'knowledge') : state.stats.smart;
+    const knowledge = typeof sheetValue === 'function' ? sheetValue(state, 'smart') : state.stats.smart;
     const target = Math.max(1.2, Math.min(4.0, 1.5 + (knowledge / 100) * 2.4 + bonus));
     const delta = (target - state.gpa) * 0.45;
     if (Math.abs(delta) >= 0.01) modGPA(delta, { bypassCap: true });
@@ -284,20 +272,6 @@ function resetYearlyMetricCapsForNewYear(s = state) {
     ['study', 'physical', 'social'].forEach(k => {
         mt.domainStreakYears[k] = (k === top.key) ? (mt.domainStreakYears[k] || 0) + 1 : 0;
     });
-
-    const streak = mt.domainStreakYears[top.key] || 0;
-    if (streak >= 3 && mt.burnoutNoticeYear !== s.age) {
-        mt.burnoutNoticeYear = s.age;
-        const extraDrift = Math.min(3, streak - 2);
-        if (typeof nudgeCharacter === 'function') nudgeCharacter('cheer', -extraDrift, s);
-        else {
-            const prevHappy = st.happy || 50;
-            st.happy = clamp(prevHappy - extraDrift);
-        }
-        if (typeof addLog === 'function') {
-            addLog(`Age ${s.age}: ${streak} straight years focused on ${top.label} — a little fatigue. Balance other areas!`);
-        }
-    }
 
     mt.lastYearStats = { ...st };
 }

@@ -91,8 +91,9 @@ function payBill(s, amount, label) {
     if (s.housingType === 'shelter') {
         if (typeof addLog === 'function') addLog(`Shelter could not cover ${fmtMoney(bill)} for ${label}.`);
         if (typeof modStat === 'function') {
-            modStat('happy', moneyRules().shortfallHappy ?? -4, { silentToast: true, bypassCap: true });
+            modStat('happy', moneyRules().shortfallHappy ?? -6, { silentToast: true, bypassCap: true });
         }
+        if (typeof writeStress === 'function') writeStress(5, s);
         return short;
     }
     s.debt = (s.debt || 0) + short;
@@ -479,9 +480,11 @@ function stepMoneyYear(s = state) {
             }
         } else if (s.housingType === 'shelter') {
             if (typeof modStat === 'function') {
-                modStat('happy', -3, { silentToast: true, bypassCap: true });
-                modStat('health', -2, { silentToast: true, bypassCap: true });
+                modStat('happy', -8, { silentToast: true, bypassCap: true });
+                modStat('health', -6, { silentToast: true, bypassCap: true });
             }
+            if (typeof writeStress === 'function') writeStress(8, s);
+            if (typeof writeProfile === 'function') writeProfile('reputation', -4, s);
             if (typeof addLog === 'function') addLog('Spent the year at a community shelter.');
         }
         if (quote.student > 0) {
