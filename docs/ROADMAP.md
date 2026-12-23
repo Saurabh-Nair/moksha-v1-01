@@ -1,10 +1,10 @@
 # After the freeze — what to work next
 
-The KPI rewrite is on `1.2.0`. See [CORE-LOOP.md](CORE-LOOP.md). After that playthrough, freeze again. Do not open `life-cycle.js` or the year door in `time-loop.js` for any item below.
+The money rewrite is on `1.3.0`. See [CORE-LOOP.md](CORE-LOOP.md). After that playthrough, freeze again. Do not open `life-cycle.js`, the year door in `time-loop.js`, or `money.js` for any item below.
 
 The character sheet is locked in [CHARACTER.md](CHARACTER.md). Savvy, Happy, Looks, and Health are derived from that sheet. The quiet-year fade is still off. Sexuality is separate from those ten metrics: a 0–100 spectrum set at birth. 0–40 is straight, 41–70 is bisexual, 71–100 is gay. From 18 it can move between those three bands. The band decides who a flirt and the love pack will approach. Play setup starts at birth with a random family. Starting age and family background stay on the testing setup.
 
-Love is the pack in progress. Family is a separate pack and stays later. The other items wait their turn.
+Love is the pack in progress. Family is a separate pack and stays later. Inflation stays off until a later yes or no. The other items wait their turn.
 
 ## 1. Pull the buttons that fight the year
 
@@ -12,7 +12,6 @@ These menus still skip the frozen clock or print cash. Leave the year door as it
 
 - Promote on the work menu is already off the screen.
 - Career Mentoring stays, for Smart and the bond. The raise on that button comes off. Ask for a raise stays on the career page, once a year.
-- Bank “Deposit Savings Bonus” comes off. The bank itself is rebuilt later.
 - Donation stays. Blood, plasma, and sperm pay a small amount, once a year. A kidney pays once a life. A later health pass can decide if that kidney comes back as trouble.
 - Witchcraft stays on a choice card: try a rite, or walk away. Anyone who wants the rite can take it. Health drops either way. A known lethal illness can rarely lift. With nothing to cure, the rite cures nothing and can still leave a later sickness. It never raises a stat.
 - The same button can still raise a metric twice in a year or a school term, then it stops.
@@ -41,6 +40,7 @@ Engagement, marriage, kids, pregnancy, and the household. Separate from love. A 
 
 ## 6. Later, one pass each
 
+- Inflation, if it is signed later. Until then prices, wages, and tax brackets stay still.
 - A grave that keeps more than the last six log lines.
 - Early dilemmas at ages 4–7 stay in the same birthday slot. The card itself now uses the choice card. Changing which prompt fires still waits for an unfreeze.
 - Era latent bases. A gym in one era changing health or looks at 70.
@@ -51,10 +51,12 @@ Engagement, marriage, kids, pregnancy, and the household. Separate from love. A 
 
 ## How to add something
 
-- **Prices, tax, rent, lifestyles:** `content/economics.json` and `data/economics.js`.
+- **Prices, tax, rent, lifestyles, bank products, mortgage, college loan, pension:** `content/economics.json` and `data/economics.js`.
+- **Index funds, local stocks, bonds, gold, crypto:** `content/investments.json` and `data/investments.js`.
 - **Something you can own:** `content/assets.json` and `data/assets.js`.
 - **Events, jobs, countries:** `content/` and the matching `data/` file.
 - **A new place or a button:** `ui/locations.js`.
+- **Bank, Invest, Homes screens:** `ui/money-ui.js`.
 - **Love:** `content/love.json`, `data/love.js`, `ui/love-ui.js`. Dating, sneaking, and a mistress. No proposal, wedding, or kids in those files.
 - **Law:** `content/law.json` and `data/law.js`. Divorce is the only condition. One payment, then debt if short. Do not add it to the year door.
-- **Year, death, or which card shows:** ask to unfreeze first. Then bump `CORE_LOOP_VERSION` and update CORE-LOOP.md.
+- **Year, death, yearly money, or which card shows:** ask to unfreeze first. Then bump `CORE_LOOP_VERSION` and update CORE-LOOP.md.

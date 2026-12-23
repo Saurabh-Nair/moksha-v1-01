@@ -385,10 +385,11 @@ function startNewCustomLife() {
     state.termIndex = 0;
     state.disciplinaryStanding = "Good Standing";
     state.appearance = JSON.parse(JSON.stringify(setupConfig.appearance));
-    state.cash = setupConfig.startAge >= 18 ? localCost(1500) : localCost(50);
+    state.cash = setupConfig.startAge >= 18 && typeof adultStartCash === 'function' ? adultStartCash(state) : localCost(50);
     ensureMetricTracking(state);
-    state.movedOut = setupConfig.startAge >= 18;
-    state.housingType = setupConfig.startAge >= 18 ? "rent" : "parents";
+    state.movedOut = false;
+    state.housingType = "parents";
+    if (typeof ensureMoneyState === 'function') ensureMoneyState(state);
 
     if (setupConfig.startAge >= 18) {
         state.schoolStage = "post_hs_choice";
@@ -401,12 +402,6 @@ function startNewCustomLife() {
     state.familyTree = generateFamilyTree(cData, setupConfig.race, setupConfig.lastName, setupConfig.startAge, state.appearance, setupConfig.familyTier);
     const issues = validateFamilyTreeConsistency(state.familyTree, setupConfig.lastName);
     if (issues.length) console.warn("Family consistency notes:", issues);
-
-    if (state.movedOut && state.cash >= localCost(1200)) {
-        state.cash -= localCost(1200);
-    } else if (state.movedOut) {
-        state.housingType = "shelter";
-    }
 
     state.lifeId = newLifeId();
     state.lifeStarted = true;

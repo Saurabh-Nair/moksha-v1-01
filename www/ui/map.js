@@ -342,7 +342,7 @@ function getLocationMeta(locKey) {
         gym: { title: "Gym & Spa", subtitle: "Health, athletics & looks (16+)", icon: "🏋️" },
         club: { title: "Nightclub", subtitle: "Socialize & party (18+)", icon: "🍸" },
         hospital: { title: "Hospital", subtitle: "Medical care", icon: "🏥" },
-        bank: { title: "Bank", subtitle: "Savings, loans & investments (14+)", icon: "🏦" },
+        bank: { title: "Bank", subtitle: "Cash, savings, debts, and things you own", icon: "🏦" },
         alley: { title: "Alley", subtitle: "Risky hustles (14+)", icon: "🕶️" }
     };
     return staticMeta[locKey] || { title: "Location", subtitle: "", icon: "📍" };

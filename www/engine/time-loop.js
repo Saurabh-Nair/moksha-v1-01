@@ -206,9 +206,12 @@ function ageUpFullYear() {
 
     BITLIFE_CORE_LOOP.stepAnnualNpcAging(state);
     applyAnnualRelationshipDrift(prevStage !== state.schoolStage);
-    BITLIFE_CORE_LOOP.stepAnnualFinances(state);
-    processYearlyHousing();
-    if (typeof chargeOwnedAssets === 'function') chargeOwnedAssets(state);
+    if (typeof stepMoneyYear === 'function') stepMoneyYear(state);
+    else {
+        BITLIFE_CORE_LOOP.stepAnnualFinances(state);
+        processYearlyHousing();
+        if (typeof chargeOwnedAssets === 'function') chargeOwnedAssets(state);
+    }
 
     if (isInActiveSchool()) {
         updateGPAForTerm();
@@ -249,6 +252,7 @@ function modStatLegacyUnused(stat, delta) {
 }
 
 function getNetWorth() {
+    if (typeof moneyNetWorth === 'function') return moneyNetWorth(state);
     const assetSum = (state.assets || []).reduce((acc, a) => acc + (a.value || 0), 0);
     const loanSum = (state.personalLoans || []).reduce((acc, loan) => {
         if (!loan || loan.status !== 'active') return acc;

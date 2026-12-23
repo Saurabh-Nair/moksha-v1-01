@@ -1,6 +1,6 @@
 // Offline copy of content/economics.json. Prices live here. The year tick only multiplies them.
-// Monthly rent = country base × state × city × lifestyle.
-// Living each month is livingShareOfRent of that rent, then × 12 for the year.
+// Monthly 1b1b rent = country base × state × city. Other units scale from that.
+// Living follows the Bank lifestyle, with a mild city factor. Inflation stays off.
 // Income tax walks country bands, then the state, then the city.
 const ECONOMICS_FALLBACK = {
     adultAge: 18,
@@ -56,13 +56,51 @@ const ECONOMICS_FALLBACK = {
         Japan: [{ upTo: 450000, rate: 0 }, { upTo: null, rate: 0.06 }]
     },
     baseMonthlyRent: {
-        USA: 2400, India: 20000, UK: 1400, Dubai: 7000,
-        Canada: 1800, Germany: 1300, Japan: 140000, Australia: 2000
+        USA: 1387, India: 20455, UK: 1146, Dubai: 6213,
+        Canada: 1251, Germany: 1191, Japan: 132358, Australia: 1930
     },
     lifestyleOrder: ['basic', 'simple', 'modest', 'comfortable', 'high'],
-    lifestyleFactor: { basic: 0.75, simple: 0.9, modest: 1, comfortable: 1.15, high: 1.25 },
+    lifestyleFactor: { basic: 0.78, simple: 0.9, modest: 1, comfortable: 1.18, high: 1.38 },
     lifestyleLabel: { basic: 'Basic', simple: 'Simple', modest: 'Modest', comfortable: 'Comfortable', high: 'High' },
+    livingShare: { basic: 0.30, simple: 0.36, modest: 0.42, comfortable: 0.52, high: 0.64 },
+    livingCityBase: 0.70,
+    livingCityPlace: 0.30,
+    stayHomeShare: 0.45,
+    shelterLivingShare: 0.35,
     earnLifestyleUSD: { simple: 18000, modest: 32000, comfortable: 42000, high: 90000 },
+    inflationOn: false,
+    bankMinAge: 16,
+    investMinAge: 18,
+    homesMinAge: 18,
+    depositMonths: 2,
+    startCashMonths: 3,
+    homeBookUSD: 250000,
+    downPaymentShare: 0.20,
+    mortgageYears: 25,
+    homeUpkeepShare: 0.010,
+    teenJobShare: 0.28,
+    teenJobMinAge: 16,
+    pensionAge: 65,
+    pensionShare: 0.40,
+    pensionYears: 20,
+    studentRate: 0.05,
+    studentYears: 10,
+    debtCapYears: 2,
+    unitFactor: { room_2b2b: 0.48, studio: 0.82, '1b1b': 1, '2b2b': 1.42 },
+    unitLabel: { room_2b2b: 'Room in a 2b2b', studio: 'Studio', '1b1b': '1b1b', '2b2b': '2b2b' },
+    buyFactor: { condo: 0.72, townhome: 0.88, sfh: 1 },
+    buyLabel: { condo: 'Condo', townhome: 'Townhome', sfh: 'Single family' },
+    mortgageRate: { USA: 0.065, India: 0.085, UK: 0.055, Dubai: 0.045, Canada: 0.055, Germany: 0.040, Japan: 0.015, Australia: 0.060 },
+    bankProducts: {
+        USA: { liquidName: 'HYSA', liquidRate: 0.032, lockedName: 'CD', lockedRate: 0.040 },
+        India: { liquidName: 'Savings', liquidRate: 0.030, lockedName: 'FD', lockedRate: 0.065 },
+        UK: { liquidName: 'Easy access', liquidRate: 0.028, lockedName: 'Fixed saver', lockedRate: 0.038 },
+        Dubai: { liquidName: 'Savings', liquidRate: 0.025, lockedName: 'Profit deposit', lockedRate: 0.038 },
+        Canada: { liquidName: 'HISA', liquidRate: 0.030, lockedName: 'GIC', lockedRate: 0.038 },
+        Germany: { liquidName: 'Tagesgeld', liquidRate: 0.022, lockedName: 'Festgeld', lockedRate: 0.030 },
+        Japan: { liquidName: 'Ordinary deposit', liquidRate: 0.002, lockedName: 'Time deposit', lockedRate: 0.008 },
+        Australia: { liquidName: 'Savings', liquidRate: 0.030, lockedName: 'Term deposit', lockedRate: 0.040 }
+    },
     stateFactor: {
         USA: { 'New York': 1.35, California: 1.25, Massachusetts: 1.2, Washington: 1.15, Maryland: 1.15, Illinois: 1.05, Colorado: 1.05, Florida: 1.05, Pennsylvania: 1, Texas: 0.95, Georgia: 0.95, Arizona: 0.9, Missouri: 0.85 },
         India: { Maharashtra: 1.3, Delhi: 1.2, Karnataka: 1.15, Telangana: 1, 'Tamil Nadu': 1, Gujarat: 0.95, Kerala: 0.9, 'West Bengal': 0.85, Rajasthan: 0.8, Bihar: 0.7 },
@@ -184,43 +222,74 @@ function suggestedLifestyle(s = state) {
     return pick;
 }
 
-function monthlyRent(s = state, lifestyle) {
+function countryRentBase(s = state) {
     const econ = getEconomics();
-    const country = s.country || 'USA';
+    const country = (s && s.country) || 'USA';
     const bases = econ.baseMonthlyRent || {};
     const countryData = (typeof COUNTRY_DATA !== 'undefined' && (COUNTRY_DATA[country] || COUNTRY_DATA.USA)) || {};
-    const base = bases[country] || Math.round((countryData.rentAnnual || 16800) / 12);
-    const place = placeFactors(country, s.city).place;
-    return Math.max(1, Math.round(base * place * lifestyleFactor(lifestyle)));
+    return bases[country] || Math.round((countryData.rentAnnual || 16800) / 12);
+}
+
+function monthlyRent(s = state, unit) {
+    const econ = getEconomics();
+    const country = (s && s.country) || 'USA';
+    const place = placeFactors(country, s && s.city).place;
+    const kind = unit || (s && s.housingUnit) || '1b1b';
+    const factor = (econ.unitFactor && econ.unitFactor[kind] != null) ? econ.unitFactor[kind] : 1;
+    return Math.max(1, Math.round(countryRentBase(s) * place * factor));
+}
+
+function livingYearCost(s = state, lifestyle) {
+    const econ = getEconomics();
+    const country = (s && s.country) || 'USA';
+    const life = lifestyle || (s && s.lifestyle) || (s && s.housingLifestyle) || 'modest';
+    const share = (econ.livingShare && econ.livingShare[life] != null) ? econ.livingShare[life] : 0.42;
+    const place = placeFactors(country, s && s.city).place;
+    const mix = (econ.livingCityBase ?? 0.70) + (econ.livingCityPlace ?? 0.30) * place;
+    return Math.max(0, Math.round(countryRentBase(s) * mix * 12 * share));
 }
 
 function housingBill(s = state, lifestyle) {
-    const floor = !s.movedOut ? 'modest' : (s.housingType === 'shelter' ? 'basic' : 'comfortable');
-    const life = lifestyle || s.housingLifestyle || floor;
+    const floor = !s.movedOut ? 'modest' : (s.housingType === 'shelter' ? 'basic' : 'modest');
+    const life = lifestyle || s.lifestyle || s.housingLifestyle || floor;
     const where = placeFactors(s.country || 'USA', s.city);
-    const lifeFactor = lifestyleFactor(life);
-    const monthly = monthlyRent(s, life);
+    const unit = s.housingUnit || '1b1b';
+    const monthly = s.housingType === 'rent' || !s.movedOut ? monthlyRent(s, unit) : 0;
     const months = getEconomics().rentMonths || 12;
-    const share = getEconomics().livingShareOfRent ?? 0.4;
-    const livingMonthly = Math.round(monthly * share);
+    let living = livingYearCost(s, life);
+    if (!s.movedOut) living = Math.round(livingYearCost(s, 'modest') * (getEconomics().stayHomeShare ?? 0.45));
+    if (s.housingType === 'shelter') living = Math.round(livingYearCost(s, 'basic') * (getEconomics().shelterLivingShare ?? 0.35));
     return {
         lifestyle: life,
-        lifeFactor,
+        unit,
         stateName: where.stateName,
         stateMult: where.stateMult,
         cityMult: where.cityMult,
         place: where.place,
         monthly,
-        livingMonthly,
+        livingMonthly: Math.round(living / 12),
         annualRent: monthly * months,
-        living: livingMonthly * months
+        living
     };
 }
 
-function homePriceFor(s = state) {
-    const countryData = (typeof COUNTRY_DATA !== 'undefined' && (COUNTRY_DATA[s.country] || COUNTRY_DATA.USA)) || {};
-    const place = placeFactors(s.country || 'USA', s.city).place;
-    return Math.round((countryData.homePrice || 285000) * place);
+function homePriceFor(s = state, kind) {
+    const econ = getEconomics();
+    const book = econ.homeBookUSD || 250000;
+    const scale = typeof wageScale === 'function' ? wageScale(s) : 1;
+    const place = placeFactors((s && s.country) || 'USA', s && s.city).place;
+    const factor = kind && econ.buyFactor && econ.buyFactor[kind] != null ? econ.buyFactor[kind] : 1;
+    return Math.round(book * scale * place * factor);
+}
+
+function adultStartCash(s = state) {
+    const months = getEconomics().startCashMonths || 3;
+    return monthlyRent(s, 'room_2b2b') * months;
+}
+
+function rentDeposit(s = state, unit) {
+    const months = getEconomics().depositMonths || 2;
+    return monthlyRent(s, unit || 'room_2b2b') * months;
 }
 
 async function loadEconomics() {
@@ -229,7 +298,7 @@ async function loadEconomics() {
         const resp = await fetch('content/economics.json', { cache: 'no-store' });
         if (!resp.ok) return activeEconomics;
         const json = await resp.json();
-        if (json && json.taxBrackets && json.baseMonthlyRent && json.lifestyleFactor && json.cityFactor) activeEconomics = json;
+        if (json && json.taxBrackets && json.baseMonthlyRent && json.cityFactor) activeEconomics = json;
     } catch (_) {}
     return activeEconomics;
 }

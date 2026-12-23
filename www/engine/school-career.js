@@ -162,7 +162,7 @@ function openSchoolSelectionModal(targetStage, gradLabel) {
 }
 
 function computeCollegeFunding(course) {
-    const baseTuition = localCost(course.tuitionUSD);
+    const baseTuition = typeof localWage === 'function' ? localWage(course.tuitionUSD) : localCost(course.tuitionUSD);
     const knowledge = typeof sheetValue === 'function' ? sheetValue(state, 'knowledge') : state.stats.smart;
     const fitness = typeof sheetValue === 'function' ? sheetValue(state, 'fitness') : state.stats.athletic;
     const pull = typeof schoolSportPull === 'function' ? schoolSportPull(state) : { bonus: 0, label: '' };
@@ -207,14 +207,14 @@ function openPostHighSchoolModal() {
                 <div>
                     <div class="font-bold text-xs text-white">${course.name} <span class="text-neonpurple font-mono-num">(${course.duration} yrs)</span></div>
                     <p class="text-[10px] text-slate-400 mt-0.5">${course.desc}</p>
-                    <p class="text-[10px] text-neoncyan mt-0.5">Aid: Smart -${fund.smartDisc}% • Sports -${fund.sportDisc}%${fund.sportBonus ? ` • ${fund.sportTitle} scholarship` : ''} → Net ${fmtMoney(fund.netTuition)}</p>
+                    <p class="text-[10px] text-neoncyan mt-0.5">Aid: Smart -${fund.smartDisc}% • Sports -${fund.sportDisc}%${fund.sportBonus ? ` • ${fund.sportTitle} scholarship` : ''} → Net ${fmtMoney(fund.netTuition)}/yr</p>
                 </div>
-                <span class="px-2 py-0.5 rounded bg-neoncyan/10 border border-neoncyan/30 text-[10px] font-mono-num font-bold text-neoncyan shrink-0">${fmtMoney(fund.netTuition)}</span>
+                <span class="px-2 py-0.5 rounded bg-neoncyan/10 border border-neoncyan/30 text-[10px] font-mono-num font-bold text-neoncyan shrink-0">${fmtMoney(fund.netTuition)}/yr</span>
             </div>
             <div class="flex flex-wrap gap-1.5 pt-1">
-                <button type="button" class="btn-pay-self px-2.5 py-1.5 rounded-xl bg-neonemerald/15 hover:bg-neonemerald/25 border border-neonemerald/40 text-[10px] font-bold text-neonemerald">Pay Cash (${fmtMoney(fund.netTuition)})</button>
+                <button type="button" class="btn-pay-self px-2.5 py-1.5 rounded-xl bg-neonemerald/15 hover:bg-neonemerald/25 border border-neonemerald/40 text-[10px] font-bold text-neonemerald">Pay Cash (${fmtMoney(fund.netTuition)}/yr)</button>
                 <button type="button" class="btn-ask-parents px-2.5 py-1.5 rounded-xl bg-neoncyan/15 hover:bg-neoncyan/25 border border-neoncyan/40 text-[10px] font-bold text-neoncyan">Ask Parents (${fund.parentPayChance}%)</button>
-                <button type="button" class="btn-bank-loan px-2.5 py-1.5 rounded-xl bg-neonamber/15 hover:bg-neonamber/25 border border-neonamber/40 text-[10px] font-bold text-neonamber">Bank Loan</button>
+                <button type="button" class="btn-bank-loan px-2.5 py-1.5 rounded-xl bg-neonamber/15 hover:bg-neonamber/25 border border-neonamber/40 text-[10px] font-bold text-neonamber">Student Loan</button>
                 ${fund.canDraft ? `<button type="button" class="btn-sports-draft px-2.5 py-1.5 rounded-xl bg-neonpink/15 hover:bg-neonpink/25 border border-neonpink/40 text-[10px] font-bold text-neonpink">Sports Draft (${fund.draftChance}%)</button>` : ''}
             </div>
         `;
@@ -229,6 +229,7 @@ function openPostHighSchoolModal() {
             }
             state.courseName = course.name;
             state.courseYearsLeft = course.duration;
+            state.collegePaidAge = state.age;
             state.disciplinaryStanding = "Good Standing";
             state.termIndex = 0;
             state.targetSalaryUSD = course.salaryUSD;
@@ -247,11 +248,12 @@ function openPostHighSchoolModal() {
             paySelfBtn.disabled = true;
             paySelfBtn.className = "px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-[10px] font-bold text-slate-500 cursor-not-allowed";
         } else {
-            paySelfBtn.onclick = () => { state.cash -= fund.netTuition; enrollCourse(`Cash (${fmtMoney(fund.netTuition)})`); };
+            paySelfBtn.onclick = () => { state.cash -= fund.netTuition; state.collegeFunded = 'cash'; enrollCourse(`Cash (${fmtMoney(fund.netTuition)})`); };
         }
 
         wrap.querySelector('.btn-ask-parents').onclick = () => {
             if (Math.random() * 100 <= fund.parentPayChance) {
+                state.collegeFunded = 'parents';
                 enrollCourse(`Parents Funded (${fund.parentPayChance}% odds)`);
             } else {
                 if (state.familyTree) {
@@ -264,8 +266,11 @@ function openPostHighSchoolModal() {
         };
 
         wrap.querySelector('.btn-bank-loan').onclick = () => {
-            state.debt = (state.debt || 0) + fund.netTuition;
-            enrollCourse(`Bank Loan (+${fmtMoney(fund.netTuition)} debt)`);
+            const total = fund.netTuition * course.duration;
+            if (typeof startStudentLoan === 'function') startStudentLoan(total, state);
+            else state.debt = (state.debt || 0) + total;
+            state.collegeFunded = 'loan';
+            enrollCourse(`Student loan (${fmtMoney(total)})`);
         };
 
         const draftBtn = wrap.querySelector('.btn-sports-draft');

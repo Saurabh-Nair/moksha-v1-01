@@ -36,11 +36,12 @@ function blendHex(hex1, hex2, weight) {
 }
 
 function localCost(baseUSD) {
+    if (typeof wageScale === 'function') return Math.round((baseUSD || 0) * wageScale(state));
     return Math.round(baseUSD * (state.costMult || 1));
 }
 
-// Pay is scaled from the US ladder onto the working wage of the country you are born in.
-// Rent and shop prices stay on costMult. A paycheck does not.
+// Pay, shop prices, tuition, and start cash follow the working wage of the country you are born in.
+// Rent uses the country rent book. Inflation stays off.
 function wageScale(s = state) {
     const book = (typeof COUNTRY_DATA !== 'undefined' && COUNTRY_DATA[s.country || 'USA']) || null;
     const local = book && book.parentJobs && book.parentJobs.working && book.parentJobs.working[0] && book.parentJobs.working[0].income;

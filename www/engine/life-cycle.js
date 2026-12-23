@@ -1,5 +1,5 @@
 // Frozen orchestrator — see docs/CORE-LOOP.md. Bump CORE_LOOP_VERSION when this contract changes.
-const CORE_LOOP_VERSION = '1.2.0';
+const CORE_LOOP_VERSION = '1.3.0';
 
 function beginNewLifeSession(s = state) {
     ensureButterflyState(s);
@@ -7,6 +7,7 @@ function beginNewLifeSession(s = state) {
     ensureLoansState(s);
     ensureHospitalState(s);
     ensureParentAllowanceState(s);
+    if (typeof ensureMoneyState === 'function') ensureMoneyState(s);
     return s;
 }
 

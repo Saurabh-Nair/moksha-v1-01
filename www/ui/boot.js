@@ -3,6 +3,7 @@ window.addEventListener('DOMContentLoaded', () => {
     loadJobCatalog();
     if (typeof loadCareerSkins === 'function') loadCareerSkins();
     if (typeof loadEconomics === 'function') loadEconomics();
+    if (typeof loadInvestments === 'function') loadInvestments();
     if (typeof loadAssets === 'function') loadAssets();
     if (typeof loadLaw === 'function') loadLaw();
     if (typeof loadLove === 'function') loadLove();

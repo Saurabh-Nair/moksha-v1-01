@@ -529,6 +529,21 @@
                         <div class="font-bold text-sm text-white">Jobs</div>
                         <p class="text-[10px] text-slate-400 mt-1">Openings this year, interviews, and a paid recruiter.</p>
                     </button>
+                    <button type="button" id="phone-app-bank" onclick="openBankApp()" class="p-4 rounded-3xl bg-appbg border border-neonemerald/40 text-left">
+                        <div class="w-10 h-10 rounded-2xl bg-neonemerald/15 text-neonemerald flex items-center justify-center mb-2"><i class="fa-solid fa-building-columns"></i></div>
+                        <div class="font-bold text-sm text-white">Bank</div>
+                        <p id="phone-app-bank-note" class="text-[10px] text-slate-400 mt-1">Cash, savings, debts, bills, and lifestyle. Opens at 16.</p>
+                    </button>
+                    <button type="button" id="phone-app-invest" onclick="openInvestApp()" class="p-4 rounded-3xl bg-appbg border border-neoncyan/40 text-left">
+                        <div class="w-10 h-10 rounded-2xl bg-neoncyan/15 text-neoncyan flex items-center justify-center mb-2"><i class="fa-solid fa-chart-line"></i></div>
+                        <div class="font-bold text-sm text-white">Invest</div>
+                        <p id="phone-app-invest-note" class="text-[10px] text-slate-400 mt-1">Index, local stocks, bonds, gold, crypto. Opens at 18.</p>
+                    </button>
+                    <button type="button" id="phone-app-homes" onclick="openHomesApp()" class="p-4 rounded-3xl bg-appbg border border-neonpurple/40 text-left">
+                        <div class="w-10 h-10 rounded-2xl bg-neonpurple/15 text-neonpurple flex items-center justify-center mb-2"><i class="fa-solid fa-house"></i></div>
+                        <div class="font-bold text-sm text-white">Homes</div>
+                        <p id="phone-app-homes-note" class="text-[10px] text-slate-400 mt-1">Every listing. Sign or buy only if you can carry it. Opens at 18.</p>
+                    </button>
                 </div>
                 <div id="phone-rinder" class="hidden">
                     <div id="rinder-card" class="p-4 flex items-center gap-3 border-b border-slate-800"></div>
@@ -545,6 +560,24 @@
                 </div>
                 <div id="phone-jobs" class="hidden">
                     <div id="phone-jobs-body" class="p-4 space-y-2 overflow-y-auto max-h-[68vh]"></div>
+                </div>
+                <div id="phone-bank" class="hidden">
+                    <div id="phone-bank-body" class="p-4 space-y-2 overflow-y-auto max-h-[68vh]"></div>
+                    <div class="p-3 border-t border-slate-800">
+                        <button type="button" onclick="phoneShow('home')" class="w-full py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">Back</button>
+                    </div>
+                </div>
+                <div id="phone-invest" class="hidden">
+                    <div id="phone-invest-body" class="p-4 space-y-2 overflow-y-auto max-h-[68vh]"></div>
+                    <div class="p-3 border-t border-slate-800">
+                        <button type="button" onclick="phoneShow('home')" class="w-full py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">Back</button>
+                    </div>
+                </div>
+                <div id="phone-homes" class="hidden">
+                    <div id="phone-homes-body" class="p-4 space-y-2 overflow-y-auto max-h-[68vh]"></div>
+                    <div class="p-3 border-t border-slate-800">
+                        <button type="button" onclick="phoneShow('home')" class="w-full py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">Back</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -905,15 +938,16 @@
 
     <script src="data/config.js?v=kpi1"></script>
     <script src="data/appearance.js?v=bg1"></script>
-    <script src="data/countries.js?v=hud1"></script>
+    <script src="data/countries.js?v=money1"></script>
     <script src="data/jobs.js?v=interact1"></script>
     <script src="data/career.js?v=kpi1"></script>
     <script src="data/gossip.js?v=clean1"></script>
-    <script src="data/economics.js?v=wage1"></script>
-    <script src="data/assets.js?v=kpi1"></script>
+    <script src="data/economics.js?v=money1"></script>
+    <script src="data/investments.js?v=money1"></script>
+    <script src="data/assets.js?v=money1"></script>
     <script src="data/law.js?v=law1"></script>
     <script src="data/love.js?v=story1"></script>
-    <script src="data/school.js?v=admit2"></script>
+    <script src="data/school.js?v=money1"></script>
     <script src="data/school-admit.js?v=admit3"></script>
     <script src="data/voice.js?v=pulp1"></script>
     <script src="data/school-react.js?v=react2"></script>
@@ -921,39 +955,41 @@
     <script src="data/story.js?v=story3"></script>
     <script src="data/dilemmas-and-diseases.js"></script>
     <script src="data/content-fallback.js"></script>
-    <script src="engine/utils.js?v=clean1"></script>
+    <script src="engine/utils.js?v=money1"></script>
     <script src="engine/life-meta.js"></script>
-    <script src="engine/state.js?v=bg1"></script>
-    <script src="engine/life-library.js?v=race2"></script>
+    <script src="engine/state.js?v=money1"></script>
+    <script src="engine/life-library.js?v=money1"></script>
     <script src="engine/stats-buckets.js?v=kpi2"></script>
     <script src="engine/family-and-npcs.js?v=race2"></script>
     <script src="engine/social.js?v=char3"></script>
     <script src="engine/parent-money.js?v=char3"></script>
-    <script src="engine/school-career.js?v=react1"></script>
-    <script src="engine/time-loop.js?v=kpi2"></script>
+    <script src="engine/school-career.js?v=money1"></script>
+    <script src="engine/money.js?v=money2"></script>
+    <script src="engine/time-loop.js?v=money1"></script>
     <script src="engine/rewind.js?v=rewind4"></script>
     <script src="engine/butterfly.js?v=clean1"></script>
     <script src="engine/character.js?v=kpi2"></script>
     <script src="engine/story.js?v=feed2"></script>
-    <script src="engine/life-cycle.js?v=kpi1"></script>
+    <script src="engine/life-cycle.js?v=money1"></script>
     <script src="ui/avatar.js?v=bg1"></script>
     <script src="ui/map.js?v=layout2"></script>
-    <script src="ui/setup.js?v=bg1"></script>
+    <script src="ui/setup.js?v=money1"></script>
     <script src="ui/relationships.js?v=look2"></script>
-    <script src="ui/locations.js?v=hud1"></script>
+    <script src="ui/locations.js?v=money1"></script>
     <script src="ui/modals.js?v=feed1"></script>
     <script src="ui/choice-card.js?v=kpi1"></script>
     <script src="ui/render.js?v=age1"></script>
     <script src="ui/character-ui.js?v=hud1"></script>
     <script src="ui/life-files.js"></script>
     <script src="ui/hooks.js?v=look2"></script>
-    <script src="ui/love-ui.js?v=phone1"></script>
+    <script src="ui/love-ui.js?v=money1"></script>
+    <script src="ui/money-ui.js?v=money1"></script>
     <script src="ui/hospital.js?v=kpi2"></script>
     <script src="ui/butterfly-ui.js?v=clean1"></script>
     <script src="ui/career-ui.js?v=phone1"></script>
     <script src="ui/interact-ui.js?v=clean1"></script>
     <script src="ui/school-ui.js?v=kpi1"></script>
     <script src="ui/year-card.js?v=story2"></script>
-    <script src="ui/boot.js?v=career1"></script>
+    <script src="ui/boot.js?v=money1"></script>
 </body>
 </html>

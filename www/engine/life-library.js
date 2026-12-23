@@ -129,6 +129,7 @@ function adoptSavedLife(saved) {
     if (typeof normalizeRace === 'function') state.race = normalizeRace(state.race);
     if (typeof beginNewLifeSession === 'function') beginNewLifeSession(state);
     if (typeof adoptWageScale === 'function') adoptWageScale(state);
+    if (typeof ensureMoneyState === 'function') ensureMoneyState(state);
     currentMapLocKey = 'home';
     if (typeof resetMapCamera === 'function') resetMapCamera();
     hideSetupScreens();

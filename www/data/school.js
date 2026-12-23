@@ -255,6 +255,7 @@ function schoolVacationPlan(s = state) {
 // has to be able to cover the month from salary after tax, rent, lifestyle, and the kids.
 
 function schoolLocal(usd, s) {
+    if (typeof wageScale === 'function') return Math.round((usd || 0) * wageScale(s || state));
     const mult = (s && s.costMult) || 1;
     return Math.round((usd || 0) * mult);
 }

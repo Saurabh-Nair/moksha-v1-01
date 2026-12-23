@@ -17,10 +17,10 @@ function getActionsForLocation(locKey) {
             });
         }
         if (!state.movedOut && state.age >= 18) {
-            acts.push({ title: "Move Out on Your Own", desc: `Shelter (free), rent, or buy • Pressure: ${state.parentPressure}%`, cost: 0, energy: 10, badge: "Move Out", run: () => { closeLocationModal(); openHousingModal("Voluntary Move-Out", "Select how you want to move out of your parents' home."); } });
+            acts.push({ title: "Move Out on Your Own", desc: `See every listing. Sign or buy only if cash and the year can carry it. Pressure: ${state.parentPressure}%`, cost: 0, energy: 10, badge: "Move Out", run: () => { closeLocationModal(); openHousingModal("Find a place", "Every listing is here. Sign or buy stays locked until cash and the year both clear."); } });
         }
-        if (state.movedOut && state.housingType !== 'owned') {
-            acts.push({ title: "Change Housing (Shelter / Rent / Buy)", desc: "Switch between free shelter, rental, or home purchase", cost: 0, energy: 5, badge: "Housing", run: () => { closeLocationModal(); openHousingModal("Housing Options", "Choose a free shelter, rent a place, or buy a home."); } });
+        if (state.movedOut) {
+            acts.push({ title: "Homes", desc: "Stay, shelter, rent listings, and buy listings", cost: 0, energy: 5, badge: "Homes", run: () => { closeLocationModal(); openHousingModal("Homes", "Lifestyle lives in Bank. This screen only picks the place."); } });
         }
         acts.push({ title: "Rest & Recharge", desc: "Recover energy and mood", cost: 0, energy: -35, badge: "+35 Energy", run: () => { modStat('happy', 6); addLog("Rested and recharged energy."); showToast("+35 Energy!"); } });
         acts.push({ title: "Self-Study", desc: "Boost Savvy", cost: 0, energy: 15, badge: "+Savvy", run: () => { modStat('smart', 8); addLog("Spent time studying."); showToast("+Savvy!"); } });
@@ -194,10 +194,13 @@ function getActionsForLocation(locKey) {
     if (locKey === 'hospital') return [{ title: "Medical Checkup", desc: "Restore Health", cost: localCost(120), energy: 10, badge: "+Health", run: () => { modStat('health', 25); addLog("Completed a medical checkup."); showToast("+Health!"); } }];
     if (locKey === 'bank') {
         const acts = [];
+        if (typeof bankOpen === 'function' && bankOpen(state)) {
+            acts.push({ title: "Open Bank", desc: "Cash, savings, deposits, debts, bills, and lifestyle.", cost: 0, energy: 0, badge: "Bank", run: () => { closeLocationModal(); if (typeof openBankApp === 'function') openBankApp(); } });
+        }
         acts.push({ title: "Buy or Sell Assets", desc: "A phone, a bike, or a car. Each one adds a yearly bill.", cost: 0, energy: 0, minAge: 8, badge: "Assets", run: () => { closeLocationModal(); if (typeof openAssetShop === 'function') openAssetShop(); } });
         if ((state.debt || 0) > 0) {
             const payAmt = Math.min(state.cash, state.debt);
-            acts.push({ title: `Pay Down Debt (${fmtMoney(payAmt)})`, desc: `Remaining debt: ${fmtMoney(state.debt)}`, cost: payAmt, energy: 5, badge: "Pay Debt", run: () => { state.debt = Math.max(0, state.debt - payAmt); addLog(`Paid ${fmtMoney(payAmt)} toward debt.`); showToast("Debt reduced!"); } });
+            acts.push({ title: `Pay Down Debt (${fmtMoney(payAmt)})`, desc: `Remaining debt: ${fmtMoney(state.debt)}`, cost: 0, energy: 5, badge: "Pay Debt", run: () => { if (typeof payDownDebt === 'function') payDownDebt(payAmt, state); else { state.cash -= payAmt; state.debt = Math.max(0, state.debt - payAmt); } showToast("Debt reduced!"); } });
         }
         return acts;
     }
@@ -430,63 +433,3 @@ function openPersonModal(person) {
 
 function closePersonModal() { document.getElementById('person-modal').classList.add('hidden'); }
 
-function openHousingModal(title, reasonText) {
-    const pill = document.getElementById('hm-pill');
-    if (pill) pill.textContent = 'Housing';
-    document.getElementById('hm-title').textContent = title;
-    document.getElementById('hm-reason').textContent = reasonText;
-    const cards = document.getElementById('hm-cards');
-    cards.innerHTML = '';
-
-    const homePrice = typeof homePriceFor === 'function' ? homePriceFor(state) : (COUNTRY_DATA[state.country] || COUNTRY_DATA.USA).homePrice;
-    const fit = typeof suggestedLifestyle === 'function' ? suggestedLifestyle(state) : 'modest';
-
-    const shCard = document.createElement('div');
-    shCard.className = "p-3.5 rounded-2xl bg-appbg border border-slate-700 space-y-2";
-    shCard.innerHTML = `<div class="flex items-center justify-between"><span class="font-bold text-xs text-white">Free Community Shelter</span><span class="px-2 py-0.5 rounded bg-neonemerald/15 text-[10px] font-bold text-neonemerald">FREE</span></div><p class="text-[11px] text-slate-400">Costs $0 • Slight Happy & Health penalty each year until you rent or buy.</p><button type="button" class="w-full py-2 rounded-xl bg-surface hover:bg-slate-700 border border-slate-600 text-xs font-bold text-white">Stay at Shelter</button>`;
-    shCard.querySelector('button').onclick = () => { state.movedOut = true; state.housingType = 'shelter'; state.housingLifestyle = null; addLog("Moved into a free community shelter."); closeHousingModal(); renderAll(); showToast("Housing: Shelter"); };
-    cards.appendChild(shCard);
-
-    const lifestyleOrder = (typeof getEconomics === 'function' && getEconomics().lifestyleOrder) || ['basic', 'simple', 'modest', 'comfortable', 'high'];
-    lifestyleOrder.forEach(lifestyle => {
-        const bill = housingBill(Object.assign({}, state, { movedOut: true, housingType: 'rent' }), lifestyle);
-        const label = (getEconomics().lifestyleLabel || {})[lifestyle] || lifestyle;
-        const canRent = state.cash >= bill.annualRent;
-        const fits = lifestyle === fit;
-        const rnCard = document.createElement('div');
-        rnCard.className = "p-3.5 rounded-2xl bg-appbg border border-neoncyan/40 space-y-2";
-        rnCard.innerHTML = `<div class="flex items-center justify-between gap-2"><span class="font-bold text-xs text-white">${label} in ${state.city}</span><span class="px-2 py-0.5 rounded bg-neoncyan/15 text-[10px] font-mono-num font-bold text-neoncyan">${fmtMoney(bill.monthly)}/mo</span></div><p class="text-[11px] text-slate-400">Place ×${bill.place.toFixed(2)} · Life ×${bill.lifeFactor.toFixed(2)} · Rent ${fmtMoney(bill.annualRent)}/yr · Living ${fmtMoney(bill.livingMonthly)}/mo (${fmtMoney(bill.living)}/yr)${fits ? ' · Fits your pay' : ''}</p><button type="button" ${!canRent ? 'disabled' : ''} class="w-full py-2 rounded-xl text-xs font-bold ${canRent ? 'bg-neoncyan/20 hover:bg-neoncyan/30 border border-neoncyan/40 text-neoncyan' : 'bg-slate-900 border border-slate-800 text-slate-500 cursor-not-allowed'}">${canRent ? `Rent (${fmtMoney(bill.annualRent)}/yr)` : `Need ${fmtMoney(bill.annualRent)}`}</button>`;
-        if (canRent) rnCard.querySelector('button').onclick = () => {
-            state.cash -= bill.annualRent;
-            state.movedOut = true;
-            state.housingType = 'rent';
-            state.housingLifestyle = lifestyle;
-            addLog(`Rented a ${label.toLowerCase()} place in ${state.city} (${fmtMoney(bill.monthly)}/mo).`);
-            closeHousingModal();
-            renderAll();
-            showToast('Rented apartment!');
-        };
-        cards.appendChild(rnCard);
-    });
-
-    const byCard = document.createElement('div');
-    byCard.className = "p-3.5 rounded-2xl bg-appbg border border-neonpurple/40 space-y-2";
-    const canBuy = state.cash >= homePrice;
-    byCard.innerHTML = `<div class="flex items-center justify-between"><span class="font-bold text-xs text-white">Buy a Home</span><span class="px-2 py-0.5 rounded bg-neonpurple/15 text-[10px] font-mono-num font-bold text-neonpurple">${fmtMoney(homePrice)}</span></div><p class="text-[11px] text-slate-400">Permanent asset • Boosts Net Worth & removes yearly rent.</p><button type="button" ${!canBuy ? 'disabled' : ''} class="w-full py-2 rounded-xl text-xs font-bold ${canBuy ? 'bg-neonpurple/20 hover:bg-neonpurple/30 border border-neonpurple/40 text-neonpurple' : 'bg-slate-900 border border-slate-800 text-slate-500 cursor-not-allowed'}">${canBuy ? `Buy Home (${fmtMoney(homePrice)})` : `Need ${fmtMoney(homePrice)}`}</button>`;
-    if (canBuy) byCard.querySelector('button').onclick = () => {
-        state.cash -= homePrice;
-        state.movedOut = true;
-        state.housingType = 'owned';
-        state.housingLifestyle = fit;
-        state.assets.push({ name: `${state.city} Home`, value: homePrice });
-        addLog(`Bought a home in ${state.city} for ${fmtMoney(homePrice)}!`);
-        closeHousingModal();
-        renderAll();
-        showToast("Home purchased!");
-    };
-    cards.appendChild(byCard);
-
-    document.getElementById('housing-modal').classList.remove('hidden');
-}
-
-function closeHousingModal() { document.getElementById('housing-modal').classList.add('hidden'); }

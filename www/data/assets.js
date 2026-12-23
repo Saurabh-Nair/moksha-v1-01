@@ -17,6 +17,7 @@ function getAssetsCatalog() {
 }
 
 function assetMoney(usd, s = state) {
+    if (typeof wageScale === 'function') return Math.round((usd || 0) * wageScale(s));
     return Math.round((usd || 0) * ((s && s.costMult) || 1));
 }
 
@@ -76,6 +77,10 @@ function chargeOwnedAssets(s = state) {
         names.push(entry.name || item.name);
     });
     if (total <= 0) return;
+    if (typeof payBill === 'function') {
+        payBill(s, total, `Asset upkeep (${names.join(', ')})`);
+        return;
+    }
     if ((s.cash || 0) >= total) {
         s.cash -= total;
         if (typeof addLog === 'function') addLog(`Asset upkeep came to ${fmtMoney(total)} (${names.join(', ')}).`);
@@ -84,10 +89,6 @@ function chargeOwnedAssets(s = state) {
     s.cash = 0;
     s._missedBillYear = s.age;
     if (typeof addLog === 'function') addLog(`Couldn't cover ${fmtMoney(total)} in asset upkeep (${names.join(', ')}).`);
-    const dip = typeof catalog.shortfallHappy === 'number' ? catalog.shortfallHappy : -2;
-    if ((s.age || 0) >= 18 && dip !== 0 && typeof modStat === 'function') {
-        modStat('happy', dip, { silentToast: true, bypassCap: true });
-    }
 }
 
 function openAssetShop() {

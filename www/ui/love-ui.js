@@ -468,19 +468,26 @@ function openPhoneApp(app) {
     if (!phoneUnlocked(state) || state.isDead) return;
     if (app === 'rinder') openRinder();
     if (app === 'messages') openPhoneMessages();
+    if (app === 'bank' && typeof openBankApp === 'function') openBankApp();
+    if (app === 'invest' && typeof openInvestApp === 'function') openInvestApp();
+    if (app === 'homes' && typeof openHomesApp === 'function') openHomesApp();
 }
 
 function phoneShow(which) {
-    ['home', 'rinder', 'messages', 'jobs'].forEach(name => {
+    ['home', 'rinder', 'messages', 'jobs', 'bank', 'invest', 'homes'].forEach(name => {
         const el = document.getElementById(`phone-${name}`);
         if (el) el.classList.toggle('hidden', name !== which);
     });
     const title = document.getElementById('phone-title');
     if (title) {
-        const names = { rinder: 'Rinder', messages: 'Messages', jobs: 'Jobs' };
+        const names = { rinder: 'Rinder', messages: 'Messages', jobs: 'Jobs', bank: 'Bank', invest: 'Invest', homes: 'Homes' };
         title.textContent = names[which] || 'Phone';
     }
     if (which === 'jobs' && typeof renderJobBoard === 'function') renderJobBoard();
+    if (which === 'bank' && typeof renderBankApp === 'function') renderBankApp();
+    if (which === 'invest' && typeof renderInvestApp === 'function') renderInvestApp();
+    if (which === 'homes' && typeof renderHomesApp === 'function') renderHomesApp();
+    if (which === 'home' && typeof renderPhoneHome === 'function') renderPhoneHome();
 }
 
 function openRinder() {

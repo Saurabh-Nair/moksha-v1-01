@@ -3,7 +3,7 @@
 Read this file first after any gap. It is the context for how the game works, which files to edit, and which files to leave alone. The loop contract in detail is [CORE-LOOP.md](CORE-LOOP.md). Later work is listed in [ROADMAP.md](ROADMAP.md).
 
 **App version:** `1.0.1` in `www/data/config.js` (`APP_CONFIG`).
-**Core loop version:** `CORE_LOOP_VERSION` `1.2.0` in `www/engine/life-cycle.js`. The KPI rewrite opened the year door for Energy cap refill, derived bars, and illness hits. After this lands, freeze again unless the user asks.
+**Core loop version:** `CORE_LOOP_VERSION` `1.3.0` in `www/engine/life-cycle.js`. The money rewrite opened the year door for wallet, Bank, Invest, Homes, college loans, mortgage, pension, and the debt floor. Inflation stays off. After this lands, freeze again unless the user asks.
 **Git:** this folder is its own repo. `main` commit history is the backup. Before a risky change, commit the working game. To undo a bad update, check out the earlier commit. Do not edit the old single-file build at `neon-life-simulator/v6.6.1`.
 
 ## What this is
@@ -16,12 +16,12 @@ The five HUD KPIs are Savvy, Happy, Looks, Health, and Energy. Savvy still lives
 
 | Want to change | Edit | Leave alone |
 |---|---|---|
-| Year tick, death, job-search clock, parent move-out clock, which prompt shows on a birthday | Frozen in `www/engine/life-cycle.js` and the year door in `www/engine/time-loop.js` | Do not edit these for a content or menu change. Do not wrap `ageUpFullYear` from UI files |
+| Year tick, death, job-search clock, parent move-out clock, which prompt shows on a birthday, yearly money | Frozen in `www/engine/life-cycle.js`, the year door in `www/engine/time-loop.js`, and `www/engine/money.js` | Do not edit these for a content or menu change. Do not wrap `ageUpFullYear` from UI files |
 | Save shape, new-life reset | `www/engine/state.js` | Do not add a second save format |
 | Living lives and cemetery | `www/engine/life-library.js`, `www/ui/life-files.js` | Cemetery records stay short. Do not store a full playable state there |
 | Choice card shell (NPC line, monologue, options, Randomise) | `www/ui/choice-card.js` and the `#choice-card-modal` markup | Do not open school, work, or the doctor from the year tick itself |
 | A specific prompt's words and options | `openPlansChoice`, `openSymptomChoice`, `openMoveOutChoice` in `life-cycle.js` | |
-| Courses, jobs list, countries, diseases, events, tax, place prices, owned assets, love, and law | `www/content/*.json` and the matching `www/data/*.js` offline copy | Job `ladder` and `yearly` fields are reserved. The year tick does not apply them. Country base, state, city, and lifestyle factors live in `content/economics.json`. Asset prices and yearly bills live in `content/assets.json`. Dating lives in `content/love.json`. A divorce ruling lives in `content/law.json` and is paid once, when the court card is accepted. Engagement, marriage, kids, and pregnancy do not |
+| Courses, jobs list, countries, diseases, events, tax, place prices, investments, owned assets, love, and law | `www/content/*.json` and the matching `www/data/*.js` offline copy | Job `ladder` and `yearly` fields are reserved. The year tick does not apply them. Rent, living, lifestyle, bank products, mortgage, college loan, pension, and the debt floor live in `content/economics.json`. Country index funds, stocks, bonds, gold, and crypto live in `content/investments.json`. Asset prices and yearly bills live in `content/assets.json`. Dating lives in `content/love.json`. A divorce ruling lives in `content/law.json` and is paid once, when the court card is accepted. Engagement, marriage, kids, and pregnancy do not |
 | A place on the map and its buttons | `www/ui/locations.js` | |
 | Hospital screens | `www/ui/hospital.js` | The year tick and the hospital both read `DISEASE_CATALOG` in `www/data/dilemmas-and-diseases.js` |
 | Look of the HUD, map, modals | `www/index.html`, `www/css/styles.css`, `www/ui/render.js` | |
@@ -36,8 +36,8 @@ The next queue lives in [ROADMAP.md](ROADMAP.md). Work that list. Do not open th
 
 1. Age goes up by one. Energy cap walks toward the age target by at most 3, then Energy refills toward that cap. Senior decline nudges Fitness and Charisma. Stress walks toward its target.
 2. NPCs age. Relationships drift.
-3. `stepAnnualFinances`: salary if employed, then income tax, then living if 18 or older.
-4. `processYearlyHousing`: a year of rent if renting, or the shelter hit. Then `chargeOwnedAssets` subtracts the yearly bills from `content/assets.json`.
+3. `stepMoneyYear`: income, tax, living, housing, college, loans, owned things, Bank growth, and investments. Inflation stays off.
+4. Cash stops at 0. A missed bill becomes debt, except shelter. Three missed rent years open shelter.
 5. The year log line. Then the mortality check. A death stops the year.
 6. `handleAge18Transition` marks high school finished. It does not force housing and does not open a screen.
 7. `runPostAnnualYearTick` with `tryButterflyEvent: false` (classmates, loans, disease, habits).
@@ -69,7 +69,7 @@ Move-out, once, on the deadline year only: look for a place, or go to a shelter.
 
 These run even if the player only presses Age.
 
-- Job push starts the first adult year out of school and unemployed. Auto-hire is at 21, or `startAge + 3 to 5 years` when that is later. College pauses it. The job screen does not open by itself. Hire pays on the **next** year (`stepAnnualFinances`).
+- Job push starts the first adult year out of school and unemployed. Auto-hire is at 21, or `startAge + 3 to 5 years` when that is later. College pauses it. The job screen does not open by itself. Hire pays on the **next** year (`stepMoneyYear`).
 - Parents stay quiet until a job exists. Then the move-out deadline is the earlier of age 28 or start + 2 or 3 years. One log line in between. The choice card appears only on the deadline.
 - Disease courses live on the catalog: `mild` (one hit, gone next year, health floor 1), `chronic` (yearly nick, cannot reach 0 by itself), `serious` (can kill). Sudden fatal events are separate.
 
@@ -90,7 +90,7 @@ Do not resume a save with `lifeStarted` false. That flag is what separates a rea
 
 ## Still later
 
-Love is its own pack (`content/love.json`): layered dating. A kiss while you already have someone is a warning, then a chance they find out. A mistress is a separate person and does not take the partner slot. The phone holds Rinder and Messages. The law pack (`content/law.json`) has one ruling so far: divorce is a one-time courthouse payment, and anything unpaid becomes debt. The year does not bill it. Engagement, the wedding, kids, and pregnancy belong to the family pack. Do not put any of these on the birthday card.
+Love is its own pack (`content/love.json`): layered dating. A kiss while you already have someone is a warning, then a chance they find out. A mistress is a separate person and does not take the partner slot. The phone holds Rinder, Messages, Jobs, Bank from 16, and Invest and Homes from 18. The law pack (`content/law.json`) has one ruling so far: divorce is a one-time courthouse payment, and anything unpaid becomes debt. The year does not bill it. Engagement, the wedding, kids, and pregnancy belong to the family pack. Do not put any of these on the birthday card. Inflation stays off.
 
 The character sheet is [CHARACTER.md](CHARACTER.md). The ten metrics set Savvy, Happy, Looks, and Health. Energy cap follows age, Fitness, Happy, and Health. Volume and streak will slow how fast a practiced skill rusts on a quiet year. That fade is not running.
 
@@ -98,4 +98,4 @@ These stay off the birthday until the roadmap queue reaches them: job promotion,
 
 ## Script order
 
-`data/*` → `engine/utils.js` → `life-meta.js` → `state.js` → `life-library.js` → the rest of `engine/*` → `ui/*` with `life-files.js` after `render.js` → `boot.js` last. A new file only runs if its script tag is in `www/index.html`.
+`data/*` → `engine/utils.js` → `life-meta.js` → `state.js` → `life-library.js` → the rest of `engine/*` including `money.js` → `ui/*` with `life-files.js` after `render.js` and `money-ui.js` after `love-ui.js` → `boot.js` last. A new file only runs if its script tag is in `www/index.html`.

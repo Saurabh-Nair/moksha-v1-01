@@ -115,11 +115,11 @@ const COUNTRY_GRADING_HOOKS = {
 };
 
 const SPECIALIZED_COURSES = [
-    { id: 'cs_4', name: 'Computer Science & AI', duration: 4, tuitionUSD: 1200, salaryUSD: 88000, smartGain: 14, desc: '4-year degree • High-growth tech & software career' },
-    { id: 'med_5', name: 'Pre-Med & Clinical Sciences', duration: 5, tuitionUSD: 1600, salaryUSD: 115000, smartGain: 16, desc: '5-year intensive track • Medical & healthcare career' },
-    { id: 'eng_4', name: 'Mechanical & Robotics Eng.', duration: 4, tuitionUSD: 1100, salaryUSD: 82000, smartGain: 13, desc: '4-year engineering track • Hardware & systems career' },
-    { id: 'biz_3', name: 'Business & Product Analytics', duration: 3, tuitionUSD: 900, salaryUSD: 74000, smartGain: 11, desc: '3-year fast-track degree • Strategy & product career' },
-    { id: 'arch_5', name: 'Architecture & Urban Design', duration: 5, tuitionUSD: 1300, salaryUSD: 79000, smartGain: 12, desc: '5-year studio track • Spatial & city design career' },
-    { id: 'trade_3', name: 'Applied Trades & Culinary Arts', duration: 3, tuitionUSD: 600, salaryUSD: 58000, smartGain: 8, desc: '3-year hands-on diploma • Practical skilled work' }
+    { id: 'cs_4', name: 'Computer Science & AI', duration: 4, tuitionUSD: 7000, salaryUSD: 88000, smartGain: 14, desc: '4-year degree • High-growth tech & software career' },
+    { id: 'med_5', name: 'Pre-Med & Clinical Sciences', duration: 5, tuitionUSD: 18000, salaryUSD: 115000, smartGain: 16, desc: '5-year intensive track • Medical & healthcare career' },
+    { id: 'eng_4', name: 'Mechanical & Robotics Eng.', duration: 4, tuitionUSD: 7000, salaryUSD: 82000, smartGain: 13, desc: '4-year engineering track • Hardware & systems career' },
+    { id: 'biz_3', name: 'Business & Product Analytics', duration: 3, tuitionUSD: 7000, salaryUSD: 74000, smartGain: 11, desc: '3-year fast-track degree • Strategy & product career' },
+    { id: 'arch_5', name: 'Architecture & Urban Design', duration: 5, tuitionUSD: 18000, salaryUSD: 79000, smartGain: 12, desc: '5-year studio track • Spatial & city design career' },
+    { id: 'trade_3', name: 'Applied Trades & Culinary Arts', duration: 3, tuitionUSD: 3500, salaryUSD: 58000, smartGain: 8, desc: '3-year hands-on diploma • Practical skilled work' }
 ];
 
