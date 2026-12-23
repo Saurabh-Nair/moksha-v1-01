@@ -61,21 +61,13 @@ function paintSetupGender(g) {
 function setSetupGender(g) {
     paintSetupGender(g);
     randomizeIdentityName();
+    renderAppearanceSwatches();
     updateAppearancePreview();
 }
 
 function onRaceChange() {
-    const race = document.getElementById('setup-race').value;
+    const race = typeof normalizeRace === 'function' ? normalizeRace(document.getElementById('setup-race').value) : document.getElementById('setup-race').value;
     setupConfig.race = race;
-    const rule = RACE_RULES[race] || RACE_RULES["South Asian"];
-    const a = setupConfig.appearance;
-
-    if (!rule.skinIndices.includes(a.skinIdx)) a.skinIdx = rule.skinIndices[Math.floor(rule.skinIndices.length / 2)];
-    if (!rule.hairColorIndices.includes(a.hairColorIdx)) a.hairColorIdx = rule.hairColorIndices[0];
-    if (!rule.eyeColorIndices.includes(a.eyeColorIdx)) a.eyeColorIdx = rule.eyeColorIndices[0];
-    const styles = setupConfig.gender === 'Female' ? rule.femaleHairStyles : rule.maleHairStyles;
-    if (!styles.includes(a.hairStyleIdx)) a.hairStyleIdx = styles[0];
-
     renderAppearanceSwatches();
     updateAppearancePreview();
 }
@@ -162,11 +154,11 @@ function raceForCountry(countryKey, avoid) {
         India: ['South Asian'],
         Japan: ['East Asian'],
         Dubai: ['Middle Eastern'],
-        Germany: ['White / European'],
-        UK: ['White / European', 'Black / African', 'South Asian'],
-        USA: ['White / European', 'Black / African', 'Hispanic / Latino', 'East Asian'],
-        Canada: ['White / European', 'East Asian', 'South Asian'],
-        Australia: ['White / European', 'East Asian']
+        Germany: ['White'],
+        UK: ['White', 'Black', 'South Asian'],
+        USA: ['White', 'Black', 'Hispanic / Latino', 'East Asian'],
+        Canada: ['White', 'East Asian', 'South Asian'],
+        Australia: ['White', 'East Asian']
     };
     let list = table[countryKey] || ['Mixed / Multiracial'];
     const other = list.filter(race => race !== avoid);
@@ -244,6 +236,10 @@ function resetPreviewSim() {
     updateAppearancePreview();
 }
 
+function appearancePool(field) {
+    return APPEARANCE_OPTIONS[field].map((_, idx) => idx);
+}
+
 function renderAppearanceSwatches() {
     const skinBox = document.getElementById('swatches-skin');
     skinBox.innerHTML = '';
@@ -280,24 +276,24 @@ function renderAppearanceSwatches() {
 }
 
 function cycleAppearance(field, dir) {
-    const list = APPEARANCE_OPTIONS[field];
+    const pool = appearancePool(field);
     const key = `${field}Idx`;
-    setupConfig.appearance[key] = (setupConfig.appearance[key] + dir + list.length) % list.length;
+    let pos = pool.indexOf(setupConfig.appearance[key]);
+    if (pos < 0) pos = 0;
+    setupConfig.appearance[key] = pool[(pos + dir + pool.length) % pool.length];
     updateAppearancePreview();
 }
 
 function randomizeAppearance() {
     const race = setupConfig.race || document.getElementById('setup-race').value;
     setupConfig.race = race;
-    const rule = RACE_RULES[race] || RACE_RULES["South Asian"];
     const a = setupConfig.appearance;
-    a.skinIdx = rule.skinIndices[randInt(0, rule.skinIndices.length - 1)];
-    a.hairColorIdx = rule.hairColorIndices[randInt(0, rule.hairColorIndices.length - 1)];
-    a.eyeColorIdx = rule.eyeColorIndices[randInt(0, rule.eyeColorIndices.length - 1)];
-    const stylePool = setupConfig.gender === 'Female' ? rule.femaleHairStyles : rule.maleHairStyles;
-    a.hairStyleIdx = stylePool[randInt(0, stylePool.length - 1)];
+    a.skinIdx = randInt(0, APPEARANCE_OPTIONS.skin.length - 1);
+    a.hairColorIdx = randInt(0, APPEARANCE_OPTIONS.hairColor.length - 1);
+    a.eyeColorIdx = randInt(0, APPEARANCE_OPTIONS.eyeColor.length - 1);
+    a.hairStyleIdx = randInt(0, APPEARANCE_OPTIONS.hairStyle.length - 1);
     a.eyebrowsIdx = randInt(0, APPEARANCE_OPTIONS.eyebrows.length - 1);
-    a.facialHairIdx = setupConfig.gender === 'Female' ? 0 : randInt(0, APPEARANCE_OPTIONS.facialHair.length - 1);
+    a.facialHairIdx = randInt(0, APPEARANCE_OPTIONS.facialHair.length - 1);
     a.mouthIdx = randInt(0, APPEARANCE_OPTIONS.mouth.length - 1);
     a.glassesIdx = Math.random() < 0.3 ? randInt(1, APPEARANCE_OPTIONS.glasses.length - 1) : 0;
     a.hatIdx = Math.random() < 0.2 ? randInt(1, APPEARANCE_OPTIONS.hat.length - 1) : 0;
@@ -335,11 +331,13 @@ function updateAppearancePreview() {
     tagEl.textContent = prof.label;
     tagEl.className = `px-2 py-0.5 rounded border text-[10px] font-bold ${prof.badgeClass}`;
 
-    const svg = buildCharacterSVG(a, pAge, pLooks, pHealth);
+    const svg = buildCharacterSVG(a, pAge, pLooks, pHealth, setupConfig.gender, setupConfig.race);
     const pBox = document.getElementById('preview-portrait-box');
-    pBox.className = `w-16 h-16 rounded-2xl bg-gradient-to-b from-slate-800 to-slate-900 border-2 flex items-center justify-center overflow-hidden shrink-0 transition-all duration-200 ${prof.ringBorder}`;
+    pBox.className = `w-20 h-20 rounded-2xl bg-gradient-to-b from-slate-800 to-slate-900 border-2 flex items-center justify-center overflow-hidden shrink-0 transition-all duration-200 ${prof.ringBorder}`;
     pBox.innerHTML = svg;
-    document.getElementById('setup-p1-avatar').innerHTML = buildCharacterSVG(a, 25, 75, 95);
+    document.getElementById('setup-p1-avatar').innerHTML = buildCharacterSVG(a, 25, 75, 95, setupConfig.gender, setupConfig.race);
+    const beardWrap = document.getElementById('setup-facial-hair-wrap');
+    if (beardWrap) beardWrap.classList.remove('hidden');
 }
 
 function startNewCustomLife() {

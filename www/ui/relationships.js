@@ -153,7 +153,7 @@ function renderRelationshipsDrawer() {
                 card.className = "w-full p-2.5 rounded-2xl bg-appbg hover:bg-surface border border-slate-800 hover:border-neonpurple/40 transition flex items-center justify-between gap-2.5 text-left";
                 card.innerHTML = `
                     <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="w-10 h-10 rounded-xl bg-surface border border-slate-700 overflow-hidden shrink-0">${buildCharacterSVG(person.appearance, person.age, 72, 85)}</div>
+                        <div class="w-10 h-10 rounded-xl bg-surface border border-slate-700 overflow-hidden shrink-0">${buildCharacterSVG(person.appearance, person.age, 72, 85, person.gender, person.race || state.race)}</div>
                         <div class="min-w-0">
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <h4 class="font-bold text-xs text-white truncate">${person.name}</h4>

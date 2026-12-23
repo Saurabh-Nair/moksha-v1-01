@@ -27,7 +27,7 @@
     </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/styles.css?v=phone3">
+    <link rel="stylesheet" href="css/styles.css?v=hud2">
     <script>
         var APP_DESIGN_W = 448;
         var APP_DESIGN_H = 800;
@@ -140,13 +140,13 @@
                 <div class="bg-cardbg/70 p-2.5 rounded-2xl border border-slate-800/90 space-y-1.5">
                     <div class="flex items-center justify-between">
                         <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Race / Heritage</span>
-                        <span class="text-[10px] text-slate-500">Sets the look range</span>
+                        <span class="text-[10px] text-slate-500">Family and world flavor</span>
                     </div>
                     <select id="setup-race" onchange="onRaceChange()" class="cohesive-select w-full px-2.5 py-2 rounded-xl bg-appbg border border-slate-700/90 focus:border-neoncyan focus:outline-none text-xs font-bold text-white appearance-none">
                         <option value="South Asian">South Asian</option>
                         <option value="East Asian">East Asian</option>
-                        <option value="White / European">White / European</option>
-                        <option value="Black / African">Black / African</option>
+                        <option value="White">White</option>
+                        <option value="Black">Black</option>
                         <option value="Hispanic / Latino">Hispanic / Latino</option>
                         <option value="Middle Eastern">Middle Eastern</option>
                         <option value="Indigenous / Native">Indigenous / Native</option>
@@ -222,7 +222,7 @@
                 </div>
 
                 <div class="bg-appbg/90 border border-slate-800 rounded-2xl p-2.5 flex items-center gap-3">
-                    <div id="preview-portrait-box" class="w-16 h-16 rounded-2xl bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-neoncyan/50 shadow-lg flex items-center justify-center overflow-hidden shrink-0 glow-cyan"></div>
+                    <div id="preview-portrait-box" class="w-20 h-20 rounded-2xl bg-gradient-to-b from-slate-800 to-slate-900 border-2 border-neoncyan/50 shadow-lg flex items-center justify-center overflow-hidden shrink-0 glow-cyan"></div>
                     <div class="min-w-0 flex-1">
                         <div class="flex items-center justify-between gap-1">
                             <h3 id="preview-char-name" class="font-extrabold text-sm text-white truncate">Aarav Nair</h3>
@@ -295,7 +295,7 @@
                 </div>
 
                 <div class="grid grid-cols-2 gap-2.5">
-                    <div class="bg-cardbg/70 p-3 rounded-2xl border border-slate-800/80">
+                    <div id="setup-facial-hair-wrap" class="bg-cardbg/70 p-3 rounded-2xl border border-slate-800/80">
                         <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Facial Hair</span>
                         <div class="flex items-center gap-1.5">
                             <button type="button" onclick="cycleAppearance('facialHair', -1)" class="w-8 h-8 rounded-lg bg-appbg border border-slate-700 text-slate-200 flex items-center justify-center shrink-0"><i class="fa-solid fa-chevron-left text-[10px]"></i></button>
@@ -352,47 +352,26 @@
         </div>
 
         <!-- 1. TOP HUD -->
-        <header class="w-full shrink-0 bg-cardbg/95 border-b border-slate-800/80 px-3 py-2.5 z-20 backdrop-blur-md">
+        <header class="w-full shrink-0 bg-cardbg/95 border-b border-slate-800/80 px-2.5 py-1 z-20 backdrop-blur-md">
             <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                    <button type="button" onclick="toggleHamburgerMenu()" title="Menu" class="w-9 h-9 rounded-xl bg-appbg hover:bg-surface border border-slate-700/90 text-slate-200 flex items-center justify-center shrink-0 transition">
+                <div class="flex items-center gap-2 min-w-0 flex-1">
+                    <button type="button" onclick="toggleHamburgerMenu()" title="Menu" class="w-9 h-9 self-center rounded-xl bg-appbg hover:bg-surface border border-slate-700/90 text-slate-200 flex items-center justify-center shrink-0 transition">
                         <i class="fa-solid fa-bars text-sm"></i>
                     </button>
 
-                    <button type="button" id="hud-avatar-wrap" onclick="openCharacterSheet()" title="Character" class="relative shrink-0 cursor-pointer p-0 border-0 bg-transparent">
-                        <div id="hud-avatar" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-neoncyan/20 to-neonpurple/30 border-2 border-neoncyan/60 flex items-center justify-center overflow-hidden glow-cyan transition-all duration-300"></div>
-                        <span id="hud-stage-pill" class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-1.5 py-[1px] rounded bg-slate-900 border border-slate-700 text-[8px] font-extrabold uppercase tracking-wider text-neoncyan whitespace-nowrap shadow">
-                            INFANT
-                        </span>
+                    <button type="button" id="hud-avatar-wrap" onclick="openCharacterSheet()" title="Character" class="relative shrink-0 w-[3.75rem] h-[3.75rem] self-center cursor-pointer p-0 border-0 bg-transparent">
+                        <div id="hud-avatar" class="h-full w-full rounded-xl bg-gradient-to-br from-neoncyan/20 to-neonpurple/30 border-2 border-neoncyan/60 flex items-center justify-center overflow-hidden glow-cyan transition-all duration-300"></div>
                     </button>
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-1.5">
-                            <h1 id="hud-name" class="font-bold text-sm text-white truncate">Aarav Nair</h1>
-                            <span id="hud-age-badge" class="px-1.5 py-0.5 text-[10px] font-bold font-mono-num rounded-md bg-slate-800 text-neoncyan border border-slate-700 shrink-0">Age 0</span>
-                        </div>
-                        <p id="hud-role" class="text-[11px] text-slate-400 truncate mt-0.5">Infant • New York</p>
-                        <div id="hud-edu-row" class="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                            <span id="hud-edu-badge" class="px-1.5 py-[1px] rounded bg-sky-500/15 border border-sky-400/35 text-[9px] font-bold text-sky-300 truncate">
-                                Early Childhood
-                            </span>
-                            <span id="hud-term-badge" class="hidden px-1.5 py-[1px] rounded bg-neoncyan/15 border border-neoncyan/40 text-[9px] font-mono-num font-bold text-neoncyan truncate">
-                                SEM 1 (1/4)
-                            </span>
-                            <span id="hud-housing-badge" class="px-1.5 py-[1px] rounded bg-purple-500/15 border border-purple-400/35 text-[9px] font-bold text-purple-300 truncate">
-                                With Parents
-                            </span>
-                        </div>
+                    <div class="min-w-0 flex flex-col justify-center py-0.5">
+                        <h1 id="hud-name" class="font-bold text-sm text-white truncate leading-tight">Aarav Nair</h1>
+                        <p id="hud-age-badge" class="text-[11px] font-bold font-mono-num text-neoncyan leading-tight mt-0.5">Age 0</p>
+                        <p id="hud-place" class="text-[11px] text-slate-400 truncate leading-tight mt-0.5">New York · USA</p>
                     </div>
                 </div>
 
-                <div class="text-right shrink-0">
-                    <div class="flex items-center justify-end gap-1">
-                        <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Bank</span>
-                        <span id="hud-cash" class="text-sm font-extrabold font-mono-num text-neonemerald">$50</span>
-                    </div>
-                    <div class="text-[10px] font-mono-num text-slate-400">
-                        <span id="hud-salary">$0/yr</span> • <span id="hud-networth" class="text-neonpurple">NW $50</span>
-                    </div>
+                <div class="text-right shrink-0 flex flex-col justify-center">
+                    <span class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold leading-none">Bank</span>
+                    <span id="hud-cash" class="text-sm font-extrabold font-mono-num text-neonemerald leading-tight mt-0.5">$50</span>
                 </div>
             </div>
 
@@ -442,21 +421,17 @@
             </div>
         </main>
 
-        <!-- 3. LIFE FEED — five entries visible, older lines scroll -->
+        <!-- 3. LIFE FEED — four entries visible, older lines scroll -->
         <section id="life-feed" class="min-h-0 shrink border-t border-slate-800/80 bg-[#0c1220] flex flex-col z-20">
             <div class="flex items-center justify-between px-3 pt-1.5 pb-1 shrink-0">
                 <span class="text-[9px] font-bold uppercase tracking-wider text-neoncyan">Life feed</span>
                 <button type="button" onclick="openLifeLogModal()" class="text-[9px] font-bold text-slate-400 hover:text-neoncyan">Full log</button>
             </div>
-            <div id="life-feed-list" class="min-h-0 flex-1 max-h-[15.4rem] overflow-y-auto px-2 pb-1.5 space-y-1"></div>
+            <div id="life-feed-list" class="min-h-0 flex-1 max-h-[11.3rem] overflow-y-auto px-2 pb-1.5 space-y-1"></div>
         </section>
 
         <!-- 4. COMPACT KPIs -->
-        <section class="shrink-0 px-2.5 py-1.5 bg-cardbg/95 border-t border-slate-800/80 z-20">
-            <div class="flex items-center justify-between px-0.5 mb-1">
-                <span class="text-[8px] font-bold uppercase tracking-wider text-slate-500">Vitality</span>
-                <span id="hud-appearance-tag" class="text-[8px] font-bold px-1.5 py-0.5 rounded-full bg-neonemerald/15 border border-neonemerald/30 text-neonemerald">Radiant & Sculpted</span>
-            </div>
+        <section class="shrink-0 px-2.5 py-1 bg-cardbg/95 border-t border-slate-800/80 z-20">
             <div class="flex flex-col gap-0.5">
                 <div class="flex items-center bg-appbg/80 px-2 py-0.5 rounded-lg border border-slate-800/70">
                     <div class="flex items-center gap-1 w-[4.5rem] shrink-0"><span class="text-[10px]">🧠</span><span class="text-[10px] font-semibold text-slate-300">Savvy</span></div>
@@ -487,7 +462,7 @@
         </section>
 
         <!-- 5. PEOPLE + AGE. The feed above is where the log is read. -->
-        <footer class="relative shrink-0 w-full bg-cardbg border-t border-slate-800 px-2.5 py-2 z-30 flex items-center justify-center">
+        <footer class="relative shrink-0 w-full bg-cardbg border-t border-slate-800 px-2.5 py-1 z-30 flex items-center justify-center min-h-[5.15rem]">
             <!-- Compact People Button with Live Relationship Counter -->
             <button type="button" onclick="openRelationshipsDrawer('all')" title="Relationships & Social Circle" class="absolute left-2.5 bg-appbg/95 hover:bg-surface border border-neonpurple/45 hover:border-neonpurple rounded-2xl px-2.5 py-1.5 flex flex-col items-center justify-center transition group">
                 <div class="flex items-center gap-1">
@@ -498,18 +473,18 @@
             </button>
 
             <!-- Age Advance Controls -->
-            <div class="flex items-center gap-1 shrink-0">
-                <button type="button" onclick="ageDown()" title="Back to before the last age" class="w-7 h-7 rounded-full bg-gradient-to-br from-rose-500 to-red-700 text-white font-extrabold flex items-center justify-center shadow-md border-2 border-cardbg hover:scale-110 active:scale-95 transition text-[9px] font-mono-num">
+            <div class="relative flex items-center justify-center shrink-0 w-[5.6rem] h-[4.7rem]">
+                <button type="button" onclick="ageDown()" title="Back to before the last age" class="absolute left-0 bottom-1 z-10 w-8 h-8 rounded-full bg-gradient-to-br from-rose-500 to-red-700 text-white font-extrabold flex items-center justify-center shadow-md border-2 border-cardbg hover:scale-110 active:scale-95 transition text-[9px] font-mono-num">
                     -1
                 </button>
 
-                <button type="button" id="btn-main-advance" onclick="advanceLife()" class="w-[60px] h-[60px] rounded-full bg-gradient-to-br from-neonemerald to-emerald-600 text-slate-950 font-black flex flex-col items-center justify-center shadow-lg age-pulse active:scale-95 transition border-[3px] border-cardbg px-1">
-                    <span id="btn-main-top" class="text-[9px] uppercase tracking-wider font-extrabold opacity-85 leading-none">Age</span>
-                    <span id="btn-main-val" class="text-base font-black leading-tight">+1</span>
+                <button type="button" id="btn-main-advance" onclick="advanceLife()" class="w-[72px] h-[72px] rounded-full bg-gradient-to-br from-neonemerald to-emerald-600 text-slate-950 font-black flex flex-col items-center justify-center shadow-lg age-pulse active:scale-95 transition border-[3px] border-cardbg px-1">
+                    <span id="btn-main-top" class="text-[11px] uppercase tracking-wider font-extrabold opacity-90 leading-none">AGE</span>
+                    <span id="btn-main-val" class="text-xl font-black leading-none mt-0.5">+</span>
                 </button>
 
-                <button type="button" id="btn-age-plus-one" onclick="advanceFullYear()" title="Advance 1 Full Year" class="hidden w-7 h-7 rounded-full bg-gradient-to-br from-neonemerald to-emerald-600 text-slate-950 font-extrabold items-center justify-center shadow-md border-2 border-cardbg hover:scale-110 active:scale-95 transition text-[9px] font-mono-num">
-                    +1
+                <button type="button" id="btn-age-plus-one" onclick="advanceFullYear()" title="Advance 1 Full Year" class="hidden absolute right-0 bottom-1 z-10 w-8 h-8 rounded-full bg-gradient-to-br from-neonemerald to-emerald-600 text-slate-950 font-extrabold items-center justify-center shadow-md border-2 border-cardbg hover:scale-110 active:scale-95 transition text-[9px] font-mono-num">
+                    +
                 </button>
             </div>
 
@@ -883,7 +858,7 @@
                 <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
                     <div>
                         <p class="text-[10px] font-extrabold uppercase tracking-wider text-neoncyan">Character</p>
-                        <p class="text-[11px] text-slate-400">The ten metrics behind the five bars.</p>
+                        <p id="character-facts" class="text-[11px] text-slate-400">Age stage, housing, and the ten metrics.</p>
                     </div>
                     <button type="button" onclick="closeCharacterSheet()" class="w-8 h-8 rounded-xl bg-appbg border border-slate-700 text-slate-300">×</button>
                 </div>
@@ -921,8 +896,8 @@
     </div>
 
     <script src="data/config.js?v=kpi1"></script>
-    <script src="data/appearance.js"></script>
-    <script src="data/countries.js?v=place2"></script>
+    <script src="data/appearance.js?v=race2"></script>
+    <script src="data/countries.js?v=hud1"></script>
     <script src="data/jobs.js?v=interact1"></script>
     <script src="data/career.js?v=kpi1"></script>
     <script src="data/gossip.js?v=clean1"></script>
@@ -941,9 +916,9 @@
     <script src="engine/utils.js?v=clean1"></script>
     <script src="engine/life-meta.js"></script>
     <script src="engine/state.js?v=story1"></script>
-    <script src="engine/life-library.js?v=clean1"></script>
+    <script src="engine/life-library.js?v=race2"></script>
     <script src="engine/stats-buckets.js?v=kpi2"></script>
-    <script src="engine/family-and-npcs.js?v=sex1"></script>
+    <script src="engine/family-and-npcs.js?v=race2"></script>
     <script src="engine/social.js?v=char3"></script>
     <script src="engine/parent-money.js?v=char3"></script>
     <script src="engine/school-career.js?v=react1"></script>
@@ -951,20 +926,20 @@
     <script src="engine/rewind.js?v=rewind4"></script>
     <script src="engine/butterfly.js?v=clean1"></script>
     <script src="engine/character.js?v=kpi2"></script>
-    <script src="engine/story.js?v=story4"></script>
+    <script src="engine/story.js?v=feed2"></script>
     <script src="engine/life-cycle.js?v=kpi1"></script>
-    <script src="ui/avatar.js"></script>
+    <script src="ui/avatar.js?v=look7"></script>
     <script src="ui/map.js?v=layout2"></script>
-    <script src="ui/setup.js?v=kpi1"></script>
-    <script src="ui/relationships.js?v=love5"></script>
-    <script src="ui/locations.js?v=kpi1"></script>
-    <script src="ui/modals.js?v=story2"></script>
+    <script src="ui/setup.js?v=race2"></script>
+    <script src="ui/relationships.js?v=look2"></script>
+    <script src="ui/locations.js?v=hud1"></script>
+    <script src="ui/modals.js?v=feed1"></script>
     <script src="ui/choice-card.js?v=kpi1"></script>
-    <script src="ui/render.js?v=kpi1"></script>
-    <script src="ui/character-ui.js?v=kpi1"></script>
+    <script src="ui/render.js?v=feed1"></script>
+    <script src="ui/character-ui.js?v=hud1"></script>
     <script src="ui/life-files.js"></script>
-    <script src="ui/hooks.js?v=clean1"></script>
-    <script src="ui/love-ui.js?v=year1"></script>
+    <script src="ui/hooks.js?v=look2"></script>
+    <script src="ui/love-ui.js?v=look2"></script>
     <script src="ui/hospital.js?v=kpi2"></script>
     <script src="ui/butterfly-ui.js?v=clean1"></script>
     <script src="ui/career-ui.js?v=clean1"></script>

@@ -5,11 +5,51 @@ function characterTagLabel(tag) {
     return 'No name yet';
 }
 
+function housingLabel(s = state) {
+    if (s.housingType === 'shelter') return 'Shelter';
+    if (s.housingType === 'rent') return 'Renting';
+    if (s.housingType === 'owned') return 'Homeowner';
+    return 'With Parents';
+}
+
+function educationFact(s = state) {
+    if (typeof isInActiveSchool === 'function' && isInActiveSchool()) {
+        const gradeInfo = typeof getFormattedGradeInfo === 'function' ? getFormattedGradeInfo(s) : null;
+        const school = s.courseName || s.schoolName || (typeof getEducationLabel === 'function' ? getEducationLabel() : 'School');
+        const grade = gradeInfo && gradeInfo.text ? ` · ${gradeInfo.text}` : '';
+        const term = typeof getCurrentTermName === 'function' ? ` · ${getCurrentTermName()} (${(s.termIndex || 0) + 1}/4)` : '';
+        return `${school}${grade}${term}`;
+    }
+    return typeof getEducationLabel === 'function' ? getEducationLabel() : (s.schoolStage || 'Early Childhood');
+}
+
 function renderCharacterSheet() {
     const sheet = ensureCharacter(state);
     const box = document.getElementById('character-rows');
     if (!box) return;
     box.innerHTML = '';
+    const facts = document.getElementById('character-facts');
+    const stage = typeof getLifeStageInfo === 'function' ? getLifeStageInfo(state.age).titleCase : '';
+    const placeCode = typeof countryCode === 'function' ? countryCode(state.country) : '';
+    if (facts) {
+        facts.textContent = [stage, housingLabel(state), educationFact(state), state.city && placeCode ? `${state.city} · ${placeCode}` : state.city]
+            .filter(Boolean)
+            .join(' · ');
+    }
+    const identity = document.createElement('div');
+    identity.className = 'grid grid-cols-2 gap-1.5 pb-1';
+    [
+        ['Age stage', stage || '—'],
+        ['Housing', housingLabel(state)],
+        ['School', educationFact(state)],
+        ['Place', state.city && placeCode ? `${state.city} · ${placeCode}` : (state.city || '—')]
+    ].forEach(([label, value]) => {
+        const cell = document.createElement('div');
+        cell.className = 'rounded-xl bg-appbg border border-slate-800 px-2.5 py-2';
+        cell.innerHTML = `<p class="text-[9px] font-bold uppercase tracking-wider text-slate-500">${label}</p><p class="text-[11px] font-bold text-slate-100 mt-0.5 leading-snug">${value}</p>`;
+        identity.appendChild(cell);
+    });
+    box.appendChild(identity);
     CHARACTER_ROWS.forEach(row => {
         const value = clamp(sheet[row.id] || 0);
         const line = document.createElement('div');

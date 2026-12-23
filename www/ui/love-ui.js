@@ -32,7 +32,7 @@ function lovePersonRow(person, buttonLabel, onPress) {
     card.className = 'p-3 rounded-2xl bg-appbg border border-neonpink/30 flex items-center gap-3';
     const face = document.createElement('div');
     face.className = 'w-12 h-12 rounded-xl bg-surface border border-slate-700 overflow-hidden shrink-0';
-    face.innerHTML = buildCharacterSVG(person.appearance, person.age, person.looks || 70, 90);
+    face.innerHTML = buildCharacterSVG(person.appearance, person.age, person.looks || 70, 90, person.gender, person.race || state.race);
     const copy = document.createElement('div');
     copy.className = 'min-w-0 flex-1';
     copy.innerHTML = `<div class="font-bold text-xs text-white truncate">${loveEsc(person.name)}</div><p class="text-[10px] text-slate-400 truncate">Age ${person.age} • ${loveEsc(person.vibe || person.meta || '')}</p>`;
@@ -490,7 +490,7 @@ function renderRinder(person, mode) {
     card.innerHTML = '';
     const face = document.createElement('div');
     face.className = 'w-16 h-16 rounded-2xl bg-surface border border-neonpink/40 overflow-hidden shrink-0';
-    face.innerHTML = buildCharacterSVG(person.appearance, person.age, person.looks || 70, 90);
+    face.innerHTML = buildCharacterSVG(person.appearance, person.age, person.looks || 70, 90, person.gender, person.race || state.race);
     const copy = document.createElement('div');
     copy.className = 'min-w-0 flex-1';
     copy.innerHTML = `<div class="font-bold text-sm text-white truncate">${loveEsc(person.name)}</div><p class="text-[11px] text-slate-400">Age ${person.age} • ${loveEsc(person.vibe || '')}</p><p class="text-[11px] text-neonpink mt-1">Date match ${chance}%</p>${mode === 'match' ? `<p class="text-[11px] text-slate-300 mt-0.5">Hookup ${hook}%</p>` : ''}`;

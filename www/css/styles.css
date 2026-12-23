@@ -140,6 +140,18 @@ input[type="range"].neon-slider::-webkit-slider-thumb {
     box-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
 }
 
+#hud-avatar-wrap,
+#hud-avatar {
+    width: 3.75rem;
+    height: 3.75rem;
+}
+
+#hud-avatar svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
 #map-viewport {
     touch-action: none;
 }

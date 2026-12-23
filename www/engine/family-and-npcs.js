@@ -1,11 +1,11 @@
 function buildRelatedAppearance(baseApp, age, gender, isSenior = false) {
-    const rule = RACE_RULES[setupConfig.race] || RACE_RULES['South Asian'];
+    const rule = raceRule(setupConfig.race);
     const skinPool = rule.skinIndices;
     const curSkinPos = Math.max(0, skinPool.indexOf(baseApp.skinIdx));
     const skinIdx = skinPool[clamp(curSkinPos + randInt(-1, 1), 0, skinPool.length - 1)];
     const hairColorIdx = rule.hairColorIndices[randInt(0, rule.hairColorIndices.length - 1)];
     const eyeColorIdx = rule.eyeColorIndices[randInt(0, rule.eyeColorIndices.length - 1)];
-    const stylePool = gender === 'Female' ? rule.femaleHairStyles : rule.maleHairStyles;
+    const stylePool = hairStylesFor(gender, setupConfig.race);
     const hairStyleIdx = stylePool[randInt(0, stylePool.length - 1)];
     return {
         skinIdx,
@@ -13,7 +13,7 @@ function buildRelatedAppearance(baseApp, age, gender, isSenior = false) {
         hairColorIdx,
         eyeColorIdx,
         eyebrowsIdx: baseApp.eyebrowsIdx ?? 0,
-        facialHairIdx: (gender === 'Male' && age >= 20 && Math.random() < 0.45) ? randInt(1, 3) : 0,
+        facialHairIdx: (gender === 'Male' && age >= 20 && Math.random() < 0.45) ? randInt(1, APPEARANCE_OPTIONS.facialHair.length - 1) : 0,
         mouthIdx: randInt(0, 3),
         glassesIdx: (isSenior || Math.random() < 0.25) ? randInt(1, 2) : 0,
         hatIdx: 0
@@ -61,7 +61,7 @@ function rollMaritalStatus(age) {
 }
 
 function generateFamilyTree(cData, race, lastName, startAge, baseApp, famTier) {
-    const rule = RACE_RULES[race] || RACE_RULES['South Asian'];
+    const rule = raceRule(race);
     let tier = famTier;
     if (tier === 'random') {
         const roll = Math.random();

@@ -156,6 +156,122 @@ function storyDress(text, thought, s = state) {
     return { text: line, thought: finalThought, beat };
 }
 
+function storyExplainEvent(text) {
+    const line = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!line) return '';
+    let match;
+    if ((match = line.match(/^Complimented (.+?)\.\s*They took it well\.?$/i))) {
+        return `I complimented ${match[1]}, and they took it well.`;
+    }
+    if ((match = line.match(/^Complimented (.+?)\.?$/i))) {
+        return `I complimented ${match[1]}.`;
+    }
+    if ((match = line.match(/^(.+?) turned down spending time together\.?$/i))) {
+        return `I asked ${match[1]} to spend time together, and they said no.`;
+    }
+    if ((match = line.match(/^Talked with (.+?) about (.+?) and felt understood about it\.?$/i))) {
+        return `I talked with ${match[1]} about ${match[2]}, and they understood me.`;
+    }
+    if ((match = line.match(/^Talked with (.+?) about (.+?) and felt closer about it\.?$/i))) {
+        return `I talked with ${match[1]} about ${match[2]}, and we felt closer after.`;
+    }
+    if ((match = line.match(/^Talked with (.+?) about (.+?)\.?$/i))) {
+        return `I talked with ${match[1]} about ${match[2].replace(/\.$/, '')}.`;
+    }
+    if ((match = line.match(/^Spent time with (.+?)\.?$/i))) {
+        return `I spent time with ${match[1]}.`;
+    }
+    if (/^Rested and recharged energy\.?$/i.test(line)) return 'I rested and got some energy back.';
+    if (/^Spent time studying\.?$/i.test(line)) return 'I spent time studying.';
+    if (/^Read at the library\.?$/i.test(line)) return 'I read at the library.';
+    if (/^Visited your parents and siblings\.?$/i.test(line)) return 'I visited my parents and siblings.';
+    if (/^Completed a workout session\.?$/i.test(line)) return 'I finished a workout.';
+    if ((match = line.match(/^Turned (\d+)(.*)$/i))) return `I turned ${match[1]}${match[2] || '.'}`.replace(/\.\.$/, '.');
+    if (/^You /i.test(line)) return `I ${line.slice(4)}`;
+    return line;
+}
+
+function storyWantsAside(beat, seed) {
+    if (beat && (beat.layer === 'main' || beat.outcome === 'bad')) return true;
+    const roll = typeof storyPickStable === 'function'
+        ? storyPickStable(['yes', 'no'], seed)
+        : 'yes';
+    return roll === 'yes';
+}
+
+function storyFunnyAside(beat, text, s = state, seed) {
+    const person = storyPersonFromFact(text, beat) || 'them';
+    const banks = {
+        family_bad: [
+            'The no landed faster than my dignity.',
+            'Apparently even a baby can get a calendar rejection.',
+            'I smiled like that had been the plan all along.'
+        ],
+        family_good: [
+            'Tiny win. I am taking it anyway.',
+            'I will pretend that warmth was casual. It was not.',
+            'The house noticed. I noticed the house noticing.',
+            'That landed better than my poker face did.',
+            'I filed that under good news and tried not to grin.'
+        ],
+        love_bad: [
+            'Polite is just a no wearing nicer shoes.',
+            'I kept my face calm and my pride in a drawer.'
+        ],
+        love_good: [
+            'I am already planning a sequel, which is embarrassing and useful.',
+            'That went well enough to be dangerous.'
+        ],
+        health: [
+            'My body filed a complaint, and the complaint has opinions.',
+            'Being a patient is a terrible hobby at any size.'
+        ],
+        money: [
+            'The account moved, and my mood tried to follow it.',
+            'Money is a mood with a currency symbol. Today it picked mine.'
+        ],
+        school: [
+            'The hallway will remember a version of this. I hope it is mine.',
+            'School keeps score. I am still learning the scoring.'
+        ],
+        job: [
+            'I smiled. The building did not smile back.',
+            'Work wrote another line. I am still reading the fine print.'
+        ],
+        year: [
+            'Another year, same face, slightly more opinions.',
+            'The calendar flipped. I attended, mostly.'
+        ],
+        birth: [
+            'Loud entrance. No notes from management.',
+            'I arrived with lungs and zero legal authority.'
+        ],
+        quest: [
+            'Small hour. I survived it with style I do not actually have.',
+            'Done. The city did not applaud. I checked anyway.'
+        ]
+    };
+    const key = beat && beat.thread === 'love'
+        ? (beat.outcome === 'bad' ? 'love_bad' : 'love_good')
+        : beat && beat.thread === 'family'
+            ? (beat.outcome === 'bad' ? 'family_bad' : 'family_good')
+            : (beat && banks[beat.thread] ? beat.thread : 'quest');
+    const bank = banks[key] || banks.quest;
+    const pick = typeof storyPickStable === 'function' ? storyPickStable(bank, seed) : bank[0];
+    return String(pick || '').replace(/\{person\}/g, person).replace(/\{city\}/g, s.city || 'the city');
+}
+
+function storyFeedLine(text, thought, s = state) {
+    const explained = storyExplainEvent(text);
+    const beat = storyClassify(text, s);
+    const seed = `${s.age || 0}|${text || ''}`;
+    if (!storyWantsAside(beat, seed)) return explained;
+    const aside = storyFunnyAside(beat, text, s, seed);
+    if (!aside) return explained;
+    if (explained.includes(aside)) return explained;
+    return `${explained} ${aside}`.replace(/\s+/g, ' ').trim();
+}
+
 function storyApplyBeat(beat, fact, s = state) {
     if (!beat) return;
     if (beat.layer !== 'quest' || beat.thread !== 'quest') {

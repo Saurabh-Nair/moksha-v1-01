@@ -1,3 +1,18 @@
+const COUNTRY_CODES = {
+    USA: 'USA',
+    India: 'IND',
+    UK: 'GBR',
+    Dubai: 'UAE',
+    Canada: 'CAN',
+    Germany: 'DEU',
+    Japan: 'JPN',
+    Australia: 'AUS'
+};
+
+function countryCode(countryKey) {
+    return COUNTRY_CODES[countryKey] || String(countryKey || '').slice(0, 3).toUpperCase();
+}
+
 const COUNTRY_DATA = {
     USA: {
         label: 'United States', currency: '$', costMult: 1, rentAnnual: 16800, homePrice: 285000,

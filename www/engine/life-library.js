@@ -126,6 +126,7 @@ function closePlayModals() {
 
 function adoptSavedLife(saved) {
     state = JSON.parse(JSON.stringify(saved));
+    if (typeof normalizeRace === 'function') state.race = normalizeRace(state.race);
     if (typeof beginNewLifeSession === 'function') beginNewLifeSession(state);
     if (typeof adoptWageScale === 'function') adoptWageScale(state);
     currentMapLocKey = 'home';

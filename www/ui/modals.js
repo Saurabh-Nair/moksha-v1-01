@@ -69,18 +69,11 @@ function openLifeLogModal() {
         copy.className = 'min-w-0';
         const line = document.createElement('p');
         line.className = 'text-slate-200 leading-snug';
-        line.textContent = entry.text || '';
-        copy.appendChild(line);
         const view = Object.assign({}, state, { age: entry.age ?? state.age });
-        const spoken = typeof storyDress === 'function'
-            ? storyDress(entry.text, entry.thought || '', view).thought
-            : (entry.thought || '');
-        if (spoken) {
-            const thought = document.createElement('p');
-            thought.className = 'text-[11px] leading-snug italic text-slate-400 mt-1';
-            thought.textContent = spoken;
-            copy.appendChild(thought);
-        }
+        line.textContent = typeof storyFeedLine === 'function'
+            ? storyFeedLine(entry.text, entry.thought || '', view)
+            : (entry.text || '');
+        copy.appendChild(line);
         div.append(age, copy);
         body.appendChild(div);
     });

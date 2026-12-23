@@ -296,11 +296,41 @@ renderPeopleTab();
     }
 }
 
+function renderBankSummary(body) {
+    if (activeLocationKey !== 'bank' || !body) return;
+    const cash = typeof fmtMoney === 'function' ? fmtMoney(state.cash) : state.cash;
+    const worth = typeof getNetWorth === 'function' ? getNetWorth() : (state.cash || 0);
+    const worthText = typeof fmtMoney === 'function' ? fmtMoney(worth) : worth;
+    const salaryText = typeof fmtMoney === 'function' ? fmtMoney(state.salary || 0) : (state.salary || 0);
+    const debt = state.debt || 0;
+    const card = document.createElement('div');
+    card.className = 'p-3 rounded-2xl bg-appbg border border-slate-800 space-y-1.5';
+    card.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Cash</span>
+            <span class="text-sm font-extrabold font-mono-num text-neonemerald">${cash}</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Net worth</span>
+            <span class="text-xs font-extrabold font-mono-num text-neonpurple">${worthText}</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Salary</span>
+            <span class="text-[11px] font-mono-num text-slate-300">${salaryText}/yr</span>
+        </div>
+        ${debt > 0 ? `<div class="flex items-center justify-between gap-2"><span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Debt</span><span class="text-[11px] font-mono-num text-neonpink">${typeof fmtMoney === 'function' ? fmtMoney(debt) : debt}</span></div>` : ''}`;
+    body.appendChild(card);
+}
+
 function renderActionsTab() {
     const body = document.getElementById('loc-modal-body');
     body.innerHTML = '';
+    renderBankSummary(body);
     const acts = getActionsForLocation(activeLocationKey);
-    if (!acts.length) { body.innerHTML = `<div class="p-4 rounded-2xl bg-appbg border border-slate-800 text-center text-xs text-slate-400">No actions available here right now.</div>`; return; }
+    if (!acts.length) {
+        if (activeLocationKey !== 'bank') body.innerHTML = `<div class="p-4 rounded-2xl bg-appbg border border-slate-800 text-center text-xs text-slate-400">No actions available here right now.</div>`;
+        return;
+    }
 
     acts.forEach(act => {
         const scaledEnergy = act.energy > 0 ? getScaledEnergyCost(act.energy, state) : act.energy;
@@ -360,14 +390,14 @@ function renderPeopleTab() {
         const card = document.createElement('button');
         card.type = "button";
         card.className = "w-full p-3 rounded-2xl bg-appbg hover:bg-surface border border-slate-800 transition flex items-center justify-between gap-3 text-left";
-        card.innerHTML = `<div class="flex items-center gap-2.5 min-w-0"><div class="w-11 h-11 rounded-2xl bg-surface border border-slate-700 overflow-hidden shrink-0">${buildCharacterSVG(p.appearance, p.age, 72, 85)}</div><div class="min-w-0"><div class="flex items-center gap-1.5 flex-wrap"><h4 class="font-bold text-xs text-white truncate">${p.name}</h4>${badge}</div><p class="text-[11px] text-slate-400 truncate">${p.role} • Age ${p.age}</p><p class="text-[10px] text-slate-500 truncate">${p.meta || p.lifeStage || ''}</p></div></div><div class="text-right shrink-0"><span class="text-xs font-mono-num font-bold text-neonemerald">${p.rel}%</span><div class="text-[9px] text-slate-400">Bond</div></div>`;
+        card.innerHTML = `<div class="flex items-center gap-2.5 min-w-0"><div class="w-11 h-11 rounded-2xl bg-surface border border-slate-700 overflow-hidden shrink-0">${buildCharacterSVG(p.appearance, p.age, 72, 85, p.gender, p.race || state.race)}</div><div class="min-w-0"><div class="flex items-center gap-1.5 flex-wrap"><h4 class="font-bold text-xs text-white truncate">${p.name}</h4>${badge}</div><p class="text-[11px] text-slate-400 truncate">${p.role} • Age ${p.age}</p><p class="text-[10px] text-slate-500 truncate">${p.meta || p.lifeStage || ''}</p></div></div><div class="text-right shrink-0"><span class="text-xs font-mono-num font-bold text-neonemerald">${p.rel}%</span><div class="text-[9px] text-slate-400">Bond</div></div>`;
         card.onclick = () => openPersonModal(p);
         body.appendChild(card);
     });
 }
 
 function openPersonModal(person) {
-    document.getElementById('pm-portrait').innerHTML = buildCharacterSVG(person.appearance, person.age, 72, 85);
+    document.getElementById('pm-portrait').innerHTML = buildCharacterSVG(person.appearance, person.age, 72, 85, person.gender, person.race || state.race);
     document.getElementById('pm-name').textContent = person.name;
 
     const tierBadge = document.getElementById('pm-tier-badge');
