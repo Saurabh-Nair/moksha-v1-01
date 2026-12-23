@@ -1,6 +1,9 @@
 :root {
     --app-h: 100vh;
     --app-h: 100dvh;
+    --app-scale: 1;
+    --design-w: 448px;
+    --design-h: 800px;
 }
 
 html, body {
@@ -20,10 +23,24 @@ body {
     box-sizing: border-box;
 }
 
+#app-stage {
+    width: calc(var(--design-w) * var(--app-scale));
+    height: calc(var(--design-h) * var(--app-scale));
+    position: relative;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
 #app-shell {
-    height: 100%;
-    max-height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--design-w);
+    height: var(--design-h);
+    max-height: var(--design-h);
     min-height: 0;
+    transform: scale(var(--app-scale));
+    transform-origin: top left;
 }
 
 #app-shell > footer {

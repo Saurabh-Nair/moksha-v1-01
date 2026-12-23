@@ -27,16 +27,33 @@
     </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/styles.css?v=phone1">
+    <link rel="stylesheet" href="css/styles.css?v=phone2">
     <script>
+        var APP_DESIGN_W = 448;
+        var APP_DESIGN_H = 800;
+        function fitAppShell() {
+            var shell = document.getElementById('app-shell');
+            if (!shell) return;
+            var bodyStyle = window.getComputedStyle(document.body);
+            var padX = (parseFloat(bodyStyle.paddingLeft) || 0) + (parseFloat(bodyStyle.paddingRight) || 0);
+            var padY = (parseFloat(bodyStyle.paddingTop) || 0) + (parseFloat(bodyStyle.paddingBottom) || 0);
+            var availW = Math.max(1, document.documentElement.clientWidth - padX);
+            var availH = Math.max(1, (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--app-h')) || window.innerHeight) - padY);
+            var scale = Math.min(availW / APP_DESIGN_W, availH / APP_DESIGN_H);
+            if (!isFinite(scale) || scale <= 0) scale = 1;
+            document.documentElement.style.setProperty('--app-scale', String(scale));
+            window.__appScale = scale;
+        }
         function syncAppHeight() {
             var vv = window.visualViewport;
             var h = vv && vv.height ? vv.height : window.innerHeight;
             document.documentElement.style.setProperty('--app-h', Math.round(h) + 'px');
+            fitAppShell();
         }
         syncAppHeight();
         window.addEventListener('resize', syncAppHeight);
         window.addEventListener('orientationchange', syncAppHeight);
+        document.addEventListener('DOMContentLoaded', syncAppHeight);
         if (window.visualViewport) {
             window.visualViewport.addEventListener('resize', syncAppHeight);
             window.visualViewport.addEventListener('scroll', syncAppHeight);
@@ -45,7 +62,8 @@
 </head>
 <body class="w-screen flex items-center justify-center bg-[#05070c]">
 
-    <div id="app-shell" class="w-full max-w-md sm:rounded-[2rem] sm:border sm:border-slate-800/90 bg-appbg flex flex-col relative overflow-hidden shadow-2xl">
+    <div id="app-stage">
+    <div id="app-shell" class="sm:rounded-[2rem] sm:border sm:border-slate-800/90 bg-appbg flex flex-col overflow-hidden shadow-2xl">
 
         <!-- ============================================================== -->
         <!-- PAGE 1: IDENTITY, LOCATION & FAMILY SETUP                      -->
@@ -399,7 +417,7 @@
         </header>
 
         <!-- 2. MAP — drag or touch to pan. Streets are drawn over the same night grid. -->
-        <main id="map-viewport" onpointerdown="onMapPointerDown(event)" onpointermove="onMapPointerMove(event)" onpointerup="onMapPointerUp(event)" onpointercancel="onMapPointerUp(event)" class="flex-1 basis-0 min-h-[88px] relative town-terrain overflow-hidden cursor-grab active:cursor-grabbing">
+        <main id="map-viewport" onpointerdown="onMapPointerDown(event)" onpointermove="onMapPointerMove(event)" onpointerup="onMapPointerUp(event)" onpointercancel="onMapPointerUp(event)" class="flex-1 basis-0 min-h-[160px] relative town-terrain overflow-hidden cursor-grab active:cursor-grabbing">
             <div id="map-world-layer" style="width: 440px; height: 320px; transform: translate(0px, 0px);" class="relative origin-top-left will-change-transform">
                 <svg id="town-svg" viewBox="0 0 440 320" class="absolute inset-0 w-full h-full pointer-events-none z-0">
                     <defs>
@@ -898,6 +916,7 @@
         </div>
 
     </div>
+    </div>
 
     <script src="data/config.js?v=kpi1"></script>
     <script src="data/appearance.js"></script>
@@ -933,7 +952,7 @@
     <script src="engine/story.js?v=story4"></script>
     <script src="engine/life-cycle.js?v=kpi1"></script>
     <script src="ui/avatar.js"></script>
-    <script src="ui/map.js?v=bar1"></script>
+    <script src="ui/map.js?v=layout1"></script>
     <script src="ui/setup.js?v=kpi1"></script>
     <script src="ui/relationships.js?v=love5"></script>
     <script src="ui/locations.js?v=kpi1"></script>

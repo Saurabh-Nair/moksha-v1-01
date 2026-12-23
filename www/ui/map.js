@@ -13,14 +13,19 @@ function resetMapCamera() {
     mapCam = { x: 0, y: -24 };
     applyMapTransform();
 }
+function mapPointerScale() {
+    const scale = window.__appScale;
+    return scale && isFinite(scale) && scale > 0 ? scale : 1;
+}
 function onMapPointerDown(e) {
     if (e.target.closest('button')) return;
     mapDrag = { active: true, startX: e.clientX, startY: e.clientY, origX: mapCam.x, origY: mapCam.y, moved: false };
 }
 function onMapPointerMove(e) {
     if (!mapDrag.active) return;
-    const dx = e.clientX - mapDrag.startX;
-    const dy = e.clientY - mapDrag.startY;
+    const scale = mapPointerScale();
+    const dx = (e.clientX - mapDrag.startX) / scale;
+    const dy = (e.clientY - mapDrag.startY) / scale;
     if (Math.abs(dx) > 4 || Math.abs(dy) > 4) mapDrag.moved = true;
     mapCam = clampMapCam(mapDrag.origX + dx, mapDrag.origY + dy);
     applyMapTransform();
