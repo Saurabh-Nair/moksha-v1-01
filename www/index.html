@@ -27,7 +27,7 @@
     </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/styles.css?v=phone2">
+    <link rel="stylesheet" href="css/styles.css?v=phone3">
     <script>
         var APP_DESIGN_W = 448;
         var APP_DESIGN_H = 800;
@@ -43,6 +43,7 @@
             if (!isFinite(scale) || scale <= 0) scale = 1;
             document.documentElement.style.setProperty('--app-scale', String(scale));
             window.__appScale = scale;
+            if (typeof fitMapCamera === 'function') fitMapCamera();
         }
         function syncAppHeight() {
             var vv = window.visualViewport;
@@ -418,8 +419,9 @@
 
         <!-- 2. MAP — drag or touch to pan. Streets are drawn over the same night grid. -->
         <main id="map-viewport" onpointerdown="onMapPointerDown(event)" onpointermove="onMapPointerMove(event)" onpointerup="onMapPointerUp(event)" onpointercancel="onMapPointerUp(event)" class="flex-1 basis-0 min-h-[160px] relative town-terrain overflow-hidden cursor-grab active:cursor-grabbing">
-            <div id="map-world-layer" style="width: 440px; height: 320px; transform: translate(0px, 0px);" class="relative origin-top-left will-change-transform">
+            <div id="map-world-layer" class="relative origin-top-left will-change-transform">
                 <svg id="town-svg" viewBox="0 0 440 320" class="absolute inset-0 w-full h-full pointer-events-none z-0">
+                    <rect width="440" height="320" fill="#0c1422"/>
                     <defs>
                         <linearGradient id="neon-route-grad" x1="0%" y1="0%" x2="100%" y2="100%">
                             <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55" />
@@ -952,7 +954,7 @@
     <script src="engine/story.js?v=story4"></script>
     <script src="engine/life-cycle.js?v=kpi1"></script>
     <script src="ui/avatar.js"></script>
-    <script src="ui/map.js?v=layout1"></script>
+    <script src="ui/map.js?v=layout2"></script>
     <script src="ui/setup.js?v=kpi1"></script>
     <script src="ui/relationships.js?v=love5"></script>
     <script src="ui/locations.js?v=kpi1"></script>

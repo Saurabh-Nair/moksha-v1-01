@@ -1,36 +1,92 @@
+const MAP_WORLD_W = 440;
+const MAP_WORLD_H = 320;
+const MAP_COVER_BLEED = 1.02;
+
+function mapViewportSize() {
+    const vp = document.getElementById('map-viewport');
+    return {
+        w: vp ? vp.clientWidth : 448,
+        h: vp ? vp.clientHeight : 220
+    };
+}
+function mapWorldScale() {
+    const vp = mapViewportSize();
+    const cover = Math.max(vp.w / MAP_WORLD_W, vp.h / MAP_WORLD_H);
+    return cover * MAP_COVER_BLEED;
+}
 function clampMapCam(x, y) {
-    return { x: Math.max(-65, Math.min(65, x)), y: Math.max(-55, Math.min(55, y)) };
+    const vp = mapViewportSize();
+    const scale = mapWorldScale();
+    const minX = Math.min(0, vp.w - MAP_WORLD_W * scale);
+    const minY = Math.min(0, vp.h - MAP_WORLD_H * scale);
+    return {
+        x: Math.max(minX, Math.min(0, x)),
+        y: Math.max(minY, Math.min(0, y))
+    };
 }
 function applyMapTransform() {
     const el = document.getElementById('map-world-layer');
-    if (el) el.style.transform = `translate(${mapCam.x}px, ${mapCam.y}px)`;
+    if (!el) return;
+    const scale = mapWorldScale();
+    el.style.transform = `translate3d(${mapCam.x}px, ${mapCam.y}px, 0) scale(${scale})`;
+}
+function fitMapCamera() {
+    mapCam = clampMapCam(mapCam.x, mapCam.y);
+    applyMapTransform();
 }
 function nudgeMapCamera(dx, dy) {
     mapCam = clampMapCam(mapCam.x + dx, mapCam.y + dy);
     applyMapTransform();
 }
 function resetMapCamera() {
-    mapCam = { x: 0, y: -24 };
+    const vp = mapViewportSize();
+    const scale = mapWorldScale();
+    mapCam = clampMapCam((vp.w - MAP_WORLD_W * scale) / 2, (vp.h - MAP_WORLD_H * scale) / 2);
     applyMapTransform();
 }
 function mapPointerScale() {
     const scale = window.__appScale;
     return scale && isFinite(scale) && scale > 0 ? scale : 1;
 }
+function flushMapDrag() {
+    mapDrag.raf = 0;
+    if (!mapDrag.active) return;
+    mapCam = clampMapCam(mapDrag.origX + mapDrag.dx, mapDrag.origY + mapDrag.dy);
+    applyMapTransform();
+}
 function onMapPointerDown(e) {
     if (e.target.closest('button')) return;
-    mapDrag = { active: true, startX: e.clientX, startY: e.clientY, origX: mapCam.x, origY: mapCam.y, moved: false };
+    mapDrag = {
+        active: true,
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        origX: mapCam.x,
+        origY: mapCam.y,
+        dx: 0,
+        dy: 0,
+        raf: 0,
+        moved: false
+    };
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
 }
 function onMapPointerMove(e) {
     if (!mapDrag.active) return;
+    if (mapDrag.pointerId != null && e.pointerId !== mapDrag.pointerId) return;
     const scale = mapPointerScale();
-    const dx = (e.clientX - mapDrag.startX) / scale;
-    const dy = (e.clientY - mapDrag.startY) / scale;
-    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) mapDrag.moved = true;
-    mapCam = clampMapCam(mapDrag.origX + dx, mapDrag.origY + dy);
-    applyMapTransform();
+    mapDrag.dx = (e.clientX - mapDrag.startX) / scale;
+    mapDrag.dy = (e.clientY - mapDrag.startY) / scale;
+    if (Math.abs(mapDrag.dx) > 4 || Math.abs(mapDrag.dy) > 4) mapDrag.moved = true;
+    if (!mapDrag.raf) mapDrag.raf = requestAnimationFrame(flushMapDrag);
 }
-function onMapPointerUp() {
+function onMapPointerUp(e) {
+    if (mapDrag.raf) {
+        cancelAnimationFrame(mapDrag.raf);
+        flushMapDrag();
+    }
+    if (e && e.currentTarget && mapDrag.pointerId != null) {
+        try { e.currentTarget.releasePointerCapture(mapDrag.pointerId); } catch (err) {}
+    }
     mapDrag.active = false;
     setTimeout(() => { mapDrag.moved = false; }, 0);
 }
@@ -113,10 +169,10 @@ function nearAnyNode(x, y, nodes, pad) {
 
 function cityLayers(nodes) {
     const half = CITY_ROAD / 2;
-    const left = 18;
-    const right = 422;
-    const top = 8;
-    const bottom = 312;
+    const left = 0;
+    const right = 440;
+    const top = 0;
+    const bottom = 320;
     const sidewalks = [];
     const lots = [];
     const roads = [];
@@ -217,6 +273,7 @@ function renderMapButtons() {
     box.innerHTML = '';
     const nodes = getDynamicMapNodes();
     renderActivityPaths(nodes);
+    fitMapCamera();
 
     nodes.forEach(node => {
         const isHere = currentMapLocKey === node.key;
