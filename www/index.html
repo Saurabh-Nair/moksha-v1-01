@@ -470,7 +470,7 @@
         </section>
 
         <!-- 5. PEOPLE + AGE. The feed above is where the log is read. -->
-        <footer class="relative shrink-0 w-full bg-cardbg border-t border-slate-800 px-2.5 py-1 z-30 flex items-center justify-center min-h-[5.15rem]">
+        <footer class="relative shrink-0 w-full bg-cardbg border-t border-slate-800 px-2.5 py-1 z-30 flex items-center justify-center min-h-[4.7rem]">
             <!-- Compact People Button with Live Relationship Counter -->
             <button type="button" onclick="openRelationshipsDrawer('all')" title="Relationships & Social Circle" class="absolute left-2.5 bg-appbg/95 hover:bg-surface border border-neonpurple/45 hover:border-neonpurple rounded-2xl px-2.5 py-1.5 flex flex-col items-center justify-center transition group">
                 <div class="flex items-center gap-1">
@@ -481,17 +481,17 @@
             </button>
 
             <!-- Age Advance Controls -->
-            <div class="relative flex items-center justify-center shrink-0 w-[5.6rem] h-[4.7rem]">
-                <button type="button" onclick="ageDown()" title="Back to before the last age" class="absolute left-0 bottom-1 z-10 w-8 h-8 rounded-full bg-gradient-to-br from-rose-500 to-red-700 text-white font-extrabold flex items-center justify-center shadow-md border-2 border-cardbg hover:scale-110 active:scale-95 transition text-[9px] font-mono-num">
+            <div class="relative flex items-center justify-center shrink-0 w-[6.9rem] h-[4.2rem]">
+                <button type="button" onclick="ageDown()" title="Back to before the last age" class="absolute left-0 bottom-0 z-10 w-8 h-8 rounded-full bg-gradient-to-br from-rose-500 to-red-700 text-white font-extrabold flex items-center justify-center shadow-md border-2 border-cardbg hover:scale-110 active:scale-95 transition text-[9px] font-mono-num">
                     -1
                 </button>
 
-                <button type="button" id="btn-main-advance" onclick="advanceLife()" class="w-[72px] h-[72px] rounded-full bg-gradient-to-br from-neonemerald to-emerald-600 text-slate-950 font-black flex flex-col items-center justify-center shadow-lg age-pulse active:scale-95 transition border-[3px] border-cardbg px-1">
-                    <span id="btn-main-top" class="text-[11px] uppercase tracking-wider font-extrabold opacity-90 leading-none">AGE</span>
-                    <span id="btn-main-val" class="text-xl font-black leading-none mt-0.5">+</span>
+                <button type="button" id="btn-main-advance" onclick="advanceLife()" class="w-[60px] h-[60px] rounded-full bg-gradient-to-br from-neonemerald to-emerald-600 text-slate-950 font-black flex flex-col items-center justify-center shadow-lg age-pulse active:scale-95 transition border-[3px] border-cardbg px-1">
+                    <span id="btn-main-top" class="text-[10px] uppercase tracking-wider font-extrabold opacity-90 leading-none">AGE</span>
+                    <span id="btn-main-val" class="text-lg font-black leading-none mt-0.5">+</span>
                 </button>
 
-                <button type="button" id="btn-age-plus-one" onclick="advanceFullYear()" title="Advance 1 Full Year" class="hidden absolute right-0 bottom-1 z-10 w-8 h-8 rounded-full bg-gradient-to-br from-neonemerald to-emerald-600 text-slate-950 font-extrabold items-center justify-center shadow-md border-2 border-cardbg hover:scale-110 active:scale-95 transition text-[9px] font-mono-num">
+                <button type="button" id="btn-age-plus-one" onclick="advanceFullYear()" title="Advance 1 Full Year" class="hidden absolute right-0 bottom-2.5 z-10 w-8 h-8 rounded-full bg-gradient-to-br from-neonamber to-amber-500 text-slate-950 font-extrabold items-center justify-center shadow-md border-2 border-cardbg hover:scale-110 active:scale-95 transition text-sm font-mono-num">
                     +
                 </button>
             </div>
@@ -943,7 +943,7 @@
     <script src="ui/locations.js?v=hud1"></script>
     <script src="ui/modals.js?v=feed1"></script>
     <script src="ui/choice-card.js?v=kpi1"></script>
-    <script src="ui/render.js?v=phone1"></script>
+    <script src="ui/render.js?v=age1"></script>
     <script src="ui/character-ui.js?v=hud1"></script>
     <script src="ui/life-files.js"></script>
     <script src="ui/hooks.js?v=look2"></script>

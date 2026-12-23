@@ -16,12 +16,17 @@ function renderAll() {
     const mainVal = document.getElementById('btn-main-val');
     const plusOneBtn = document.getElementById('btn-age-plus-one');
     if (isSemesterModeActive()) {
-        mainTop.textContent = getCurrentTermName();
-        mainVal.textContent = "TERM";
+        const termName = getCurrentTermName();
+        mainTop.textContent = termName;
+        mainTop.className = termName === 'SUMMER'
+            ? 'text-[8px] uppercase tracking-wide font-extrabold opacity-90 leading-none'
+            : 'text-[10px] uppercase tracking-wider font-extrabold opacity-90 leading-none';
+        mainVal.textContent = "+";
         plusOneBtn.classList.remove('hidden');
         plusOneBtn.classList.add('flex');
     } else {
         mainTop.textContent = "AGE";
+        mainTop.className = 'text-[10px] uppercase tracking-wider font-extrabold opacity-90 leading-none';
         mainVal.textContent = "+";
         plusOneBtn.classList.add('hidden');
         plusOneBtn.classList.remove('flex');
