@@ -20,7 +20,7 @@ function getActionsForLocation(locKey) {
             acts.push({ title: "Move Out on Your Own", desc: `See every listing. Sign or buy only if cash and the year can carry it. Pressure: ${state.parentPressure}%`, cost: 0, energy: 10, badge: "Move Out", run: () => { closeLocationModal(); openHousingModal("Find a place", "Every listing is here. Sign or buy stays locked until cash and the year both clear."); } });
         }
         if (state.movedOut) {
-            acts.push({ title: "Homes", desc: "Stay, shelter, rent listings, and buy listings", cost: 0, energy: 5, badge: "Homes", run: () => { closeLocationModal(); openHousingModal("Homes", "This screen only picks the place. Lifestyle follows that place."); } });
+            acts.push({ title: "Homes", desc: "See the house, the price, then buy with cash or a loan", cost: 0, energy: 5, badge: "Homes", run: () => { closeLocationModal(); openHousingModal("Homes", "Tap a house to see the price. Buy with cash, or ask the bank for a loan."); } });
         }
         acts.push({ title: "Rest", desc: "Settle the mood and take some load off", cost: 0, energy: 0, badge: "+Happy", run: () => { modStat('happy', 4); if (typeof writeStress === 'function') writeStress(-5); addLog("Rested and felt lighter."); showToast("+Happy, Stress down"); } });
         acts.push({ title: "Self-Study", desc: "Boost Savvy", cost: 0, energy: 0, badge: "+Savvy", run: () => { modStat('smart', 6); if (typeof writeStress === 'function') writeStress(1); if (typeof markKpiStreak === 'function') markKpiStreak('study'); addLog("Spent time studying."); showToast("+Savvy!"); } });

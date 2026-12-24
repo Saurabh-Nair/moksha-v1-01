@@ -1,5 +1,8 @@
 let investTab = 'market';
 let homesTab = 'live';
+let homesPick = null;
+let homesBuyMode = null;
+let homesDownShare = null;
 let investAskKey = null;
 let investCategory = null;
 let investProduct = null;
@@ -626,9 +629,9 @@ function renderHomesListings(target, opts) {
     if (inPhone) {
         box.appendChild(tabRow([
             { id: 'live', label: 'Live' },
-            { id: 'brokers', label: 'Brokers' },
+            { id: 'brokers', label: 'Buy' },
             { id: 'mine', label: 'Mine' }
-        ], homesTab, id => { homesTab = id; renderHomesApp(); }));
+        ], homesTab, id => { homesTab = id; homesPick = null; homesBuyMode = null; renderHomesApp(); }));
     }
 
     const now = document.createElement('div');
@@ -642,9 +645,9 @@ function renderHomesListings(target, opts) {
     ].join('');
     box.appendChild(now);
 
-    const showLive = !inPhone || homesTab === 'live';
-    const showBrokers = !inPhone || homesTab === 'brokers';
-    const showMine = inPhone && homesTab === 'mine';
+    const showLive = !homesPick && (!inPhone || homesTab === 'live');
+    const showBrokers = homesPick || !inPhone || homesTab === 'brokers';
+    const showMine = !homesPick && inPhone && homesTab === 'mine';
 
     if (showLive) {
         if (!state.movedOut) {
@@ -688,56 +691,39 @@ function renderHomesListings(target, opts) {
     }
 
     if (showBrokers) {
-        let lastBroker = '';
-        (state.homeListings || []).forEach(listing => {
-            if (listing.broker !== lastBroker) {
-                lastBroker = listing.broker;
-                const tag = document.createElement('div');
-                tag.className = 'text-[10px] font-bold uppercase tracking-wider text-slate-400 pt-1';
-                tag.textContent = listing.broker;
-                box.appendChild(tag);
-            }
-            const mort = typeof listingMortgage === 'function' ? listingMortgage(state, listing) : { down: 0, payment: 0 };
-            const cashCheck = typeof canBuyListing === 'function' ? canBuyListing(state, listing, { cash: true, live: true }) : { ok: false, reason: 'Locked' };
-            const mortCheck = typeof canBuyListing === 'function' ? canBuyListing(state, listing, { cash: false, live: true }) : { ok: false, reason: 'Locked' };
-            const label = (rules.buyLabel || {})[listing.kind] || listing.kind;
-            const card = document.createElement('div');
-            card.className = 'p-3.5 rounded-2xl bg-appbg border border-neonpurple/40 space-y-2';
-            card.innerHTML = [
-                `<div class="flex items-center justify-between gap-2"><span class="font-bold text-xs text-white">${label}</span><span class="px-2 py-0.5 rounded bg-neonpurple/15 text-[10px] font-mono-num font-bold text-neonpurple">${fmtMoney(listing.price)}</span></div>`,
-                `<p class="text-[11px] text-slate-400">${listing.address} · ${listing.ageYears} years · ${fmtMoney(listing.monthly)}/mo</p>`,
-                healthBar('Condition', listing.condition),
-                listing.haunted ? `<p class="text-[11px] text-neonpink">Haunted · ${listing.haunted}</p>` : '',
-                `<p class="text-[11px] text-slate-400">Down ${fmtMoney(mort.down)} · Mortgage ${fmtMoney(mort.payment)}/yr</p>`
-            ].join('');
-            card.appendChild(moneyBtn(mortCheck.ok ? `Mortgage (${fmtMoney(mort.down)} down)` : listingLockReason(mortCheck, 'buy'), 'bg-neonpurple/20 border border-neonpurple/40 text-neonpurple', () => {
-                if (listing.haunted && !confirm(`This house is haunted (${listing.haunted}). Buy it anyway?`)) return;
-                if (buyListing(listing.id, { cash: false, live: true }, state)) {
-                    if (closeAfter && typeof closeHousingModal === 'function') closeHousingModal();
-                    else renderHomesApp();
-                    showToast('Home purchased');
-                }
-            }, !mortCheck.ok));
-            card.appendChild(moneyBtn(cashCheck.ok ? `Buy cash (${fmtMoney(listing.price)})` : listingLockReason(cashCheck, 'buy'), 'bg-surface border border-slate-700 text-slate-200', () => {
-                if (listing.haunted && !confirm(`This house is haunted (${listing.haunted}). Buy it anyway?`)) return;
-                if (buyListing(listing.id, { cash: true, live: true }, state)) {
-                    if (closeAfter && typeof closeHousingModal === 'function') closeHousingModal();
-                    else renderHomesApp();
-                    showToast('Home purchased');
-                }
-            }, !cashCheck.ok));
-            if (inPhone) {
-                const investCheck = typeof canBuyListing === 'function' ? canBuyListing(state, listing, { cash: false, live: false }) : { ok: false };
-                card.appendChild(moneyBtn(investCheck.ok ? 'Buy as rental' : (investCheck.reason || 'Cannot rent out yet'), 'bg-neonamber/15 border border-neonamber/40 text-neonamber', () => {
-                    if (buyListing(listing.id, { cash: false, live: false }, state)) {
-                        rentOutProperty(state.properties[state.properties.length - 1].id, state);
-                        renderHomesApp();
-                        showToast('Bought as a rental');
-                    }
-                }, !investCheck.ok));
-            }
-            box.appendChild(card);
-        });
+        const picked = homesPick ? (state.homeListings || []).find(row => row.id === homesPick) : null;
+        if (picked) {
+            renderHomeBuySheet(box, picked, { closeAfter, inPhone });
+        } else {
+            const head = document.createElement('p');
+            head.className = 'text-[11px] text-slate-400';
+            const n = (state.homeListings || []).length;
+            head.textContent = `${n} homes this year. Most match your money. A few are a stretch.`;
+            box.appendChild(head);
+            (state.homeListings || []).forEach(listing => {
+                const label = (rules.buyLabel || {})[listing.kind] || listing.kind;
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = `home-listing home-rank-${listing.rank || 4} w-full text-left`;
+                const art = typeof houseArtHtml === 'function' ? houseArtHtml(listing.kind, listing.condition, listing.artSeed, listing.haunted, 'md') : '';
+                card.innerHTML = [
+                    art,
+                    `<div class="home-listing-meta">`,
+                    `<div class="flex items-center justify-between gap-2"><span class="font-bold text-xs text-white">${label}</span><span class="px-2 py-0.5 rounded bg-neonpurple/15 text-[10px] font-mono-num font-bold text-neonpurple">${fmtMoney(listing.price)}</span></div>`,
+                    `<p class="text-[11px] text-slate-400">${listing.address}</p>`,
+                    listing.band === 'aspire' ? `<p class="text-[10px] font-bold uppercase tracking-wider text-neonamber">Aspirational</p>` : `<p class="text-[10px] font-bold uppercase tracking-wider text-neonemerald">In reach</p>`,
+                    `</div>`
+                ].join('');
+                card.onclick = () => {
+                    homesPick = listing.id;
+                    homesBuyMode = null;
+                    homesDownShare = null;
+                    if (inPhone) renderHomesApp();
+                    else renderHomesListings(box, { closeAfter });
+                };
+                box.appendChild(card);
+            });
+        }
     }
 
     if (showMine) {
@@ -751,7 +737,9 @@ function renderHomesListings(target, opts) {
             const card = document.createElement('div');
             card.className = 'p-3.5 rounded-2xl bg-appbg border border-slate-700 space-y-2';
             const livingHere = state.livePropertyId === prop.id && state.housingType === 'owned';
+            const ownedArt = typeof houseArtHtml === 'function' ? houseArtHtml(prop.kind, prop.condition, prop.boughtFor, prop.haunted, 'md') : '';
             card.innerHTML = [
+                ownedArt,
                 `<div class="flex items-center justify-between gap-2"><span class="font-bold text-xs text-white">${prop.address}</span><span class="text-[11px] font-mono-num text-neonpurple">${fmtMoney(prop.value)}</span></div>`,
                 `<p class="text-[11px] text-slate-400">${propertyLabel(prop)} · ${prop.ageYears} years · bought ${fmtMoney(prop.boughtFor)}</p>`,
                 healthBar('Condition', prop.condition),
@@ -802,6 +790,126 @@ function renderHomesListings(target, opts) {
     }
 }
 
+function renderHomeBuySheet(box, listing, opts) {
+    const rules = typeof getEconomics === 'function' ? getEconomics() : {};
+    const label = (rules.buyLabel || {})[listing.kind] || listing.kind;
+    const closeAfter = opts && opts.closeAfter;
+    const inPhone = opts && opts.inPhone;
+    const stand = typeof mortgageStanding === 'function' ? mortgageStanding(state) : { ok: false, score: state.creditScore || 500, standing: 'Fair', minDownShare: 0.2, reason: 'No bank' };
+    if (homesDownShare == null) homesDownShare = stand.minDownShare || 0;
+    const mort = typeof listingMortgage === 'function' ? listingMortgage(state, listing, homesDownShare) : { down: 0, payment: 0, minDownShare: 0.2 };
+    const cashCheck = typeof canBuyListing === 'function' ? canBuyListing(state, listing, { cash: true, live: true }) : { ok: false, reason: 'Locked' };
+    const mortCheck = typeof canBuyListing === 'function' ? canBuyListing(state, listing, { cash: false, live: true, downShare: homesDownShare }) : { ok: false, reason: 'Locked' };
+    const sheet = document.createElement('div');
+    sheet.className = 'space-y-2';
+    const art = typeof houseArtHtml === 'function' ? houseArtHtml(listing.kind, listing.condition, listing.artSeed, listing.haunted, 'lg') : '';
+    sheet.innerHTML = [
+        art,
+        `<div class="flex items-center justify-between gap-2"><span class="font-bold text-sm text-white">${label}</span><span class="px-2 py-0.5 rounded bg-neonpurple/15 text-[11px] font-mono-num font-bold text-neonpurple">${fmtMoney(listing.price)}</span></div>`,
+        `<p class="text-[11px] text-slate-400">${listing.address} · ${listing.broker} · ${listing.ageYears} years</p>`,
+        healthBar('Condition', listing.condition),
+        listing.haunted ? `<p class="text-[11px] text-neonpink">Haunted · ${listing.haunted}</p>` : '',
+        listing.band === 'aspire' ? `<p class="text-[10px] font-bold uppercase tracking-wider text-neonamber">Aspirational listing</p>` : ''
+    ].join('');
+    sheet.appendChild(moneyBtn('Back to listings', 'bg-surface border border-slate-700 text-slate-200', () => {
+        homesPick = null;
+        homesBuyMode = null;
+        homesDownShare = null;
+        if (inPhone) renderHomesApp();
+        else renderHomesListings(box, { closeAfter });
+    }));
+    if (!homesBuyMode) {
+        sheet.appendChild(moneyBtn('Buy with all cash', 'bg-neonemerald/15 border border-neonemerald/40 text-neonemerald', () => {
+            homesBuyMode = 'cash';
+            if (inPhone) renderHomesApp();
+            else renderHomesListings(box, { closeAfter });
+        }));
+        sheet.appendChild(moneyBtn('Buy with a loan', 'bg-neonpurple/20 border border-neonpurple/40 text-neonpurple', () => {
+            homesBuyMode = 'loan';
+            homesDownShare = stand.minDownShare || 0;
+            if (inPhone) renderHomesApp();
+            else renderHomesListings(box, { closeAfter });
+        }));
+    } else if (homesBuyMode === 'cash') {
+        const note = document.createElement('p');
+        note.className = 'text-[11px] text-slate-400';
+        note.textContent = cashCheck.ok ? `Pay ${fmtMoney(listing.price)} from checking and savings.` : listingLockReason(cashCheck, 'buy');
+        sheet.appendChild(note);
+        sheet.appendChild(moneyBtn(cashCheck.ok ? `Confirm cash ${fmtMoney(listing.price)}` : listingLockReason(cashCheck, 'buy'), 'bg-neonemerald/15 border border-neonemerald/40 text-neonemerald', () => {
+            if (listing.haunted && !confirm(`This house is haunted (${listing.haunted}). Buy it anyway?`)) return;
+            if (buyListing(listing.id, { cash: true, live: true }, state)) {
+                homesPick = null;
+                homesBuyMode = null;
+                if (closeAfter && typeof closeHousingModal === 'function') closeHousingModal();
+                else if (inPhone) renderHomesApp();
+                else renderHomesListings(box, { closeAfter });
+                showToast('Home purchased');
+            }
+        }, !cashCheck.ok));
+        sheet.appendChild(moneyBtn('Choose again', 'bg-surface border border-slate-700 text-slate-200', () => {
+            homesBuyMode = null;
+            if (inPhone) renderHomesApp();
+            else renderHomesListings(box, { closeAfter });
+        }));
+    } else {
+        const run = document.createElement('div');
+        run.className = 'p-3 rounded-2xl bg-appbg border border-slate-800 space-y-1';
+        run.innerHTML = [
+            moneyRow('Credit run', `${stand.score} · ${stand.standing}`, 'text-neoncyan'),
+            moneyRow('Bank standing', stand.ok ? 'Approved' : stand.reason, stand.ok ? 'text-neonemerald' : 'text-neonpink'),
+            moneyRow('Minimum down', `${Math.round((stand.minDownShare || 0) * 100)}% · ${fmtMoney(Math.round(listing.price * (stand.minDownShare || 0)))}`),
+            moneyRow('Your down', `${Math.round((homesDownShare || 0) * 100)}% · ${fmtMoney(mort.down)}`),
+            moneyRow('EMI / year', fmtMoney(mort.payment), 'text-neonamber'),
+            moneyRow('Rate', `${Math.round((mort.rate || 0) * 1000) / 10}%`)
+        ].join('');
+        sheet.appendChild(run);
+        if (stand.ok) {
+            const maxShare = Math.max(stand.minDownShare || 0, Math.min(0.95, ((state.cash || 0) + (state.savings || 0)) / Math.max(1, listing.price)));
+            sheet.appendChild(downPaymentSlider(stand.minDownShare || 0, maxShare, homesDownShare || stand.minDownShare || 0, share => {
+                homesDownShare = share;
+                if (inPhone) renderHomesApp();
+                else renderHomesListings(box, { closeAfter });
+            }));
+        }
+        sheet.appendChild(moneyBtn(mortCheck.ok ? `Confirm loan · ${fmtMoney(mort.down)} down` : listingLockReason(mortCheck, 'buy'), 'bg-neonpurple/20 border border-neonpurple/40 text-neonpurple', () => {
+            if (listing.haunted && !confirm(`This house is haunted (${listing.haunted}). Buy it anyway?`)) return;
+            if (buyListing(listing.id, { cash: false, live: true, downShare: homesDownShare }, state)) {
+                homesPick = null;
+                homesBuyMode = null;
+                homesDownShare = null;
+                if (closeAfter && typeof closeHousingModal === 'function') closeHousingModal();
+                else if (inPhone) renderHomesApp();
+                else renderHomesListings(box, { closeAfter });
+                showToast('Home purchased');
+            }
+        }, !mortCheck.ok));
+        sheet.appendChild(moneyBtn('Choose again', 'bg-surface border border-slate-700 text-slate-200', () => {
+            homesBuyMode = null;
+            if (inPhone) renderHomesApp();
+            else renderHomesListings(box, { closeAfter });
+        }));
+    }
+    box.appendChild(sheet);
+}
+
+function downPaymentSlider(minShare, maxShare, share, onShare) {
+    const wrap = document.createElement('div');
+    wrap.className = 'space-y-1';
+    const lo = Math.round((minShare || 0) * 100);
+    const hi = Math.max(lo, Math.round((maxShare || minShare || 0) * 100));
+    const now = Math.max(lo, Math.min(hi, Math.round((share || minShare || 0) * 100)));
+    wrap.innerHTML = `<div class="flex justify-between text-[10px] text-slate-400"><span>Down payment</span><span class="font-mono-num text-slate-200">${now}%</span></div>`;
+    const input = document.createElement('input');
+    input.type = 'range';
+    input.min = String(lo);
+    input.max = String(hi);
+    input.value = String(now);
+    input.className = 'w-full';
+    input.onchange = () => onShare(Number(input.value) / 100);
+    wrap.appendChild(input);
+    return wrap;
+}
+
 function renderHomesApp() {
     renderHomesListings('phone-homes-body');
 }
@@ -811,6 +919,9 @@ function openHousingModal(title, reasonText) {
     if (pill) pill.textContent = 'Homes';
     document.getElementById('hm-title').textContent = title;
     document.getElementById('hm-reason').textContent = reasonText;
+    homesPick = null;
+    homesBuyMode = null;
+    homesDownShare = null;
     renderHomesListings('hm-cards', { closeAfter: true });
     document.getElementById('housing-modal').classList.remove('hidden');
 }

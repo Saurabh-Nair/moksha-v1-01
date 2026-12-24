@@ -1,5 +1,5 @@
 // Frozen orchestrator — see docs/CORE-LOOP.md. Bump CORE_LOOP_VERSION when this contract changes.
-const CORE_LOOP_VERSION = '1.7.0';
+const CORE_LOOP_VERSION = '1.8.0';
 
 function beginNewLifeSession(s = state) {
     ensureButterflyState(s);

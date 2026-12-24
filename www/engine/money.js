@@ -207,8 +207,9 @@ function canBuyHome(s, kind, lifestyle) {
         return { ok: check.ok, price: listing.price, down: check.mort ? check.mort.down : 0, payment: check.mort ? check.mort.payment : 0, leftover: check.leftover, quote: null, listing };
     }
     const price = homePriceFor(s, kind);
-    const down = Math.round(price * (moneyRules().downPaymentShare || 0.2));
-    const rate = (moneyRules().mortgageRate || {})[s.country || 'USA'] || 0.065;
+    const stand = typeof mortgageStanding === 'function' ? mortgageStanding(s) : { minDownShare: moneyRules().downPaymentShare || 0.2 };
+    const down = Math.round(price * (stand.minDownShare != null ? stand.minDownShare : 0.2));
+    const rate = stand.rate || (moneyRules().mortgageRate || {})[s.country || 'USA'] || 0.065;
     const years = moneyRules().mortgageYears || 25;
     const payment = loanPayment(price - down, rate, years);
     const fake = Object.assign({}, s, {

@@ -1,6 +1,6 @@
 # After the freeze — what to work next
 
-Banking, investing, and housing are on `1.6.0`. See [CORE-LOOP.md](CORE-LOOP.md). After that playthrough, freeze again. Do not open `life-cycle.js`, the year door in `time-loop.js`, or `money.js` for any item below. Later Bank and Invest depth waits in [INVEST-LATER.md](INVEST-LATER.md).
+Banking, investing, and housing are on `1.8.0`. See [CORE-LOOP.md](CORE-LOOP.md). After that playthrough, freeze again. Do not open `life-cycle.js`, the year door in `time-loop.js`, or `money.js` for any item below. Later Bank and Invest depth waits in [INVEST-LATER.md](INVEST-LATER.md).
 
 The character sheet is locked in [CHARACTER.md](CHARACTER.md). Savvy, Happy, Looks, Health, and Stress are written directly. Fitness, Charisma, and Reputation sit on the profile. The quiet-year fade is still off. Sexuality is separate from those ten metrics: a 0–100 spectrum set at birth. 0–40 is straight, 41–70 is bisexual, 71–100 is gay. From 18 it can move between those three bands. The band decides who a flirt and the love pack will approach. Play setup starts at birth with a random family. Starting age and family background stay on the testing setup.
 

@@ -11,7 +11,7 @@ function ensureHomeState(s = state) {
     migrateOwnedHome(s);
     s.properties.forEach(p => syncPropertyValue(p, s));
     syncLivingHome(s);
-    if (!Array.isArray(s.homeListings) || s.homeListingsAge !== s.age || s.homeListingsCity !== s.city) {
+    if (!Array.isArray(s.homeListings) || s.homeListingsAge !== s.age || s.homeListingsCity !== s.city || s.homeListingsMix !== '1.8.1' || s.homeListings.length < 12 || s.homeListings.length > 25) {
         refreshHomeListings(s);
     }
     return s;
@@ -133,47 +133,139 @@ function propertyYearBills(s = state) {
     return { upkeep, mort, rentIn };
 }
 
+function houseRank(kind) {
+    const ranks = homeRules().buyRank || { trailer: 1, condo: 2, townhome: 3, sfh: 4, villa: 5, manor: 6, estate: 7 };
+    return ranks[kind] || 4;
+}
+
+function mortgageStanding(s = state) {
+    if (typeof ensureBankState === 'function') ensureBankState(s);
+    const rules = homeRules();
+    const score = (s && s.creditScore) || rules.creditStart || 500;
+    const standing = typeof creditLabel === 'function' ? creditLabel(score) : 'Fair';
+    const floor = rules.mortgageCreditFloor || 400;
+    const table = rules.downByStanding || { Poor: 0.25, Fair: 0.18, Good: 0.10, 'Very good': 0.05, Excellent: 0 };
+    const minDownShare = table[standing] != null ? table[standing] : (rules.downPaymentShare || 0.2);
+    let rate = (rules.mortgageRate || {})[(s && s.country) || 'USA'] || 0.065;
+    rate += Math.max(0, 670 - score) * 0.000035;
+    rate -= Math.max(0, score - 740) * 0.000018;
+    rate = Math.round(Math.max(0.012, rate) * 1000) / 1000;
+    if (score < floor) {
+        return { ok: false, score, standing, minDownShare: 0.25, rate, reason: 'Credit is too low for a home loan' };
+    }
+    if (s && s.bankruptUsed && (s.brokeYears || 0) > 0) {
+        return { ok: false, score, standing, minDownShare, rate, reason: 'The bank will not lend right now' };
+    }
+    return { ok: true, score, standing, minDownShare, rate, reason: '' };
+}
+
+function listingReachPrice(s = state) {
+    const purse = purseOf(s);
+    const stand = mortgageStanding(s);
+    const income = Math.max((s && s.salary) || 0, (s && s.lastPay) || 0);
+    const trailer = typeof homePriceFor === 'function' ? homePriceFor(s, 'trailer') : 70000;
+    let reach = purse;
+    if (stand.ok) {
+        if (stand.minDownShare <= 0.001) {
+            const book = typeof homePriceFor === 'function' ? homePriceFor(s, 'sfh') : 250000;
+            reach = Math.max(reach, income > 0 ? Math.min(book * 1.35, income * 8) : book * 0.32);
+        } else {
+            reach = Math.max(reach, purse / stand.minDownShare);
+        }
+    }
+    if (income > 0) reach = Math.max(reach, income * 3.2);
+    return Math.max(reach, trailer * 0.85);
+}
+
+function makeHomeListing(s, kind, broker, n, band) {
+    const rules = homeRules();
+    const streets = rules.streetNames || ['Oak'];
+    const book = typeof homePriceFor === 'function' ? homePriceFor(s, kind) : 250000;
+    const condition = band === 'aspire'
+        ? 62 + Math.floor(Math.random() * 36)
+        : 38 + Math.floor(Math.random() * 58);
+    const ageYears = band === 'aspire' ? 1 + Math.floor(Math.random() * 28) : 2 + Math.floor(Math.random() * 70);
+    const haunted = band === 'aspire' ? 0 : (Math.random() < (rules.hauntedChance || 0.08) ? 20 + Math.floor(Math.random() * 60) : 0);
+    const bump = band === 'aspire' ? (1.04 + Math.random() * 0.18) : (0.90 + Math.random() * 0.16);
+    const price = Math.round(book * conditionFactor(condition) * (haunted ? 0.82 : 1) * bump);
+    return {
+        id: `list_${s.age || 0}_${n}_${Math.floor(Math.random() * 9000) + 1000}`,
+        broker,
+        kind,
+        rank: houseRank(kind),
+        band,
+        address: `${12 + Math.floor(Math.random() * 180)} ${streets[Math.floor(Math.random() * streets.length)]} Street`,
+        ageYears,
+        condition,
+        price,
+        haunted,
+        artSeed: Math.floor(Math.random() * 1000),
+        monthly: Math.round(price * (rules.homeUpkeepShare || 0.01) / 12)
+    };
+}
+
+function pricedHomeKinds(kinds, s) {
+    return kinds.map(kind => ({
+        kind,
+        book: typeof homePriceFor === 'function' ? homePriceFor(s, kind) : 250000
+    })).sort((a, b) => a.book - b.book);
+}
+
+function pickKindForBand(kinds, s, reach, band, n) {
+    const priced = pricedHomeKinds(kinds, s);
+    const floor = priced[0] ? priced[0].book : reach;
+    const relevantPool = priced.filter(row => row.book <= Math.max(reach * 1.35, floor * 1.15));
+    const rel = relevantPool.length ? relevantPool : priced.slice(0, Math.min(2, priced.length));
+    const topRel = rel[rel.length - 1] ? rel[rel.length - 1].book : floor;
+    const aspirePool = priced.filter(row => row.book > topRel);
+    const asp = aspirePool.length ? aspirePool : priced.slice(-Math.min(2, priced.length));
+    const use = band === 'aspire' ? asp : rel;
+    return use[Math.abs(n || 0) % use.length].kind;
+}
+
 function refreshHomeListings(s = state) {
     const rules = homeRules();
     const brokers = rules.brokerNames || ['Harbor Realty', 'City Homes'];
-    const streets = rules.streetNames || ['Oak'];
     const kinds = Object.keys(rules.buyFactor || { condo: 1, townhome: 1, sfh: 1 });
+    const minN = rules.listingMin || 12;
+    const maxN = rules.listingMax || 25;
+    const count = minN + Math.floor(Math.random() * (maxN - minN + 1));
+    const shareMin = rules.relevantShareMin ?? 0.50;
+    const shareMax = rules.relevantShareMax ?? 0.70;
+    const relShare = shareMin + Math.random() * (shareMax - shareMin);
+    const relCount = Math.max(1, Math.min(count - 1, Math.round(count * relShare)));
+    const aspCount = count - relCount;
+    const reach = listingReachPrice(s);
     const listings = [];
-    brokers.forEach((broker, b) => {
-        for (let i = 0; i < 4; i++) {
-            const kind = kinds[(b * 4 + i + (s.age || 0)) % kinds.length];
-            const book = typeof homePriceFor === 'function' ? homePriceFor(s, kind) : 250000;
-            const condition = 38 + Math.floor(Math.random() * 58);
-            const ageYears = 2 + Math.floor(Math.random() * 70);
-            const haunted = Math.random() < (rules.hauntedChance || 0.08) ? 20 + Math.floor(Math.random() * 60) : 0;
-            const price = Math.round(book * conditionFactor(condition) * (haunted ? 0.82 : 1) * (0.92 + Math.random() * 0.16));
-            listings.push({
-                id: `list_${s.age || 0}_${b}_${i}`,
-                broker,
-                kind,
-                address: `${12 + Math.floor(Math.random() * 180)} ${streets[Math.floor(Math.random() * streets.length)]} Street`,
-                ageYears,
-                condition,
-                price,
-                haunted,
-                monthly: Math.round(price * (rules.homeUpkeepShare || 0.01) / 12)
-            });
-        }
-    });
+    for (let i = 0; i < relCount; i++) {
+        const kind = pickKindForBand(kinds, s, reach, 'relevant', i);
+        listings.push(makeHomeListing(s, kind, brokers[i % brokers.length], i, 'relevant'));
+    }
+    for (let i = 0; i < aspCount; i++) {
+        const kind = pickKindForBand(kinds, s, reach, 'aspire', i);
+        listings.push(makeHomeListing(s, kind, brokers[(relCount + i) % brokers.length], relCount + i, 'aspire'));
+    }
+    listings.sort((a, b) => a.price - b.price);
     s.homeListings = listings;
     s.homeListingsAge = s.age;
     s.homeListingsCity = s.city;
+    s.homeListingsMix = '1.8.1';
+    s.homeListingsReach = reach;
     return listings;
 }
 
-function listingMortgage(s, listing) {
-    const downShare = homeRules().downPaymentShare || 0.2;
-    const down = Math.round(listing.price * downShare);
-    let rate = (homeRules().mortgageRate || {})[s.country || 'USA'] || 0.065;
+function listingMortgage(s, listing, downShare) {
+    const stand = mortgageStanding(s);
+    const minShare = stand.minDownShare;
+    const share = Math.max(minShare, Math.min(0.95, downShare != null ? downShare : minShare));
+    const down = Math.round(listing.price * share);
+    let rate = stand.rate;
     rate += Math.max(0, 80 - (listing.condition || 70)) * 0.0004;
+    rate = Math.round(rate * 1000) / 1000;
     const years = homeRules().mortgageYears || 25;
-    const payment = typeof loanPayment === 'function' ? loanPayment(listing.price - down, rate, years) : Math.round((listing.price - down) / years);
-    return { down, rate, years, payment, financed: listing.price - down };
+    const financed = Math.max(0, listing.price - down);
+    const payment = typeof loanPayment === 'function' ? loanPayment(financed, rate, years) : Math.round(financed / years);
+    return { down, downShare: share, minDownShare: minShare, rate, years, payment, financed, standing: stand };
 }
 
 function purseOf(s) {
@@ -193,7 +285,10 @@ function canBuyListing(s, listing, opts) {
     if (!listing) return { ok: false, reason: 'Gone' };
     const cashBuy = !!(opts && opts.cash);
     const live = !opts || opts.live !== false;
-    const mort = listingMortgage(s, listing);
+    const mort = listingMortgage(s, listing, opts && opts.downShare);
+    if (!cashBuy && mort.standing && !mort.standing.ok) {
+        return { ok: false, reason: mort.standing.reason, need: mort.down, mort };
+    }
     const need = cashBuy ? listing.price : mort.down;
     if (purseOf(s) < need) return { ok: false, reason: cashBuy ? `Need ${fmtMoney(listing.price)} cash` : `Need ${fmtMoney(mort.down)} down`, need, mort };
     const fake = JSON.parse(JSON.stringify(s));
@@ -228,7 +323,7 @@ function buyListing(listingId, opts, s = state) {
     prop.condition = listing.condition;
     prop.haunted = listing.haunted || 0;
     if (!(opts && opts.cash)) {
-        prop.mortgage = { remaining: check.mort.financed, payment: check.mort.payment, rate: check.mort.rate, yearsLeft: check.mort.years };
+        prop.mortgage = { remaining: check.mort.financed, payment: check.mort.payment, rate: check.mort.rate, yearsLeft: check.mort.years, down: check.need };
     }
     syncPropertyValue(prop, s);
     s.properties.push(prop);
@@ -319,7 +414,7 @@ function rentOutProperty(id, s = state) {
     const prop = (s.properties || []).find(p => p.id === id);
     if (!prop || prop.rented) return false;
     if (s.livePropertyId === prop.id && s.housingType === 'owned') return false;
-    const monthly = typeof monthlyRent === 'function' ? monthlyRent(s, prop.kind === 'trailer' ? 'studio' : (prop.kind === 'manor' ? '2b2b' : '1b1b')) : Math.round((prop.value || 0) * 0.005);
+    const monthly = typeof monthlyRent === 'function' ? monthlyRent(s, prop.kind === 'trailer' ? 'studio' : ((prop.kind === 'manor' || prop.kind === 'estate' || prop.kind === 'villa') ? '2b2b' : '1b1b')) : Math.round((prop.value || 0) * 0.005);
     prop.rented = true;
     prop.rentMonthly = Math.round(monthly * (0.85 + (prop.condition || 50) / 400));
     prop.tenant = { name: ['Sam', 'Riley', 'Noor', 'Chris', 'Asha'][Math.floor(Math.random() * 5)], satisfaction: 55 + Math.round((prop.condition || 50) / 4) };

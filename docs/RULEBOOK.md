@@ -3,7 +3,7 @@
 Read this file first after any gap. It is the context for how the game works, which files to edit, and which files to leave alone. The loop contract in detail is [CORE-LOOP.md](CORE-LOOP.md). Later work is listed in [ROADMAP.md](ROADMAP.md).
 
 **App version:** `1.0.1` in `www/data/config.js` (`APP_CONFIG`).
-**Core loop version:** `CORE_LOOP_VERSION` `1.7.0` in `www/engine/life-cycle.js`. Bank is the casual place: checking, one country savings product, and yearly auto-save. Lifestyle is a bill that follows housing. Debt is every loan plus missed bills. Invest is the deeper place: categories, price history, liquidity, tips, and a yearly report. Later finance depth lives in [INVEST-LATER.md](INVEST-LATER.md). Inflation stays off. After this lands, freeze again unless the user asks.
+**Core loop version:** `CORE_LOOP_VERSION` `1.8.0` in `www/engine/life-cycle.js`. Bank is the casual place: checking, one country savings product, and yearly auto-save. Lifestyle is a bill that follows housing. Debt is every loan plus missed bills. Invest is the deeper place: categories, price history, liquidity, tips, and a yearly report. Homes lists 12 to 25 houses with pictures. Most match current money. A tap opens cash or a loan. Credit standing sets the minimum down from 0% to 25%, and a bigger down payment lowers the yearly EMI. Later finance depth lives in [INVEST-LATER.md](INVEST-LATER.md). Inflation stays off. After this lands, freeze again unless the user asks.
 **Git:** this folder is its own repo. `main` commit history is the backup. Before a risky change, commit the working game. To undo a bad update, check out the earlier commit. Do not edit the old single-file build at `neon-life-simulator/v6.6.1`.
 
 ## What this is
