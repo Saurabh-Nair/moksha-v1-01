@@ -20,7 +20,7 @@ function getActionsForLocation(locKey) {
             acts.push({ title: "Move Out on Your Own", desc: `See every listing. Sign or buy only if cash and the year can carry it. Pressure: ${state.parentPressure}%`, cost: 0, energy: 10, badge: "Move Out", run: () => { closeLocationModal(); openHousingModal("Find a place", "Every listing is here. Sign or buy stays locked until cash and the year both clear."); } });
         }
         if (state.movedOut) {
-            acts.push({ title: "Homes", desc: "Stay, shelter, rent listings, and buy listings", cost: 0, energy: 5, badge: "Homes", run: () => { closeLocationModal(); openHousingModal("Homes", "Lifestyle lives in Bank. This screen only picks the place."); } });
+            acts.push({ title: "Homes", desc: "Stay, shelter, rent listings, and buy listings", cost: 0, energy: 5, badge: "Homes", run: () => { closeLocationModal(); openHousingModal("Homes", "This screen only picks the place. Lifestyle follows that place."); } });
         }
         acts.push({ title: "Rest", desc: "Settle the mood and take some load off", cost: 0, energy: 0, badge: "+Happy", run: () => { modStat('happy', 4); if (typeof writeStress === 'function') writeStress(-5); addLog("Rested and felt lighter."); showToast("+Happy, Stress down"); } });
         acts.push({ title: "Self-Study", desc: "Boost Savvy", cost: 0, energy: 0, badge: "+Savvy", run: () => { modStat('smart', 6); if (typeof writeStress === 'function') writeStress(1); if (typeof markKpiStreak === 'function') markKpiStreak('study'); addLog("Spent time studying."); showToast("+Savvy!"); } });
@@ -207,7 +207,7 @@ function getActionsForLocation(locKey) {
     if (locKey === 'bank') {
         const acts = [];
         if (typeof bankOpen === 'function' && bankOpen(state)) {
-            acts.push({ title: "Open Bank", desc: "Cash, savings, deposits, debts, bills, and lifestyle.", cost: 0, energy: 0, badge: "Bank", run: () => { closeLocationModal(); if (typeof openBankApp === 'function') openBankApp(); } });
+            acts.push({ title: "Open Bank", desc: "Checking, savings, debts, and yearly bills.", cost: 0, energy: 0, badge: "Bank", run: () => { closeLocationModal(); if (typeof openBankApp === 'function') openBankApp(); } });
         }
         acts.push({ title: "Buy or Sell Assets", desc: "A phone, a bike, or a car. Each one adds a yearly bill.", cost: 0, energy: 0, minAge: 8, badge: "Assets", run: () => { closeLocationModal(); if (typeof openAssetShop === 'function') openAssetShop(); } });
         if ((state.debt || 0) > 0) {
@@ -322,7 +322,7 @@ function renderBankSummary(body) {
     card.className = 'p-3 rounded-2xl bg-appbg border border-slate-800 space-y-1.5';
     card.innerHTML = `
         <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Cash</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${typeof checkingName === 'function' ? checkingName(state) : 'Cash'}</span>
             <span class="text-sm font-extrabold font-mono-num text-neonemerald">${cash}</span>
         </div>
         <div class="flex items-center justify-between gap-2">

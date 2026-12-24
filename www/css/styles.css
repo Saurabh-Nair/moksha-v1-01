@@ -172,3 +172,418 @@ input[type="range"].neon-slider::-webkit-slider-thumb {
         radial-gradient(circle at 80% 75%, rgba(16, 185, 129, 0.07) 0%, transparent 35%);
     background-size: 100% 100%, 100% 100%, 100% 100%;
 }
+
+.phone-device {
+    width: min(100%, 372px);
+    height: min(92vh, 748px);
+    background: #070b14;
+    border: 1px solid rgba(0, 240, 255, 0.18);
+    border-radius: 38px;
+    padding: 10px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 24px rgba(0, 240, 255, 0.08);
+}
+
+.phone-screen {
+    height: 100%;
+    border-radius: 30px;
+    background:
+        radial-gradient(circle at 20% 12%, rgba(0, 240, 255, 0.12), transparent 34%),
+        radial-gradient(circle at 86% 18%, rgba(168, 85, 247, 0.14), transparent 32%),
+        #0b0f19;
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+}
+
+.phone-status {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #cbd5e1;
+}
+
+.phone-carrier {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.phone-clock {
+    text-align: center;
+}
+
+.phone-status-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.phone-signal {
+    font-size: 10px;
+    color: #94a3b8;
+}
+
+.phone-battery {
+    background: #1a2236;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 999px;
+    padding: 2px 7px;
+    font-size: 10px;
+    color: #e2e8f0;
+}
+
+.phone-close {
+    width: 22px;
+    height: 22px;
+    border: 0;
+    border-radius: 999px;
+    background: #1a2236;
+    color: #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+}
+
+.phone-title-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px 8px;
+}
+
+.phone-back {
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 999px;
+    background: #1a2236;
+    color: #00f0ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.phone-title-bar h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    color: #f8fafc;
+}
+
+.phone-body {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.phone-home {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 4px 14px 8px;
+}
+
+.phone-life {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.16), rgba(168, 85, 247, 0.22));
+    border: 1px solid rgba(0, 240, 255, 0.22);
+    color: #fff;
+}
+
+.phone-life-face {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #131929;
+    border: 1px solid rgba(0, 240, 255, 0.28);
+    flex-shrink: 0;
+}
+
+.phone-life-face svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.phone-life-copy {
+    min-width: 0;
+    flex: 1;
+}
+
+.phone-life-name {
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.phone-life-meta {
+    margin-top: 2px;
+    font-size: 11px;
+    color: #cbd5e1;
+}
+
+.phone-life-cash {
+    font-size: 14px;
+    font-weight: 800;
+    white-space: nowrap;
+    color: #00ff88;
+}
+
+.phone-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 999px;
+    background: #131929;
+    color: #94a3b8;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+}
+
+.phone-drawer-search input {
+    flex: 1;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: #f8fafc;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.phone-icon-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px 8px;
+}
+
+.phone-app-btn {
+    border: 0;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 0;
+    color: #e2e8f0;
+}
+
+.phone-app-btn.locked {
+    opacity: 0.5;
+}
+
+.phone-app-glyph {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 20px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.28);
+}
+
+.phone-app-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #f43f5e;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.phone-app-label {
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: center;
+}
+
+.phone-drawer-handle {
+    margin-top: auto;
+    border: 0;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 0 2px;
+}
+
+.phone-drawer-handle span,
+.phone-drawer-grab span,
+.phone-homebar span {
+    display: block;
+    width: 42px;
+    height: 4px;
+    border-radius: 999px;
+    background: #64748b;
+}
+
+.phone-dock {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    padding: 10px 8px 8px;
+    border-radius: 24px;
+    background: rgba(19, 25, 41, 0.92);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.phone-dock .phone-app-label {
+    display: none;
+}
+
+.phone-drawer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 88%;
+    background: #101624;
+    border-radius: 28px 28px 0 0;
+    border-top: 1px solid rgba(0, 240, 255, 0.16);
+    box-shadow: 0 -12px 30px rgba(0, 0, 0, 0.35);
+    padding: 8px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transform: translateY(110%);
+    transition: transform 0.28s ease;
+    z-index: 4;
+    pointer-events: none;
+}
+
+.phone-drawer.open {
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.phone-drawer-grab {
+    border: 0;
+    background: transparent;
+    display: flex;
+    justify-content: center;
+    padding: 4px 0 2px;
+}
+
+.phone-home.hidden,
+.phone-app-panel.hidden,
+.phone-title-bar.hidden {
+    display: none;
+}
+
+.phone-app-panel {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: #0b1220;
+    color: #f8fafc;
+}
+
+.phone-homebar {
+    border: 0;
+    background: transparent;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.rinder-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 14px 8px;
+}
+
+.rinder-hero-face {
+    width: 100%;
+    height: 220px;
+    border-radius: 24px;
+    overflow: hidden;
+    background: #131929;
+    border: 1px solid rgba(244, 63, 94, 0.28);
+}
+
+.rinder-hero-face svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.rinder-swipe {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.rinder-swipe button {
+    height: 52px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    background: #131929;
+    font-size: 18px;
+}
+
+.phone-thread {
+    width: 100%;
+    padding: 10px;
+    border-radius: 18px;
+    background: #131929;
+    border: 1px solid #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+}
+
+.phone-thread-face {
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #1a2236;
+    flex-shrink: 0;
+}
+
+.phone-thread-face svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}

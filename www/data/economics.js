@@ -1,13 +1,13 @@
 // Offline copy of content/economics.json. Prices live here. The year tick only multiplies them.
 // Monthly 1b1b rent = country base × state × city. Other units scale from that.
-// Living follows the Bank lifestyle, with a mild city factor. Inflation stays off.
+// Living follows the place you rent or own. Inflation stays off.
 // Income tax walks country bands, then the state, then the city.
 const ECONOMICS_FALLBACK = {
     adultAge: 18,
     defaultTaxRate: 0.15,
     shortfallHappy: -4,
     rentMonths: 12,
-    livingShareOfRent: 0.4,
+    livingShareOfRent: 0.42,
     taxBrackets: {
         USA: [{ upTo: 15000, rate: 0 }, { upTo: 50000, rate: 0.12 }, { upTo: 100000, rate: 0.22 }, { upTo: 200000, rate: 0.24 }, { upTo: null, rate: 0.32 }],
         India: [{ upTo: 700000, rate: 0 }, { upTo: 1000000, rate: 0.1 }, { upTo: 1200000, rate: 0.15 }, { upTo: 1500000, rate: 0.2 }, { upTo: null, rate: 0.3 }],
@@ -72,6 +72,9 @@ const ECONOMICS_FALLBACK = {
     bankMinAge: 16,
     investMinAge: 18,
     homesMinAge: 18,
+    checkingName: 'Checking',
+    autoSaveShares: [0, 0.10, 0.25, 0.50],
+    autoSaveReserveShare: 0.20,
     depositMonths: 2,
     startCashMonths: 3,
     homeBookUSD: 250000,
@@ -88,18 +91,37 @@ const ECONOMICS_FALLBACK = {
     debtCapYears: 2,
     unitFactor: { room_2b2b: 0.48, studio: 0.82, '1b1b': 1, '2b2b': 1.42 },
     unitLabel: { room_2b2b: 'Room in a 2b2b', studio: 'Studio', '1b1b': '1b1b', '2b2b': '2b2b' },
-    buyFactor: { condo: 0.72, townhome: 0.88, sfh: 1 },
-    buyLabel: { condo: 'Condo', townhome: 'Townhome', sfh: 'Single family' },
+    buyFactor: { trailer: 0.28, condo: 0.72, townhome: 0.88, sfh: 1, manor: 2.4 },
+    buyLabel: { trailer: 'Trailer', condo: 'Condo', townhome: 'Townhome', sfh: 'Single family', manor: 'Manor' },
     mortgageRate: { USA: 0.065, India: 0.085, UK: 0.055, Dubai: 0.045, Canada: 0.055, Germany: 0.040, Japan: 0.015, Australia: 0.060 },
+    loanMinAge: 18,
+    loanCapUSD: 100000,
+    loanYears: 5,
+    loanRateBase: 0.20,
+    loanRateFloor: 0.12,
+    creditStart: 500,
+    homeAppreciate: 0.03,
+    conditionDecay: 6,
+    renovateShare: 0.10,
+    hauntedChance: 0.08,
+    brokerNames: ['Harbor Realty', 'City Homes'],
+    streetNames: ['Oak', 'Maple', 'Pine', 'River', 'King', 'Queen', 'Market', 'Harbor', 'Lake', 'Hill', 'Park', 'Station'],
+    amenities: [
+        { id: 'patio', name: 'Patio', costUSD: 14000, valueShare: 0.04 },
+        { id: 'gym', name: 'Gym', costUSD: 15000, valueShare: 0.03 },
+        { id: 'hottub', name: 'Hot tub', costUSD: 8000, valueShare: 0.02 },
+        { id: 'pool', name: 'Pool', costUSD: 52000, valueShare: 0.05 }
+    ],
+    partyCostUSD: 400,
     bankProducts: {
-        USA: { liquidName: 'HYSA', liquidRate: 0.032, lockedName: 'CD', lockedRate: 0.040 },
-        India: { liquidName: 'Savings', liquidRate: 0.030, lockedName: 'FD', lockedRate: 0.065 },
-        UK: { liquidName: 'Easy access', liquidRate: 0.028, lockedName: 'Fixed saver', lockedRate: 0.038 },
-        Dubai: { liquidName: 'Savings', liquidRate: 0.025, lockedName: 'Profit deposit', lockedRate: 0.038 },
-        Canada: { liquidName: 'HISA', liquidRate: 0.030, lockedName: 'GIC', lockedRate: 0.038 },
-        Germany: { liquidName: 'Tagesgeld', liquidRate: 0.022, lockedName: 'Festgeld', lockedRate: 0.030 },
-        Japan: { liquidName: 'Ordinary deposit', liquidRate: 0.002, lockedName: 'Time deposit', lockedRate: 0.008 },
-        Australia: { liquidName: 'Savings', liquidRate: 0.030, lockedName: 'Term deposit', lockedRate: 0.040 }
+        USA: { liquidName: 'HYSA', liquidRate: 0.032, lockedName: 'HYSA', lockedRate: 0.032 },
+        India: { liquidName: 'FD', liquidRate: 0.065, lockedName: 'FD', lockedRate: 0.065 },
+        UK: { liquidName: 'Savings', liquidRate: 0.028, lockedName: 'Savings', lockedRate: 0.028 },
+        Dubai: { liquidName: 'Savings', liquidRate: 0.025, lockedName: 'Savings', lockedRate: 0.025 },
+        Canada: { liquidName: 'Savings', liquidRate: 0.030, lockedName: 'Savings', lockedRate: 0.030 },
+        Germany: { liquidName: 'Savings', liquidRate: 0.022, lockedName: 'Savings', lockedRate: 0.022 },
+        Japan: { liquidName: 'Savings', liquidRate: 0.008, lockedName: 'Savings', lockedRate: 0.008 },
+        Australia: { liquidName: 'Savings', liquidRate: 0.030, lockedName: 'Savings', lockedRate: 0.030 }
     },
     stateFactor: {
         USA: { 'New York': 1.35, California: 1.25, Massachusetts: 1.2, Washington: 1.15, Maryland: 1.15, Illinois: 1.05, Colorado: 1.05, Florida: 1.05, Pennsylvania: 1, Texas: 0.95, Georgia: 0.95, Arizona: 0.9, Missouri: 0.85 },
@@ -239,8 +261,23 @@ function monthlyRent(s = state, unit) {
     return Math.max(1, Math.round(countryRentBase(s) * place * factor));
 }
 
+function housingYearAnchor(s = state) {
+    const econ = getEconomics();
+    if (s && s.housingType === 'rent') return monthlyRent(s, s.housingUnit || '1b1b') * 12;
+    if (s && s.housingType === 'owned') {
+        const kind = s.housingUnit || 'sfh';
+        const factor = (econ.buyFactor && econ.buyFactor[kind] != null) ? econ.buyFactor[kind] : 1;
+        return Math.round(monthlyRent(s, '1b1b') * 12 * factor);
+    }
+    return monthlyRent(s, '1b1b') * 12;
+}
+
 function livingYearCost(s = state, lifestyle) {
     const econ = getEconomics();
+    if (s && s.movedOut && s.housingType !== 'parents' && s.housingType !== 'shelter') {
+        const share = econ.livingShareOfRent ?? 0.42;
+        return Math.max(0, Math.round(housingYearAnchor(s) * share));
+    }
     const country = (s && s.country) || 'USA';
     const life = lifestyle || (s && s.lifestyle) || (s && s.housingLifestyle) || 'modest';
     const share = (econ.livingShare && econ.livingShare[life] != null) ? econ.livingShare[life] : 0.42;

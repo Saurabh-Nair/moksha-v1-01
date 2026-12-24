@@ -444,7 +444,12 @@ function loveAfterScene(person, mode) {
     else if (typeof renderAll === 'function') renderAll();
 }
 
+let phoneDrawerOpen = false;
+let phoneQuery = '';
+let phoneSwipeY = null;
+
 function closePhone() {
+    closePhoneDrawer();
     const modal = document.getElementById('phone-modal');
     if (modal) modal.classList.add('hidden');
 }
@@ -453,12 +458,92 @@ function phoneUnlocked(s = state) {
     return Boolean(s && (s.age || 0) >= 10);
 }
 
+function phoneClockText() {
+    const now = new Date();
+    let hour = now.getHours();
+    const minute = String(now.getMinutes()).padStart(2, '0');
+    const suffix = hour >= 12 ? 'PM' : 'AM';
+    hour = hour % 12 || 12;
+    return `${hour}:${minute} ${suffix}`;
+}
+
+function openPhoneDrawer(focusSearch) {
+    phoneDrawerOpen = true;
+    const drawer = document.getElementById('phone-drawer');
+    if (drawer) {
+        drawer.classList.add('open');
+        drawer.setAttribute('aria-hidden', 'false');
+    }
+    if (typeof renderPhoneHome === 'function') renderPhoneHome();
+    if (focusSearch) {
+        const search = document.getElementById('phone-drawer-search');
+        if (search) search.focus();
+    }
+}
+
+function closePhoneDrawer() {
+    phoneDrawerOpen = false;
+    const drawer = document.getElementById('phone-drawer');
+    if (drawer) {
+        drawer.classList.remove('open');
+        drawer.setAttribute('aria-hidden', 'true');
+    }
+}
+
+function filterPhoneApps(value) {
+    phoneQuery = String(value || '').trim().toLowerCase();
+    if (typeof renderPhoneHome === 'function') renderPhoneHome();
+}
+
+function phoneHomeAction() {
+    const home = document.getElementById('phone-home');
+    const onHome = home && !home.classList.contains('hidden');
+    if (phoneDrawerOpen) {
+        closePhoneDrawer();
+        return;
+    }
+    if (onHome) {
+        openPhoneDrawer();
+        return;
+    }
+    phoneShow('home');
+}
+
+function bindPhoneDrawerSwipe() {
+    const handle = document.getElementById('phone-drawer-handle');
+    const grab = document.querySelector('.phone-drawer-grab');
+    const onStart = event => {
+        const point = event.touches ? event.touches[0] : event;
+        phoneSwipeY = point.clientY;
+    };
+    const onEnd = event => {
+        if (phoneSwipeY == null) return;
+        const point = event.changedTouches ? event.changedTouches[0] : event;
+        const dy = point.clientY - phoneSwipeY;
+        phoneSwipeY = null;
+        if (dy < -28) openPhoneDrawer();
+        if (dy > 28) closePhoneDrawer();
+    };
+    [handle, grab].forEach(el => {
+        if (!el || el.dataset.swipeBound) return;
+        el.dataset.swipeBound = '1';
+        el.addEventListener('touchstart', onStart, { passive: true });
+        el.addEventListener('touchend', onEnd);
+        el.addEventListener('mousedown', onStart);
+        el.addEventListener('mouseup', onEnd);
+    });
+}
+
 function openPhone() {
     if (state.isDead) { showToast('This life has ended.'); return; }
     if (!phoneUnlocked(state)) {
         showToast('Phone unlocks at age 10');
         return;
     }
+    bindPhoneDrawerSwipe();
+    phoneQuery = '';
+    const search = document.getElementById('phone-drawer-search');
+    if (search) search.value = '';
     phoneShow('home');
     document.getElementById('phone-modal').classList.remove('hidden');
 }
@@ -468,21 +553,31 @@ function openPhoneApp(app) {
     if (!phoneUnlocked(state) || state.isDead) return;
     if (app === 'rinder') openRinder();
     if (app === 'messages') openPhoneMessages();
+    if (app === 'jobs' && typeof openJobsApp === 'function') openJobsApp();
     if (app === 'bank' && typeof openBankApp === 'function') openBankApp();
     if (app === 'invest' && typeof openInvestApp === 'function') openInvestApp();
     if (app === 'homes' && typeof openHomesApp === 'function') openHomesApp();
 }
 
 function phoneShow(which) {
+    closePhoneDrawer();
     ['home', 'rinder', 'messages', 'jobs', 'bank', 'invest', 'homes'].forEach(name => {
         const el = document.getElementById(`phone-${name}`);
         if (el) el.classList.toggle('hidden', name !== which);
     });
+    const screen = document.getElementById('phone-screen');
+    if (screen) screen.classList.toggle('phone-in-app', which !== 'home');
+    const titleBar = document.getElementById('phone-title-bar');
+    if (titleBar) titleBar.classList.toggle('hidden', which === 'home');
     const title = document.getElementById('phone-title');
     if (title) {
         const names = { rinder: 'Rinder', messages: 'Messages', jobs: 'Jobs', bank: 'Bank', invest: 'Invest', homes: 'Homes' };
         title.textContent = names[which] || 'Phone';
     }
+    const clock = document.getElementById('phone-clock');
+    if (clock) clock.textContent = phoneClockText();
+    const carrier = document.getElementById('phone-carrier');
+    if (carrier) carrier.textContent = state.city || state.country || 'MOKSHA';
     if (which === 'jobs' && typeof renderJobBoard === 'function') renderJobBoard();
     if (which === 'bank' && typeof renderBankApp === 'function') renderBankApp();
     if (which === 'invest' && typeof renderInvestApp === 'function') renderInvestApp();
@@ -497,19 +592,25 @@ function openRinder() {
     renderRinder(state.rinderProfile, 'profile');
 }
 
+function phoneUnreadCount(s = state) {
+    const inbox = typeof ensurePhoneInbox === 'function' ? ensurePhoneInbox(s) : [];
+    return inbox.filter(thread => thread && !thread.read && !thread.replied).length;
+}
+
 function renderRinder(person, mode) {
     const card = document.getElementById('rinder-card');
     const actions = document.getElementById('rinder-actions');
     if (!card || !actions) return;
     const chance = rinderMatchChance(person, state);
     const hook = rinderHookupChance(person, state);
+    card.className = 'rinder-hero';
     card.innerHTML = '';
     const face = document.createElement('div');
-    face.className = 'w-16 h-16 rounded-2xl bg-surface border border-neonpink/40 overflow-hidden shrink-0';
+    face.className = 'rinder-hero-face';
     face.innerHTML = buildCharacterSVG(person.appearance, person.age, person.looks || 70, 90, person.gender, person.race || state.race);
     const copy = document.createElement('div');
-    copy.className = 'min-w-0 flex-1';
-    copy.innerHTML = `<div class="font-bold text-sm text-white truncate">${loveEsc(person.name)}</div><p class="text-[11px] text-slate-400">Age ${person.age} • ${loveEsc(person.vibe || '')}</p><p class="text-[11px] text-neonpink mt-1">Date match ${chance}%</p>${mode === 'match' ? `<p class="text-[11px] text-slate-300 mt-0.5">Hookup ${hook}%</p>` : ''}`;
+    copy.className = 'min-w-0';
+    copy.innerHTML = `<div class="font-bold text-base text-white truncate">${loveEsc(person.name)} <span class="text-slate-400 font-semibold">${person.age}</span></div><p class="text-[11px] text-slate-400">${loveEsc(person.vibe || '')}${person.jobTitle ? ` · ${loveEsc(person.jobTitle)}` : ''}</p><p class="text-[11px] text-neonpink mt-1">Date match ${chance}%</p>${mode === 'match' ? `<p class="text-[11px] text-slate-300 mt-0.5">Hookup ${hook}%</p>` : ''}`;
     card.appendChild(face);
     card.appendChild(copy);
     actions.innerHTML = '';
@@ -542,7 +643,23 @@ function renderRinder(person, mode) {
         }));
         return;
     }
-    actions.appendChild(lovePhoneButton('Select', `${chance}% they match, from your looks and money.`, () => {
+    const swipe = document.createElement('div');
+    swipe.className = 'rinder-swipe';
+    const reject = document.createElement('button');
+    reject.type = 'button';
+    reject.className = 'text-neonpink';
+    reject.title = 'Reject';
+    reject.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+    reject.onclick = () => {
+        state.rinderProfile = loveMakeRinderProfile(state);
+        renderRinder(state.rinderProfile, 'profile');
+    };
+    const select = document.createElement('button');
+    select.type = 'button';
+    select.className = 'text-neonemerald';
+    select.title = 'Select';
+    select.innerHTML = '<i class="fa-solid fa-heart"></i>';
+    select.onclick = () => {
         if ((typeof karmaSucceeds === 'function' ? karmaSucceeds(chance) : Math.random() * 100 < chance)) renderRinder(person, 'match');
         else {
             addLog(`${person.name} passed on Rinder.`);
@@ -550,11 +667,11 @@ function renderRinder(person, mode) {
             state.rinderProfile = loveMakeRinderProfile(state);
             renderRinder(state.rinderProfile, 'profile');
         }
-    }));
-    actions.appendChild(lovePhoneButton('Reject', 'Next profile. No penalty.', () => {
-        state.rinderProfile = loveMakeRinderProfile(state);
-        renderRinder(state.rinderProfile, 'profile');
-    }));
+    };
+    swipe.append(reject, select);
+    actions.appendChild(swipe);
+    actions.appendChild(lovePhoneButton('Select', `${chance}% they match, from your looks and money.`, select.onclick));
+    actions.appendChild(lovePhoneButton('Reject', 'Next profile. No penalty.', reject.onclick));
 }
 
 function lovePhoneButton(label, sub, run) {
@@ -650,9 +767,13 @@ function openPhoneMessages() {
     inbox.forEach(thread => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'w-full p-3 rounded-2xl bg-appbg border border-slate-800 flex items-center justify-between gap-2 text-left';
+        btn.className = 'phone-thread';
         const unread = !thread.read && !thread.replied ? 'text-neoncyan' : 'text-slate-400';
-        btn.innerHTML = `<span class="min-w-0"><span class="font-bold text-xs text-white truncate block">${loveEsc(thread.name)}</span><span class="text-[10px] ${unread} truncate block">${loveEsc(thread.text)}</span></span><span class="text-[10px] font-bold text-neonpink shrink-0">${loveEsc(thread.label)}</span>`;
+        const person = phoneFindPerson(thread.personId);
+        const face = person && typeof buildCharacterSVG === 'function'
+            ? buildCharacterSVG(person.appearance, person.age, person.looks || 70, 90, person.gender, person.race || state.race)
+            : '';
+        btn.innerHTML = `<span class="phone-thread-face">${face}</span><span class="min-w-0 flex-1"><span class="font-bold text-xs text-white truncate block">${loveEsc(thread.name)}</span><span class="text-[10px] ${unread} truncate block">${loveEsc(thread.text)}</span></span><span class="text-[10px] font-bold text-neonpink shrink-0">${loveEsc(thread.label)}</span>`;
         btn.onclick = () => openPhoneThread(thread.id);
         box.appendChild(btn);
     });

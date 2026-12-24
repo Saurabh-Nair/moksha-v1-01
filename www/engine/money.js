@@ -28,6 +28,8 @@ function ensureMoneyState(s = state) {
     if (typeof s.savings !== 'number') s.savings = 0;
     if (typeof s.deposit !== 'number') s.deposit = 0;
     if (typeof s.depositYearsLeft !== 'number') s.depositYearsLeft = 0;
+    if (typeof s.autoSaveShare !== 'number') s.autoSaveShare = 0;
+    if (typeof s.autoSaveSet !== 'boolean') s.autoSaveSet = false;
     if (!s.investments || typeof s.investments !== 'object') s.investments = {};
     if (typeof s.teenJob !== 'boolean') s.teenJob = false;
     if (typeof s.retired !== 'boolean') s.retired = false;
@@ -45,12 +47,29 @@ function ensureMoneyState(s = state) {
     if (s.housingType === 'rent' && !s.housingUnit) s.housingUnit = '1b1b';
     if (s.housingType === 'owned' && !s.housingUnit) s.housingUnit = 'sfh';
     if ((s.cash || 0) < 0) s.cash = 0;
+    if ((s.deposit || 0) > 0) {
+        s.savings = (s.savings || 0) + s.deposit;
+        s.deposit = 0;
+        s.depositYearsLeft = 0;
+    }
+    if (typeof ensureBankState === 'function') ensureBankState(s);
+    if (typeof ensureInvestState === 'function') ensureInvestState(s);
+    if (typeof ensureHomeState === 'function') ensureHomeState(s);
     return s;
 }
 
 function bankProduct(s = state) {
     const table = moneyRules().bankProducts || {};
     return table[s.country || 'USA'] || table.USA || { liquidName: 'Savings', liquidRate: 0.02, lockedName: 'Deposit', lockedRate: 0.03 };
+}
+
+function checkingName(s = state) {
+    if (!bankOpen(s)) return 'Cash';
+    return moneyRules().checkingName || 'Checking';
+}
+
+function spendableCash(s = state) {
+    return (s.cash || 0) + (bankOpen(s) ? (s.savings || 0) : 0);
 }
 
 function collegeYearCost(s = state) {
@@ -74,6 +93,7 @@ function ownedAssetBills(s = state) {
 function payBill(s, amount, label) {
     const bill = Math.max(0, Math.round(amount || 0));
     if (bill <= 0) return 0;
+    const purseName = typeof checkingName === 'function' ? checkingName(s) : 'Cash';
     if ((s.cash || 0) >= bill) {
         s.cash -= bill;
         if (typeof addLog === 'function') addLog(`${label} came to ${fmtMoney(bill)}.`);
@@ -85,7 +105,7 @@ function payBill(s, amount, label) {
         const fromSave = Math.min(s.savings, short);
         s.savings -= fromSave;
         short -= fromSave;
-        if (fromSave > 0 && typeof addLog === 'function') addLog(`${label} drew ${fmtMoney(fromSave)} from savings.`);
+        if (fromSave > 0 && typeof addLog === 'function') addLog(`${label} drew ${fmtMoney(fromSave)} from savings because ${purseName} was short.`);
         if (short <= 0) return 0;
     }
     if (s.housingType === 'shelter') {
@@ -130,6 +150,7 @@ function yearQuote(s = state, unit, lifestyle) {
     let mort = 0;
     let upkeep = 0;
     let tuition = 0;
+    let rentIn = 0;
     if (age >= (econ.adultAge || 18)) {
         if (s.schoolStage === 'higher_ed' && !s.movedOut) {
             living = 0;
@@ -140,11 +161,16 @@ function yearQuote(s = state, unit, lifestyle) {
         } else {
             living = livingYearCost(s, life);
             if (s.housingType === 'rent') rent = monthlyRent(s, kind) * 12;
-            if (s.housingType === 'owned') {
-                const price = s.homeValue || homePriceFor(s, kind);
-                upkeep = Math.round(price * (econ.homeUpkeepShare || 0.01));
-                if (s.mortgage && s.mortgage.remaining > 0) mort = s.mortgage.payment || 0;
-            }
+        }
+        if (typeof propertyYearBills === 'function') {
+            const bills = propertyYearBills(s);
+            upkeep = bills.upkeep;
+            mort = bills.mort;
+            rentIn = bills.rentIn;
+        } else if (s.housingType === 'owned') {
+            const price = s.homeValue || homePriceFor(s, kind);
+            upkeep = Math.round(price * (econ.homeUpkeepShare || 0.01));
+            if (s.mortgage && s.mortgage.remaining > 0) mort = s.mortgage.payment || 0;
         }
         if (s.schoolStage === 'higher_ed' && s.collegeFunded !== 'loan' && s.collegePaidAge != null && age > s.collegePaidAge) {
             tuition = collegeYearCost(s);
@@ -152,9 +178,11 @@ function yearQuote(s = state, unit, lifestyle) {
     }
     const student = s.studentLoan && s.studentLoan.remaining > 0 && s.schoolStage !== 'higher_ed' ? (s.studentLoan.payment || 0) : 0;
     const things = ownedAssetBills(s);
+    const bankLoan = typeof bankLoanPayment === 'function' ? bankLoanPayment(s) : 0;
+    const advisor = typeof advisorYearFee === 'function' ? advisorYearFee(s) : 0;
     return {
-        income, tax, rent, living, mort, upkeep, student, tuition, things,
-        leftover: income - tax - rent - living - mort - upkeep - student - tuition - things
+        income, tax, rent, living, mort, upkeep, student, tuition, things, rentIn, bankLoan, advisor,
+        leftover: income + rentIn - tax - rent - living - mort - upkeep - student - tuition - things - bankLoan - advisor
     };
 }
 
@@ -165,6 +193,19 @@ function canSignRent(s, unit, lifestyle) {
 }
 
 function canBuyHome(s, kind, lifestyle) {
+    if (typeof ensureHomeState === 'function') ensureHomeState(s);
+    const listing = (s.homeListings || []).find(row => row.kind === kind) || {
+        id: `kind_${kind}`,
+        kind,
+        price: homePriceFor(s, kind),
+        condition: 75,
+        address: `${s.city} ${kind}`,
+        haunted: 0
+    };
+    if (typeof canBuyListing === 'function') {
+        const check = canBuyListing(s, listing, { cash: false, live: true });
+        return { ok: check.ok, price: listing.price, down: check.mort ? check.mort.down : 0, payment: check.mort ? check.mort.payment : 0, leftover: check.leftover, quote: null, listing };
+    }
     const price = homePriceFor(s, kind);
     const down = Math.round(price * (moneyRules().downPaymentShare || 0.2));
     const rate = (moneyRules().mortgageRate || {})[s.country || 'USA'] || 0.065;
@@ -200,32 +241,18 @@ function signRent(unit, s = state) {
 function buyHome(kind, s = state) {
     ensureMoneyState(s);
     if (!homesOpen(s)) return false;
-    const check = canBuyHome(s, kind, s.lifestyle);
-    if (!check.ok) return false;
-    let need = check.down;
-    const fromCash = Math.min(s.cash || 0, need);
-    s.cash -= fromCash;
-    need -= fromCash;
-    if (need > 0) s.savings = Math.max(0, (s.savings || 0) - need);
-    s.movedOut = true;
-    s.housingType = 'owned';
-    s.housingUnit = kind;
-    s.homeValue = check.price;
-    const rate = (moneyRules().mortgageRate || {})[s.country || 'USA'] || 0.065;
-    const years = moneyRules().mortgageYears || 25;
-    s.mortgage = { remaining: check.price - check.down, payment: check.payment, rate, yearsLeft: years };
-    if (!Array.isArray(s.assets)) s.assets = [];
-    s.assets = s.assets.filter(a => !a || a.id !== 'home');
-    s.assets.push({ id: 'home', name: `${s.city} ${((moneyRules().buyLabel || {})[kind] || 'Home')}`, value: check.price });
-    if (typeof addLog === 'function') addLog(`Bought a ${((moneyRules().buyLabel || {})[kind] || 'home')} in ${s.city} for ${fmtMoney(check.price)}. Down payment ${fmtMoney(check.down)}.`);
-    return true;
+    if (typeof refreshHomeListings === 'function' && !(s.homeListings || []).some(row => row.kind === kind)) refreshHomeListings(s);
+    const listing = (s.homeListings || []).find(row => row.kind === kind);
+    if (listing && typeof buyListing === 'function') return buyListing(listing.id, { cash: false, live: true }, s);
+    return false;
 }
 
 function stayShelter(s = state) {
     s.movedOut = true;
     s.housingType = 'shelter';
     s.housingUnit = null;
-    s.mortgage = null;
+    s.livePropertyId = null;
+    if (!(s.properties || []).length) s.mortgage = null;
     if (typeof addLog === 'function') addLog('Moved into a free community shelter.');
 }
 
@@ -234,6 +261,7 @@ function moveBackHome(s = state) {
     s.movedOut = false;
     s.housingType = 'parents';
     s.housingUnit = null;
+    s.livePropertyId = null;
     if (typeof addLog === 'function') addLog('Moved back in with your parents.');
     return true;
 }
@@ -284,6 +312,10 @@ function payDownDebt(amount, s = state) {
 }
 
 function payExtraMortgage(amount, s = state) {
+    if (typeof liveProperty === 'function') {
+        const live = liveProperty(s);
+        if (live && typeof payExtraOnProperty === 'function') return payExtraOnProperty(live.id, amount, s);
+    }
     if (!s.mortgage || !(s.mortgage.remaining > 0)) return false;
     const n = Math.max(0, Math.min(s.cash || 0, s.mortgage.remaining, Math.round(amount || 0)));
     if (!n) return false;
@@ -345,50 +377,21 @@ function marketShock(mean, vol, floor, cap) {
     return Math.max(floor, Math.min(cap, mean + z * vol));
 }
 
-function holdingValue(s = state) {
-    const book = s.investments || {};
-    return Object.keys(book).reduce((sum, key) => sum + Math.max(0, book[key] || 0), 0);
-}
-
 function buyInvestment(key, amount, s = state) {
-    if (!investOpen(s)) return false;
-    ensureMoneyState(s);
-    const n = Math.max(0, Math.min(s.cash || 0, Math.round(amount || 0)));
-    if (!n) return false;
-    s.cash -= n;
-    s.investments[key] = (s.investments[key] || 0) + n;
-    return true;
+    if (typeof maxBuyUnits === 'function' && typeof buyUnits === 'function') {
+        const px = typeof marketPrice === 'function' ? marketPrice(s, key) : 0;
+        if (!(px > 0)) return false;
+        const units = Math.min(maxBuyUnits(key, s), (amount || 0) / px);
+        return buyUnits(key, units, s);
+    }
+    return false;
 }
 
 function sellInvestment(key, s = state) {
-    ensureMoneyState(s);
-    const n = Math.max(0, Math.round((s.investments && s.investments[key]) || 0));
-    if (!n) return false;
-    s.investments[key] = 0;
-    s.cash = (s.cash || 0) + n;
-    return true;
-}
-
-function stepInvestments(s = state) {
-    ensureMoneyState(s);
-    if (!investOpen(s) && holdingValue(s) <= 0) return;
-    const book = typeof getInvestments === 'function' ? getInvestments() : {};
-    const country = s.country || 'USA';
-    const idx = (book.index && book.index[country]) || { mean: 0.07, vol: 0.15 };
-    const apply = (key, mean, vol, floor, cap) => {
-        if (!(s.investments[key] > 0)) return;
-        const shock = marketShock(mean, vol, floor, cap);
-        s.investments[key] = Math.max(0, Math.round(s.investments[key] * (1 + shock)));
-    };
-    apply('index', idx.mean, idx.vol, -0.35, 0.40);
-    apply('gold', (book.gold && book.gold.mean) || 0.045, (book.gold && book.gold.vol) || 0.14, -0.30, 0.35);
-    apply('crypto', (book.crypto && book.crypto.mean) || 0.10, (book.crypto && book.crypto.vol) || 0.55, -0.80, 1.50);
-    const stocks = (book.stocks && book.stocks[country]) || [];
-    stocks.forEach(st => apply(`stock:${st.id}`, (idx.mean || 0.07) + 0.01, (idx.vol || 0.15) + 0.18, -0.60, 0.80));
-    if (s.investments.bond > 0) {
-        const rate = (book.bondRate && book.bondRate[country]) || 0.03;
-        s.investments.bond = Math.round(s.investments.bond * (1 + rate));
+    if (typeof holdingUnits === 'function' && typeof sellUnits === 'function') {
+        return sellUnits(key, holdingUnits(s, key), s);
     }
+    return false;
 }
 
 function amortize(loan) {
@@ -472,12 +475,6 @@ function stepMoneyYear(s = state) {
             } else {
                 s.missedRentYears = 0;
             }
-        } else if (s.housingType === 'owned') {
-            if (quote.upkeep > 0) payBill(s, quote.upkeep, 'Home upkeep');
-            if (quote.mort > 0) {
-                payBill(s, quote.mort, 'Mortgage');
-                amortize(s.mortgage);
-            }
         } else if (s.housingType === 'shelter') {
             if (typeof modStat === 'function') {
                 modStat('happy', -8, { silentToast: true, bypassCap: true });
@@ -491,6 +488,8 @@ function stepMoneyYear(s = state) {
             payBill(s, quote.student, 'Student loan');
             amortize(s.studentLoan);
         }
+        if (typeof stepProperties === 'function') stepProperties(s);
+        if (typeof stepBankLoan === 'function') stepBankLoan(s);
     }
 
     if (typeof chargeOwnedAssets === 'function') chargeOwnedAssets(s);
@@ -511,22 +510,43 @@ function stepMoneyYear(s = state) {
                 s.deposit = 0;
             }
         }
+        if (typeof stepAutoSave === 'function') stepAutoSave(s);
     }
 
-    stepInvestments(s);
+    if (typeof stepInvestments === 'function') stepInvestments(s);
     capDebt(s);
     if ((s.cash || 0) < 0) s.cash = 0;
+}
+
+function totalDebt(s = state) {
+    ensureMoneyState(s);
+    const student = s.studentLoan && s.studentLoan.remaining ? s.studentLoan.remaining : 0;
+    const bank = s.bankLoan && s.bankLoan.remaining ? s.bankLoan.remaining : 0;
+    const mort = typeof propertyEquity === 'function'
+        ? (s.properties || []).reduce((sum, p) => sum + (p.mortgage && p.mortgage.remaining ? p.mortgage.remaining : 0), 0)
+        : (s.mortgage && s.mortgage.remaining ? s.mortgage.remaining : 0);
+    const loanSum = (s.personalLoans || []).reduce((acc, loan) => {
+        if (!loan || loan.status !== 'active') return acc;
+        return acc + (loan.remaining || 0);
+    }, 0);
+    return (s.debt || 0) + student + bank + mort + loanSum;
 }
 
 function moneyNetWorth(s = state) {
     ensureMoneyState(s);
     const assetSum = (s.assets || []).reduce((acc, a) => acc + (a && a.id === 'home' ? 0 : (a.value || 0)), 0);
-    const home = s.housingType === 'owned' ? (s.homeValue || 0) : 0;
-    const mort = s.mortgage && s.mortgage.remaining ? s.mortgage.remaining : 0;
+    const homes = typeof propertyEquity === 'function'
+        ? (s.properties || []).reduce((sum, p) => sum + (p.value || 0), 0)
+        : (s.housingType === 'owned' ? (s.homeValue || 0) : 0);
+    const mort = typeof propertyEquity === 'function'
+        ? (s.properties || []).reduce((sum, p) => sum + (p.mortgage && p.mortgage.remaining ? p.mortgage.remaining : 0), 0)
+        : (s.mortgage && s.mortgage.remaining ? s.mortgage.remaining : 0);
     const student = s.studentLoan && s.studentLoan.remaining ? s.studentLoan.remaining : 0;
+    const bank = s.bankLoan && s.bankLoan.remaining ? s.bankLoan.remaining : 0;
     const loanSum = (s.personalLoans || []).reduce((acc, loan) => {
         if (!loan || loan.status !== 'active') return acc;
         return acc + (loan.remaining || 0);
     }, 0);
-    return (s.cash || 0) + (s.savings || 0) + (s.deposit || 0) + holdingValue(s) + assetSum + home - (s.debt || 0) - loanSum - mort - student;
+    const held = typeof holdingValue === 'function' ? holdingValue(s) : 0;
+    return (s.cash || 0) + (s.savings || 0) + (s.deposit || 0) + held + assetSum + homes - (s.debt || 0) - loanSum - mort - student - bank;
 }

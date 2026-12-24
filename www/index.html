@@ -27,7 +27,7 @@
     </script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/styles.css?v=hud2">
+    <link rel="stylesheet" href="css/styles.css?v=bank5">
     <script>
         var APP_DESIGN_W = 448;
         var APP_DESIGN_H = 800;
@@ -503,81 +503,98 @@
         </footer>
 
         <div id="phone-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[73] hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
-            <div class="bg-cardbg border-t sm:border-2 border-neonpink/50 w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-                <div class="px-4 py-3.5 bg-gradient-to-r from-pink-950 via-surface to-slate-950 border-b border-slate-800 flex items-center justify-between">
-                    <div>
-                        <span class="px-2 py-0.5 rounded-full bg-neonpink/20 border border-neonpink/40 text-[9px] font-extrabold uppercase tracking-wider text-neonpink">Phone</span>
-                        <h2 id="phone-title" class="text-base font-extrabold text-white mt-0.5">Phone</h2>
+            <div id="phone-device" class="phone-device">
+                <div id="phone-screen" class="phone-screen">
+                    <div class="phone-status">
+                        <span id="phone-carrier" class="phone-carrier">MOKSHA</span>
+                        <span id="phone-clock" class="phone-clock">10:39 PM</span>
+                        <span class="phone-status-right">
+                            <i class="fa-solid fa-signal phone-signal"></i>
+                            <i class="fa-solid fa-wifi phone-signal"></i>
+                            <span class="phone-battery">91%</span>
+                            <button type="button" onclick="closePhone()" class="phone-close" title="Close phone">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </span>
                     </div>
-                    <button type="button" onclick="closePhone()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center">
-                        <i class="fa-solid fa-xmark text-xs"></i>
-                    </button>
-                </div>
-                <div id="phone-home" class="p-4 grid grid-cols-2 gap-3">
-                    <button type="button" onclick="openRinder()" class="p-4 rounded-3xl bg-appbg border border-neonpink/40 text-left">
-                        <div class="w-10 h-10 rounded-2xl bg-neonpink/20 text-neonpink flex items-center justify-center mb-2"><i class="fa-solid fa-fire"></i></div>
-                        <div class="font-bold text-sm text-white">Rinder</div>
-                        <p class="text-[10px] text-slate-400 mt-1">Select or reject. A match can be a date or a hookup.</p>
-                    </button>
-                    <button type="button" onclick="openPhoneMessages()" class="p-4 rounded-3xl bg-appbg border border-slate-700 text-left">
-                        <div class="w-10 h-10 rounded-2xl bg-slate-800 text-neoncyan flex items-center justify-center mb-2"><i class="fa-solid fa-comment"></i></div>
-                        <div class="font-bold text-sm text-white">Messages</div>
-                        <p class="text-[10px] text-slate-400 mt-1">Family, friends, rivals, and anyone you're dating.</p>
-                    </button>
-                    <button type="button" onclick="openJobsApp()" class="p-4 rounded-3xl bg-appbg border border-neonamber/40 text-left">
-                        <div class="w-10 h-10 rounded-2xl bg-neonamber/15 text-neonamber flex items-center justify-center mb-2"><i class="fa-solid fa-briefcase"></i></div>
-                        <div class="font-bold text-sm text-white">Jobs</div>
-                        <p class="text-[10px] text-slate-400 mt-1">Openings this year, interviews, and a paid recruiter.</p>
-                    </button>
-                    <button type="button" id="phone-app-bank" onclick="openBankApp()" class="p-4 rounded-3xl bg-appbg border border-neonemerald/40 text-left">
-                        <div class="w-10 h-10 rounded-2xl bg-neonemerald/15 text-neonemerald flex items-center justify-center mb-2"><i class="fa-solid fa-building-columns"></i></div>
-                        <div class="font-bold text-sm text-white">Bank</div>
-                        <p id="phone-app-bank-note" class="text-[10px] text-slate-400 mt-1">Cash, savings, debts, bills, and lifestyle. Opens at 16.</p>
-                    </button>
-                    <button type="button" id="phone-app-invest" onclick="openInvestApp()" class="p-4 rounded-3xl bg-appbg border border-neoncyan/40 text-left">
-                        <div class="w-10 h-10 rounded-2xl bg-neoncyan/15 text-neoncyan flex items-center justify-center mb-2"><i class="fa-solid fa-chart-line"></i></div>
-                        <div class="font-bold text-sm text-white">Invest</div>
-                        <p id="phone-app-invest-note" class="text-[10px] text-slate-400 mt-1">Index, local stocks, bonds, gold, crypto. Opens at 18.</p>
-                    </button>
-                    <button type="button" id="phone-app-homes" onclick="openHomesApp()" class="p-4 rounded-3xl bg-appbg border border-neonpurple/40 text-left">
-                        <div class="w-10 h-10 rounded-2xl bg-neonpurple/15 text-neonpurple flex items-center justify-center mb-2"><i class="fa-solid fa-house"></i></div>
-                        <div class="font-bold text-sm text-white">Homes</div>
-                        <p id="phone-app-homes-note" class="text-[10px] text-slate-400 mt-1">Every listing. Sign or buy only if you can carry it. Opens at 18.</p>
-                    </button>
-                </div>
-                <div id="phone-rinder" class="hidden">
-                    <div id="rinder-card" class="p-4 flex items-center gap-3 border-b border-slate-800"></div>
-                    <div id="rinder-actions" class="p-4 space-y-2 overflow-y-auto"></div>
-                    <div class="p-3 border-t border-slate-800">
-                        <button type="button" onclick="phoneShow('home')" class="w-full py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">Back</button>
+                    <div id="phone-title-bar" class="phone-title-bar hidden">
+                        <button type="button" class="phone-back" onclick="phoneShow('home')" title="Home">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <h2 id="phone-title">Phone</h2>
                     </div>
-                </div>
-                <div id="phone-messages" class="hidden">
-                    <div id="phone-threads" class="p-4 space-y-2 overflow-y-auto flex-1"></div>
-                    <div class="p-3 border-t border-slate-800">
-                        <button type="button" onclick="phoneShow('home')" class="w-full py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">Back</button>
+                    <div id="phone-body" class="phone-body">
+                        <div id="phone-home" class="phone-home">
+                            <div class="phone-life">
+                                <div id="phone-life-face" class="phone-life-face"></div>
+                                <div class="phone-life-copy">
+                                    <div id="phone-life-name" class="phone-life-name">You</div>
+                                    <div id="phone-life-meta" class="phone-life-meta">Age 0</div>
+                                </div>
+                                <div id="phone-life-cash" class="phone-life-cash">£0</div>
+                            </div>
+                            <button type="button" class="phone-search" onclick="openPhoneDrawer(true)">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <span>Search apps</span>
+                            </button>
+                            <div id="phone-home-apps" class="phone-icon-grid"></div>
+                            <button type="button" id="phone-drawer-handle" class="phone-drawer-handle" onclick="openPhoneDrawer()">
+                                <span></span>
+                                Apps
+                            </button>
+                            <div id="phone-dock" class="phone-dock"></div>
+                        </div>
+                        <div id="phone-rinder" class="phone-app-panel hidden">
+                            <div id="rinder-card" class="rinder-hero"></div>
+                            <div id="rinder-actions" class="p-4 space-y-2 overflow-y-auto flex-1"></div>
+                            <div class="p-3 border-t border-slate-800">
+                                <button type="button" onclick="phoneShow('home')" class="w-full py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">Home</button>
+                            </div>
+                        </div>
+                        <div id="phone-messages" class="phone-app-panel hidden">
+                            <div id="phone-threads" class="p-4 space-y-2 overflow-y-auto flex-1"></div>
+                            <div class="p-3 border-t border-slate-800">
+                                <button type="button" onclick="phoneShow('home')" class="w-full py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">Home</button>
+                            </div>
+                        </div>
+                        <div id="phone-jobs" class="phone-app-panel hidden">
+                            <div id="phone-jobs-body" class="p-4 space-y-2 overflow-y-auto flex-1"></div>
+                            <div class="p-3 border-t border-slate-800">
+                                <button type="button" onclick="phoneShow('home')" class="w-full py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">Home</button>
+                            </div>
+                        </div>
+                        <div id="phone-bank" class="phone-app-panel hidden">
+                            <div id="phone-bank-body" class="p-4 space-y-2 overflow-y-auto flex-1"></div>
+                            <div class="p-3 border-t border-slate-800">
+                                <button type="button" onclick="phoneShow('home')" class="w-full py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">Home</button>
+                            </div>
+                        </div>
+                        <div id="phone-invest" class="phone-app-panel hidden">
+                            <div id="phone-invest-body" class="p-4 space-y-2 overflow-y-auto flex-1"></div>
+                            <div class="p-3 border-t border-slate-800">
+                                <button type="button" onclick="phoneShow('home')" class="w-full py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">Home</button>
+                            </div>
+                        </div>
+                        <div id="phone-homes" class="phone-app-panel hidden">
+                            <div id="phone-homes-body" class="p-4 space-y-2 overflow-y-auto flex-1"></div>
+                            <div class="p-3 border-t border-slate-800">
+                                <button type="button" onclick="phoneShow('home')" class="w-full py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">Home</button>
+                            </div>
+                        </div>
+                        <div id="phone-drawer" class="phone-drawer" aria-hidden="true">
+                            <button type="button" class="phone-drawer-grab" onclick="closePhoneDrawer()" title="Close apps">
+                                <span></span>
+                            </button>
+                            <label class="phone-search phone-drawer-search">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                                <input id="phone-drawer-search" type="search" placeholder="Search apps" oninput="filterPhoneApps(this.value)">
+                            </label>
+                            <div id="phone-drawer-apps" class="phone-icon-grid"></div>
+                        </div>
                     </div>
-                </div>
-                <div id="phone-jobs" class="hidden">
-                    <div id="phone-jobs-body" class="p-4 space-y-2 overflow-y-auto max-h-[68vh]"></div>
-                </div>
-                <div id="phone-bank" class="hidden">
-                    <div id="phone-bank-body" class="p-4 space-y-2 overflow-y-auto max-h-[68vh]"></div>
-                    <div class="p-3 border-t border-slate-800">
-                        <button type="button" onclick="phoneShow('home')" class="w-full py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">Back</button>
-                    </div>
-                </div>
-                <div id="phone-invest" class="hidden">
-                    <div id="phone-invest-body" class="p-4 space-y-2 overflow-y-auto max-h-[68vh]"></div>
-                    <div class="p-3 border-t border-slate-800">
-                        <button type="button" onclick="phoneShow('home')" class="w-full py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">Back</button>
-                    </div>
-                </div>
-                <div id="phone-homes" class="hidden">
-                    <div id="phone-homes-body" class="p-4 space-y-2 overflow-y-auto max-h-[68vh]"></div>
-                    <div class="p-3 border-t border-slate-800">
-                        <button type="button" onclick="phoneShow('home')" class="w-full py-2 rounded-xl bg-slate-800 text-xs font-bold text-slate-200">Back</button>
-                    </div>
+                    <button type="button" id="phone-homebar" class="phone-homebar" onclick="phoneHomeAction()" title="Home">
+                        <span></span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -942,8 +959,8 @@
     <script src="data/jobs.js?v=interact1"></script>
     <script src="data/career.js?v=kpi1"></script>
     <script src="data/gossip.js?v=clean1"></script>
-    <script src="data/economics.js?v=money1"></script>
-    <script src="data/investments.js?v=money1"></script>
+    <script src="data/economics.js?v=bank5"></script>
+    <script src="data/investments.js?v=bank3"></script>
     <script src="data/assets.js?v=money1"></script>
     <script src="data/law.js?v=law1"></script>
     <script src="data/love.js?v=story1"></script>
@@ -957,33 +974,36 @@
     <script src="data/content-fallback.js"></script>
     <script src="engine/utils.js?v=money1"></script>
     <script src="engine/life-meta.js"></script>
-    <script src="engine/state.js?v=kpi4"></script>
+    <script src="engine/state.js?v=bank3"></script>
     <script src="engine/life-library.js?v=kpi4"></script>
     <script src="engine/stats-buckets.js?v=kpi4"></script>
     <script src="engine/family-and-npcs.js?v=race2"></script>
     <script src="engine/social.js?v=kpi4"></script>
     <script src="engine/parent-money.js?v=kpi4"></script>
     <script src="engine/school-career.js?v=money1"></script>
-    <script src="engine/money.js?v=kpi4"></script>
+    <script src="engine/money.js?v=bank5"></script>
+    <script src="engine/money-bank.js?v=bank3"></script>
+    <script src="engine/money-invest.js?v=bank4"></script>
+    <script src="engine/money-homes.js?v=bank1"></script>
     <script src="engine/time-loop.js?v=kpi4"></script>
     <script src="engine/rewind.js?v=rewind4"></script>
     <script src="engine/butterfly.js?v=clean1"></script>
     <script src="engine/character.js?v=kpi4"></script>
     <script src="engine/story.js?v=feed2"></script>
-    <script src="engine/life-cycle.js?v=kpi4"></script>
+    <script src="engine/life-cycle.js?v=bank5"></script>
     <script src="ui/avatar.js?v=bg1"></script>
     <script src="ui/map.js?v=layout2"></script>
     <script src="ui/setup.js?v=money1"></script>
     <script src="ui/relationships.js?v=kpi4"></script>
-    <script src="ui/locations.js?v=kpi4"></script>
+    <script src="ui/locations.js?v=bank6"></script>
     <script src="ui/modals.js?v=feed1"></script>
     <script src="ui/choice-card.js?v=kpi4"></script>
     <script src="ui/render.js?v=kpi4"></script>
     <script src="ui/character-ui.js?v=kpi4"></script>
     <script src="ui/life-files.js"></script>
     <script src="ui/hooks.js?v=look2"></script>
-    <script src="ui/love-ui.js?v=kpi4"></script>
-    <script src="ui/money-ui.js?v=money1"></script>
+    <script src="ui/love-ui.js?v=bank5"></script>
+    <script src="ui/money-ui.js?v=bank6"></script>
     <script src="ui/hospital.js?v=kpi4"></script>
     <script src="ui/butterfly-ui.js?v=clean1"></script>
     <script src="ui/career-ui.js?v=phone1"></script>

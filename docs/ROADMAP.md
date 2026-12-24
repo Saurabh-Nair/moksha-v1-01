@@ -1,6 +1,6 @@
 # After the freeze — what to work next
 
-The KPI rewrite is on `1.4.0`. See [CORE-LOOP.md](CORE-LOOP.md). After that playthrough, freeze again. Do not open `life-cycle.js`, the year door in `time-loop.js`, or `money.js` for any item below.
+Banking, investing, and housing are on `1.6.0`. See [CORE-LOOP.md](CORE-LOOP.md). After that playthrough, freeze again. Do not open `life-cycle.js`, the year door in `time-loop.js`, or `money.js` for any item below. Later Bank and Invest depth waits in [INVEST-LATER.md](INVEST-LATER.md).
 
 The character sheet is locked in [CHARACTER.md](CHARACTER.md). Savvy, Happy, Looks, Health, and Stress are written directly. Fitness, Charisma, and Reputation sit on the profile. The quiet-year fade is still off. Sexuality is separate from those ten metrics: a 0–100 spectrum set at birth. 0–40 is straight, 41–70 is bisexual, 71–100 is gay. From 18 it can move between those three bands. The band decides who a flirt and the love pack will approach. Play setup starts at birth with a random family. Starting age and family background stay on the testing setup.
 
@@ -51,12 +51,13 @@ Engagement, marriage, kids, pregnancy, and the household. Separate from love. A 
 
 ## How to add something
 
-- **Prices, tax, rent, lifestyles, bank products, mortgage, college loan, pension:** `content/economics.json` and `data/economics.js`.
-- **Index funds, local stocks, bonds, gold, crypto:** `content/investments.json` and `data/investments.js`.
+- **Prices, tax, rent, lifestyles, bank products, bank loans, mortgage, college loan, pension, house kinds, amenities:** `content/economics.json` and `data/economics.js`.
+- **Funds, local stocks, bonds, gold, penny stocks, crypto:** `content/investments.json` and `data/investments.js`.
 - **Something you can own:** `content/assets.json` and `data/assets.js`.
 - **Events, jobs, countries:** `content/` and the matching `data/` file.
 - **A new place or a button:** `ui/locations.js`.
 - **Bank, Invest, Homes screens:** `ui/money-ui.js`.
+- **Later Bank and Invest depth:** `docs/INVEST-LATER.md`. Do not fold those items into a casual Bank pass.
 - **Love:** `content/love.json`, `data/love.js`, `ui/love-ui.js`. Dating, sneaking, and a mistress. No proposal, wedding, or kids in those files.
 - **Law:** `content/law.json` and `data/law.js`. Divorce is the only condition. One payment, then debt if short. Do not add it to the year door.
 - **Year, death, yearly money, or which card shows:** ask to unfreeze first. Then bump `CORE_LOOP_VERSION` and update CORE-LOOP.md.
